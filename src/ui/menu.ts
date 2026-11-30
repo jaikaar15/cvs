@@ -20,6 +20,7 @@ export interface MainMenuOptions {
   robots: MenuRobot[];
   onStart(setup: MatchSetup, lan: boolean): void;
   onJoin(lan: boolean): void;
+  onAutonomous?(): void;
 }
 
 const LOADER_INFO: Record<LoaderMode, { name: string; line: (skills: boolean) => string }> = {
@@ -254,7 +255,9 @@ export function showMainMenu(opts: MainMenuOptions): void {
       h('div', { class: 'cvs-menu-cols' },
         h('section', { class: 'cvs-panel cvs-setup' }, h('div', { class: 'cvs-panel-title', text: 'Setup' }), options, record),
         controls),
-      h('footer', { class: 'cvs-menu-foot' }, summaryLine, lanLabel, joinBtn, startBtn)));
+      h('footer', { class: 'cvs-menu-foot' }, summaryLine,
+        opts.onAutonomous && h('button', { class: 'cvs-btn', type: 'button', text: 'Strategy & autonomous', onclick: opts.onAutonomous }),
+        lanLabel, joinBtn, startBtn)));
   isolateKeys(root);
   document.body.append(root);
 

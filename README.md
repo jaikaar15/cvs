@@ -37,6 +37,10 @@ Structural STEP files carry no colour (set per part when a robot is assembled); 
 - `src/render/` — bag rendering. `src/input/` — controllers.
 - `scripts/stab.mjs` — bag pile stability/speed test (`node scripts/stab.mjs`).
 
+## Strategy Board and Autonomous Lab
+
+Open **Strategy & autonomous** from the main menu to plan waypoints, run the generated commands in the simulator, and compare intended and actual movement. The lab also includes step debugging, physical pickup and scoring examples, and seeded repeat trials. See the [workspace guide](docs/autonomous/README.md).
+
 ## RoboHive practice and controls
 
 Select **Practice → RoboHive**, then **STM → L3** or **Yellow bag → L4** for a repeatable starting position. **Retry** restores the field and bag.
