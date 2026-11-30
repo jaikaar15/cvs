@@ -13,6 +13,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx tsc --noEmit
+      - run: native/build-installer.sh "$RUNNER_TEMP/CVS Installer.app"
       # Shared runner CPU speed varies. The release command runs the strict
       # performance thresholds on the publishing Mac before every upload.
       - run: npx vitest run

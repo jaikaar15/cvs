@@ -4,6 +4,14 @@ CVS.app checks GitHub for published versions and offers an update. The CVS menu 
 
 Sparkle verifies the update with the public key embedded in the app. The matching private signing key stays in the publishing Mac's login Keychain under the account `cvs-simulator`. Preserve that Keychain when moving to a different Mac.
 
+## Small first-install download
+
+Share [CVS-Installer.zip](https://github.com/jaikaar15/cvs-downloads/releases/latest/download/CVS-Installer.zip). It is about 50 KB and downloads the current signed app from GitHub when the user clicks Install. It verifies the archive before extracting it into `~/Applications/CVS.app`. It needs no GitHub login, Node, or developer tools. An existing updater-enabled CVS copy is opened instead of downloaded again.
+
+The initial app download is currently about 207 MB compressed. Future updates use Sparkle patches when available. Apple silicon and macOS 13 or later are required. The installer and app are not Apple notarized.
+
+Build the installer independently with `native/build-installer.sh`; each published release also includes a fresh `CVS-Installer.zip`.
+
 ## Publish a version
 
 Run from the CVS source folder on the publishing Mac.

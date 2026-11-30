@@ -14,6 +14,8 @@ gh="$PWD/native/vendor/gh"
 if [[ ! -x "$gh" ]]; then gh=gh; fi
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-"$gh" release download --repo "$repo" --pattern 'CVS-*.zip' --dir "$tmp"
-ditto -xk "$tmp"/CVS-*.zip "$tmp/unpacked"
+tag="$("$gh" release view --repo "$repo" --json tagName --jq .tagName)"
+archive="CVS-${tag#v}.zip"
+"$gh" release download "$tag" --repo "$repo" --pattern "$archive" --dir "$tmp"
+ditto -xk "$tmp/$archive" "$tmp/unpacked"
 cp "$tmp/unpacked/CVS.app/Contents/Resources/site/level-up-intro.mp4" public/

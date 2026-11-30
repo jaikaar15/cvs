@@ -62,7 +62,7 @@ def main():
     for release in stable[:5]:
         for asset in release["assets"]:
             name = asset["name"]
-            if name.startswith("CVS-") and name.endswith(".zip") and not (cache / name).exists():
+            if re.fullmatch(r"CVS-\d+\.\d+\.\d+\.zip", name) and not (cache / name).exists():
                 run(gh, "release", "download", release["tag_name"], "--repo", repo, "--pattern", name, "--dir", cache)
     previous_builds = [int(item.text) for item in ET.parse(old_feed).iter(NS + "version")] if old_feed.exists() else []
     build = max(previous_builds + [int(config["build"]) - 1]) + 1
@@ -84,7 +84,7 @@ def main():
             shutil.copy2(old_feed, feed_dir / "appcast.xml")
         selected = {archive.name}
         selected.update(asset["name"] for release in stable[:5] for asset in release["assets"]
-                        if asset["name"].startswith("CVS-") and asset["name"].endswith(".zip"))
+                        if re.fullmatch(r"CVS-\d+\.\d+\.\d+\.zip", asset["name"]))
         for name in selected:
             os.link(cache / name, feed_dir / name)
         (feed_dir / f"CVS-{args.version}.txt").write_text(notes.read_text())
@@ -110,6 +110,8 @@ def main():
         if archive not in assets:
             raise RuntimeError("The new archive is missing from the release feed.")
         shutil.copy2(feed_dir / "appcast.xml", old_feed)
+    run(ROOT / "native/build-installer.sh")
+    assets.append(cache / "CVS-Installer.zip")
     print("Verified release assets")
     for file in assets:
         print(f"  {file.name}  {file.stat().st_size / 1024**2:.2f} MiB")

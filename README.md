@@ -64,3 +64,5 @@ The sound mix is available at every graphics setting. Wheel, arm and winch voice
 ### App updates
 
 CVS.app includes **CVS → Check for Updates…** and automatic update checks. Updates use signed Sparkle patches when available. The private source is at [jaikaar15/cvs](https://github.com/jaikaar15/cvs); downloads are at [jaikaar15/cvs-downloads](https://github.com/jaikaar15/cvs-downloads/releases/latest). See [publishing and source setup](docs/updates.md).
+
+For a small first download, share [CVS Installer](https://github.com/jaikaar15/cvs-downloads/releases/latest/download/CVS-Installer.zip). It fetches the ready-to-play app during setup, with no GitHub login or developer tools.
