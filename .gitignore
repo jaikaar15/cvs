@@ -16,3 +16,4 @@ public/level-up-intro.mp4
 *.p12
 __pycache__/
 *.pyc
+/CVS-Installer.zip
