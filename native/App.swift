@@ -123,10 +123,28 @@ final class Simulator: NSObject, NSApplicationDelegate, WKNavigationDelegate, WK
         close?.click();
         const mode=document.querySelector('[data-mode="teamwork-solo"]');mode?.click();
         const start=document.querySelector('.cvs-start');if(!start) throw Error('Missing match entry');start.click();
-        for(let i=0;i<1400;i++){await wait(100);if(window.cvs.runner?.phase==='ended')break}
+        let resumes=0, controllerSeen=false;
+        for(let i=0;i<1400;i++){
+            await wait(100);
+            // Verification runs unattended. Returning to Codex can blur the
+            // test window and open the normal pause dialog; resume through its UI.
+            const resume=document.querySelector('.cvs-pause-btns .cvs-btn-primary');
+            if(window.cvs.runner?.paused && resume){resume.click();resumes++}
+            const panel=document.querySelector('.cvs-controller-panel');
+            if(!controllerSeen && panel && !panel.hidden && window.cvs.runner?.phase==='running'){
+                panel.querySelector('button').click();
+                controllerSeen=panel.querySelector('button').getAttribute('aria-expanded')==='true'
+                    && panel.innerText.includes('Slingshot');
+            }
+            if(window.cvs.runner?.phase==='ended')break;
+        }
         const status=await(await fetch('/api/native/status')).json();
-        if(window.cvs.runner?.phase!=='ended'||!status.hardware||status.frames<2||JSON.parse(localStorage.getItem('cvs.settings.v1')).graphics!=='max') throw Error('Native match verification failed');
-        return JSON.stringify({phase:window.cvs.runner?.phase, status, graphics:JSON.parse(localStorage.getItem('cvs.settings.v1')).graphics, screen:document.body.innerText.slice(-320)});
+        const report={phase:window.cvs.runner?.phase, paused:window.cvs.runner?.paused,
+            remaining:window.cvs.runner?.timeRemaining, resumes, controllerSeen, status,
+            graphics:JSON.parse(localStorage.getItem('cvs.settings.v1')).graphics, screen:document.body.innerText.slice(-320)};
+        if(report.phase!=='ended'||!status.hardware||status.frames<2||report.graphics!=='max'||!controllerSeen)
+            throw Error('Native match verification failed: '+JSON.stringify(report));
+        return JSON.stringify(report);
         """
         webView.callAsyncJavaScript(script,arguments:[:],in:nil,in:.page){ result in
             print("Verification:",result);fflush(stdout);NSApp.terminate(nil)
