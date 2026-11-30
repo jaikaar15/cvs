@@ -101,8 +101,8 @@ def main():
             if url.startswith(prefix):
                 file = feed_dir / Path(urllib.parse.urlparse(url).path).name
                 signature = enclosure.attrib[NS + "edSignature"]
-                run(SPARKLE / "sign_update", "--account", config["signingAccount"],
-                    "--verify", file, signature)
+                run("xcrun", "swift", ROOT / "native/verify-update.swift", config["publicKey"],
+                    file, signature)
                 destination = cache / file.name
                 if file.name not in selected:
                     shutil.copy2(file, destination)
