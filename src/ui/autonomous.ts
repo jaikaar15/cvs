@@ -29,10 +29,13 @@ function select<T extends string>(options: Partial<Record<T, string>>, value: T,
 }
 
 function numeric(value: number, min: number, max: number, step: number, change: (value: number) => void) {
-  const input = h('input', { type: 'number', value, min, max, step, required: true });
+  const decimals = String(step).split('.')[1]?.length ?? 0;
+  const display = Number(value.toFixed(decimals));
+  const input = h('input', { type: 'number', value: display, min, max, step, required: true,
+    'data-wide': max > 100_000 });
   input.addEventListener('change', () => {
     if (input.checkValidity()) change(input.valueAsNumber);
-    else { input.reportValidity(); input.value = String(value); }
+    else { input.reportValidity(); input.value = String(display); }
   });
   return input;
 }
@@ -102,15 +105,16 @@ export class AutonomousWorkspace {
   private batch?: { count: number; seed: number; vary: boolean; results: RunResult[]; routine: Routine };
   private drag?: { index: number; before: Plan };
   private lastPaint = 0;
-  private lastReplay = 0;
+  private nextReplay = 0;
   private showReplay = false;
+  private replayReady = false;
   private lastIndex = -1;
   private lastState = '';
   private resultShown = false;
   private readonly cleanup: () => void;
 
   constructor(onExit: () => void,
-    private readonly preview: (runner: MatchRunner | undefined, canvas: HTMLCanvasElement) => void) {
+    private readonly preview: (runner: MatchRunner | undefined, canvas: HTMLCanvasElement) => boolean) {
     this.cleanup = onExit;
     isolateKeys(this.root);
     const legend = h('div', { class: 'auto-legend' },
@@ -167,6 +171,7 @@ export class AutonomousWorkspace {
     this.runner?.sim.dispose();
     this.runner = undefined;
     this.preview(undefined, this.replay);
+    this.replayReady = false;
     this.showReplay = false;
     this.loadedRoutine = undefined;
     this.resultShown = false;
@@ -197,7 +202,12 @@ export class AutonomousWorkspace {
 
   private editMetadata(patch: Partial<Pick<Project, 'robot' | 'scenario' | 'name' | 'outcome'>>) {
     const project: Project = { ...this.project(), ...patch };
-    this.guard(() => this.replace(parseProject(JSON.stringify(project))));
+    try {
+      this.replace(parseProject(JSON.stringify(project)));
+    } catch (error) {
+      this.message((error as Error).message);
+      this.refreshInspector();
+    }
   }
 
   private replace(project: Project) {
@@ -573,6 +583,7 @@ export class AutonomousWorkspace {
     reset.disabled = this.busy || !!this.batch;
     const replay = btn(this.showReplay ? 'Show route map' : 'Show 3D field', () => {
       this.showReplay = !this.showReplay;
+      this.nextReplay = 0;
       this.refreshTransport();
       this.paint();
     });
@@ -595,6 +606,7 @@ export class AutonomousWorkspace {
     this.runner?.sim.dispose();
     this.runner = undefined;
     this.preview(undefined, this.replay);
+    this.replayReady = false;
     this.resultShown = false;
     if (!this.batch) setText(this.result, '');
     const preparation = new AbortController();
@@ -669,9 +681,16 @@ export class AutonomousWorkspace {
     const exec = this.runner?.execution;
     if (exec?.state === 'running') this.runner?.frame(dt, []);
     if (exec?.terminal) this.finish();
-    if (this.showReplay && this.runner && now - this.lastReplay >= 42) {
-      this.lastReplay = now;
-      this.preview(this.runner, this.replay);
+    if (this.showReplay && this.runner && now >= this.nextReplay) {
+      const started = performance.now();
+      const ready = this.preview(this.runner, this.replay);
+      const ended = performance.now();
+      // Leave time for simulation and input between expensive software-rendered frames.
+      this.nextReplay = ended + Math.max(42, (ended - started) * 3);
+      if (ready && !this.replayReady) {
+        this.replayReady = true;
+        this.paint(false);
+      }
     }
     const state = exec?.state ?? '';
     const stateChanged = state !== this.lastState;
@@ -706,7 +725,7 @@ export class AutonomousWorkspace {
     const current = runner?.robotPose();
     const route = this.tab === 'plan' ? this.plan : this.routineFromPlan;
     const start = this.initial(project);
-    this.map.hidden = this.showReplay && !!this.runner;
+    this.map.hidden = this.showReplay && this.replayReady && !!runner;
     this.replay.hidden = !this.map.hidden;
     if (!this.map.hidden) drawMap(this.map, {
       robot: project.robot, start, current, bags: runner?.bagPositions() ?? scenarioBags(scenarioSetup(project), project.scenario),

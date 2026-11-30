@@ -404,16 +404,19 @@ function renderAutonomousPreview(active: MatchRunner | undefined, target: HTMLCa
       });
     }
   }
-  if (!active || !preview?.ready) return;
+  if (!active || !preview?.ready) return false;
   preview.view.sync(active.sim.data);
-  const width = Math.min(innerWidth, innerHeight * 4 / 3);
+  const width = Math.min(target.clientWidth || target.previousElementSibling?.clientWidth || innerWidth, innerHeight * 4 / 3);
   const height = width * 3 / 4;
   renderer.setViewport(0, 0, width, height);
   renderer.setScissor(0, 0, width, height);
   renderer.setScissorTest(true);
   const previous = view?.group;
   const wasVisible = previous?.visible;
+  const shadows = renderer.shadowMap.enabled;
   if (previous) previous.visible = false;
+  // The replay uses the contact shadows from MatchView and skips the arena's full shadow pass.
+  renderer.shadowMap.enabled = false;
   try {
     renderer.render(scene, previewCamera);
     const ratio = renderer.getPixelRatio();
@@ -423,9 +426,11 @@ function renderAutonomousPreview(active: MatchRunner | undefined, target: HTMLCa
     target.getContext('2d')?.drawImage(canvas, 0, canvas.height - pixelsY, pixelsX, pixelsY, 0, 0, pixelsX, pixelsY);
   } finally {
     if (previous && wasVisible !== undefined) previous.visible = wasVisible;
+    renderer.shadowMap.enabled = shadows;
     renderer.setScissorTest(false);
     renderer.setViewport(0, 0, innerWidth, innerHeight);
   }
+  return true;
 }
 
 function resize() {

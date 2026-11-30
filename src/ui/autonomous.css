@@ -63,6 +63,7 @@
 }
 .auto-row { align-items: end; }
 .auto-row input[type='number'] { width: 7ch; box-sizing: content-box; }
+.auto-row input[data-wide] { width: 12ch; }
 .auto-row select { max-width: 100%; }
 .auto-command-title h3 { flex: 1; font-size: 1rem; }
 .auto-workspace .cvs-btn { padding: 6px 10px; min-height: 33px; }
