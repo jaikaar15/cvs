@@ -1,0 +1,428 @@
+import { FlopPartner, type FlopPolicy } from '../ai/flopPartner';
+// Headless match runner: builds the MuJoCo world for a MatchSetup (field, bags, parked match loads, preloads,
+// robots), runs the match clock, auto-loader and rule monitor, and judges the final score once everything is at
+// rest (SC1). No three.js here, so it runs in tests and (later) as the online host.
+import type { DriverInput } from '../types';
+import { IN, FIELD, type BagColor } from '../types';
+import { Sim, worldXml, type BagSpawn } from '../physics/sim';
+import * as Field from '../game/field';
+import { AutoLoader, loadTablesMjcf, parkedSpawns, zoneDropPose } from '../game/loader';
+import { LiveReferee } from '../game/live';
+import { scoreBags } from '../game/referee';
+import { checkExpansion, type RuleWarning } from '../game/rules';
+import { robotXml, robotActuatorsXml } from '../physics/robotMjcf';
+import { RobotController, commandFromInput } from '../physics/robotControl';
+import { robotEntry, slotSpec } from '../robots/registry';
+import type { RobotPhysicsSpec, RobotCommand } from '../robots/types';
+import { armPresetAngles, presetCommand, type ArmPreset } from './assist';
+import { AI_PARTNER_ROBOT, defaultSetup, MODE_INFO, type MatchLiveState, type MatchResult, type MatchSetup, type RobotSlot, type Team } from './setup';
+
+export const MATCH_SECONDS = 60, COUNTDOWN_SECONDS = 3, SETTLE_MAX = 4;
+const ZERO: RobotCommand = { left: 0, right: 0, arm: 0, intake: 0 };
+
+export interface RunnerRobot {
+  slot: RobotSlot;
+  spec: RobotPhysicsSpec;
+  ctrl: RobotController;
+  /** geom ids belonging to this robot */
+  geoms: Set<number>;
+}
+
+type Pose = { x: number; y: number; yawDeg: number };
+
+function startPose(setup: MatchSetup, team: Team): Pose {
+  const F = Field as unknown as Record<string, any>;
+  if (!MODE_INFO[setup.mode].teamwork) return F.SKILLS_ROBOT_START ?? Field.ROBOT_STARTS.blue; // by the red pyramid (RSC3)
+  return Field.ROBOT_STARTS[team]; // red = Team 1 (wall shared with the blue pyramid), blue = Team 2 (SG1)
+}
+
+export class MatchRunner {
+  sim = new Sim();
+  private partner?: FlopPartner;
+
+  constructor(private readonly partnerPolicy?: FlopPolicy) {}
+  setup!: MatchSetup;
+  robots: RunnerRobot[] = [];
+  loader!: AutoLoader;
+  referee!: LiveReferee;
+  bags: BagSpawn[] = [];
+  phase: MatchLiveState['phase'] = 'idle';
+  countdown = COUNTDOWN_SECONDS;
+  elapsed = 0;
+  stopTime = 0;
+  private settle = 0;
+  private warnings = new Map<string, RuleWarning>();
+  private active: RuleWarning[] = [];
+  private monitorT = 0;
+  /** per bag: distance travelled while touching a robot (resets when contact ends) — SG6 plowing is ~1 tile */
+  private carried = new Map<string, { robot: string; last: [number, number]; dist: number }>();
+  private outOfField = new Set<string>();
+  private parked = new Set<string>();
+  private lastScore = scoreBags([], []);
+  onEnd?: (r: MatchResult) => void;
+  paused = false;
+  resumeIn = 0;
+  private heldFlags: boolean[] = [];
+  private partnerBagColor?: BagColor;
+  private recycleT = 0;
+  /** per robot: arm preset target angle (rad) while moving to it */
+  private armTargets: (number | null)[] = [];
+  private stm = new Map<number, { sign: number; started: number; reversing: boolean }>();
+  private stmPressed: boolean[] = [];
+
+  get practice() { return this.setup?.mode === 'practice'; }
+
+  async start(setup: MatchSetup) {
+    if (setup.mode === 'teamwork-ai') {
+      const slots = defaultSetup('teamwork-ai').robots;
+      slots[0].robot = setup.robots[0]?.robot ?? slots[0].robot;
+      setup = { ...setup, robots: slots };
+    }
+    this.stm.clear();
+    this.stmPressed = [];
+    this.setup = setup;
+    this.partnerBagColor = setup.mode === 'teamwork-ai' ? 'yellow' : undefined;
+    this.partner = setup.mode === 'teamwork-ai' ? new FlopPartner(setup.aiDifficulty, this.partnerPolicy) : undefined;
+    const skills = !MODE_INFO[setup.mode].teamwork;
+    const F = Field as unknown as Record<string, any>;
+    const fieldBags: BagSpawn[] = ((skills && F.SKILLS_BAG_STARTS) || Field.BAG_STARTS).map((b: BagSpawn) => ({ ...b }));
+
+    // match loads parked at the driver stations
+    const redColours: BagColor[] = skills ? ['red', 'blue', 'red', 'blue', 'red', 'blue', 'red', 'blue'] : Array(8).fill('red');
+    const redLoads = parkedSpawns('red', redColours, 'load-red-');
+    const blueLoads = skills ? [] : parkedSpawns('blue', Array(8).fill('blue'), 'load-blue-');
+    for (const b of [...redLoads, ...blueLoads]) this.parked.add(b.id);
+
+    // robots + preloads (SG5). An absent teammate's preload goes into that team's Load Zone.
+    const robotXmls: string[] = [], actXmls: string[] = [];
+    const preloads: BagSpawn[] = [];
+    const slots = setup.robots;
+    slots.forEach((slot, i) => {
+      const entry = robotEntry(slot.robot);
+      const spec = slotSpec(entry.physics!, slot.team);
+      const pose = startPose(setup, slot.team);
+      robotXmls.push(robotXml(spec, pose, i));
+      actXmls.push(robotActuatorsXml(spec));
+      if (entry.preload) {
+        const t = (pose.yawDeg * Math.PI) / 180, [px, py, pz] = entry.preload.pos;
+        preloads.push({ id: `preload-${slot.team}`, color: 'yellow', x: pose.x + px * Math.cos(t) - py * Math.sin(t), y: pose.y + px * Math.sin(t) + py * Math.cos(t), z: pz, yawDeg: pose.yawDeg + entry.preload.yawDeg });
+      }
+    });
+    if (!skills) {
+      for (const team of ['red', 'blue'] as Team[]) {
+        if (!slots.some((s) => s.team === team)) {
+          const p = zoneDropPose(team);
+          preloads.push({ id: `preload-${team}`, color: 'yellow', x: p.x, y: p.y, z: p.z + 0.001, yawDeg: p.yawDeg });
+        }
+      }
+    }
+
+    this.bags = [...fieldBags, ...preloads, ...redLoads, ...blueLoads];
+    const xml = worldXml(Field.fieldMjcf() + loadTablesMjcf(), this.bags, robotXmls.join('\n'), actXmls.join('\n'));
+    await this.sim.load(xml, this.bags);
+
+    const { mj, model, data } = this.sim;
+    this.robots = slots.map((slot) => {
+      const spec = slotSpec(robotEntry(slot.robot).physics!, slot.team);
+      const geoms = new Set<number>();
+      for (let g = 0; g < model.ngeom; g++) {
+        const n: string = mj.mj_id2name(model, mj.mjtObj.mjOBJ_GEOM.value, g) ?? '';
+        if (n.startsWith(`robot:${spec.id}:`)) geoms.add(g);
+      }
+      return { slot, spec, ctrl: new RobotController(mj, model, data, spec), geoms };
+    });
+    this.sim.beforeStep = () => { for (const r of this.robots) r.ctrl.applyStep(); };
+    this.loader = new AutoLoader(this.sim, { mode: setup.loader, queues: { red: redLoads.map((b) => b.id), blue: blueLoads.map((b) => b.id) } });
+    this.referee = new LiveReferee(this.sim, Field.GOALS);
+    this.phase = 'countdown';
+    this.countdown = COUNTDOWN_SECONDS;
+    this.elapsed = 0;
+    this.lastScore = this.judge();
+  }
+
+  get timeRemaining() { return this.practice ? Infinity : Math.max(0, MATCH_SECONDS - this.elapsed); }
+
+  /** Pause the match (physics frozen). */
+  pause() { if (this.phase === 'countdown' || this.phase === 'running') this.paused = true; }
+  /** Resume, optionally after a 3-2-1 countdown during which nothing moves. */
+  resume(countdown = true) { if (!this.paused) return; this.paused = false; this.resumeIn = countdown ? 3 : 0; }
+
+  /**
+   * Advance one rendered frame. `inputs[i]` drives robots[i] when its driver is a local player;
+   * AI / remote drivers pass their commands in `commands` instead.
+   */
+  frame(dt: number, inputs: (DriverInput | undefined)[], commands: (RobotCommand | undefined)[] = []): MatchLiveState {
+    if (this.paused) return this.live();
+    if (this.resumeIn > 0) { this.resumeIn = Math.max(0, this.resumeIn - dt); return this.live(); }
+    const running = this.phase === 'running';
+    this.robots.forEach((r, i) => {
+      const auto = running && this.partner && r.slot.driver === 'ai' && r.slot.robot === AI_PARTNER_ROBOT;
+      const input = auto ? this.partnerInput(r) : inputs[i];
+      let cmd = running ? (auto ? undefined : commands[i]) ?? (input ? commandFromInput(input, r.spec.steeringScale) : ZERO) : ZERO; // GG12: no input outside the match
+      const tapped = !!input?.fUp && !this.stmPressed[i];
+      this.stmPressed[i] = !!input?.fUp;
+      if (running && input && r.slot.robot === 'robohive') {
+        cmd = this.stmCommand(i, tapped, cmd);
+      } else this.stm.delete(i);
+      // arm preset: manual arm input cancels it; otherwise steer toward the target until the hold takes over
+      const target = this.armTargets[i];
+      if (Math.abs(cmd.arm) >= 0.05) {
+        this.armTargets[i] = null;
+        r.ctrl.autoLoad = false;
+      } else if (target != null && running) {
+        const a = presetCommand(target, r.ctrl.armAngle, r.spec.arm);
+        if (a === null) this.armTargets[i] = null; else cmd = { ...cmd, arm: a };
+      }
+      r.ctrl.autoIntake = running; // always-on intakes (RoboHive's conveyor) only run during the match
+      r.ctrl.setCommand(cmd);
+    });
+
+    if (this.phase === 'countdown') {
+      this.countdown -= dt;
+      if (this.countdown <= 0) { this.phase = 'running'; this.countdown = 0; }
+      this.sim.advance(dt); // robots stationary until the timer starts (SG1)
+    } else if (running) {
+      this.sim.advance(dt);
+      this.elapsed += dt;
+      if (this.practice) this.recycleLoads(dt);
+      for (const id of this.loader.update(dt)) this.parked.delete(id);
+      this.monitor(dt);
+      if (!this.practice && this.elapsed >= MATCH_SECONDS) this.beginSettling();
+    } else if (this.phase === 'settling') {
+      this.sim.advance(dt);
+      this.settle += dt;
+      if ((this.settle > 0.5 && this.atRest()) || this.settle > SETTLE_MAX) this.finish();
+    } else {
+      this.sim.advance(dt);
+    }
+    if (this.phase !== 'ended') this.lastScore = this.judge();
+    return this.live();
+  }
+
+  private stmCommand(i: number, tapped: boolean, manual: RobotCommand): RobotCommand {
+    const r = this.robots[i], body = r.ctrl.bodies.chassis, d = this.sim.data;
+    const x = d.xpos[3 * body] / IN, y = d.xpos[3 * body + 1] / IN;
+    const heading = Math.atan2(d.xmat[9 * body + 3], d.xmat[9 * body]);
+    let run = this.stm.get(i);
+    if (run && (tapped || Math.abs(manual.left) > 0.2 || Math.abs(manual.right) > 0.2 ||
+        manual.arm || manual.aux || this.elapsed - run.started > 8)) {
+      this.stm.delete(i);
+      return manual;
+    }
+    if (!run && tapped) {
+      // The scoop, rather than the chassis centre, reaches into the six-inch-deep load zone.
+      const noseX = (x + 10.6 * Math.cos(heading)) * IN, noseY = (y + 10.6 * Math.sin(heading)) * IN;
+      const team = noseX > 0 ? 'red' : 'blue', zone = Field.LOAD_ZONES[team];
+      const sign = team === 'red' ? 1 : -1;
+      if (noseX < zone.min[0] - IN || noseX > zone.max[0] + IN || noseY < zone.min[1] || noseY > zone.max[1] ||
+          sign * Math.cos(heading) < 0.8) return manual;
+      run = { sign, started: this.elapsed, reversing: false };
+      this.stm.set(i, run);
+      this.setArmPreset(i, 'L3');
+    }
+    if (!run) return manual;
+    if (!run.reversing) {
+      if (!r.ctrl.loadedSlingshot || r.ctrl.armAngle < 50 * Math.PI / 180) return ZERO;
+      run.reversing = true;
+    }
+    const sign = run.sign;
+    // Aim the rear of the robot at L3. Both field halves use the same path rotated 180 degrees.
+    const target = Math.atan2(y - sign * 33, x + sign * 43);
+    const error = Math.atan2(Math.sin(target - heading), Math.cos(target - heading));
+    const turn = Math.max(-0.19, Math.min(0.19, 0.8 * error));
+    if (sign * x <= -3.4) {
+      this.stm.delete(i);
+      return { ...ZERO, aux: Math.abs(error) < 0.12 && r.ctrl.loadedSlingshot ? -1 : 0 };
+    }
+    return { ...ZERO, left: -0.62 - turn, right: -0.62 + turn };
+  }
+
+  private partnerInput(robot: RunnerRobot): DriverInput {
+    const { data, bagBodyIds } = this.sim;
+    const position = (body: number): [number, number] => [data.xpos[body * 3] / IN, data.xpos[body * 3 + 1] / IN];
+    const body = robot.ctrl.bodies.chassis;
+    const human = this.robots.find(r => r.slot.driver === 'player1')!;
+    const input = this.partner!.step({
+      position: position(body), heading: Math.atan2(data.xmat[9 * body + 3], data.xmat[9 * body]),
+      partner: position(human.ctrl.bodies.chassis), elapsed: this.elapsed,
+      held: this.partnerBagColor, armAngle: robot.ctrl.armAngle,
+      bags: this.bags.flatMap((bag, i) => {
+        if (this.outOfField.has(bag.id) || this.parked.has(bag.id)) return [];
+        const b = bagBodyIds[i][0];
+        return [{ id: bag.id, color: bag.color, position: position(b), height: data.xpos[3 * b + 2] / IN,
+          scored: (this.lastScore.perBag[bag.id]?.points ?? 0) > 0 }];
+      }),
+    });
+    if (input.matchLoad && this.setup.loader === 'manual') this.loader.request(robot.slot.team);
+    return input;
+  }
+
+  /** Skills: stop early (RSC8). Records the Stop Time only if the team opted in before the match. */
+  endEarly() {
+    if (this.phase !== 'running') return;
+    if (this.setup.stopTimeOptIn) this.stopTime = Math.floor(this.timeRemaining); // whole seconds of time left
+    this.beginSettling();
+  }
+
+  /** One-button arm heights (keys 1-4, 0). Returns false if the robot has no arm. */
+  setArmPreset(robotIndex: number, preset: ArmPreset): boolean {
+    const r = this.robots[robotIndex];
+    const angles = r && armPresetAngles(r.spec);
+    if (!angles) return false;
+    this.armTargets[robotIndex] = angles[preset];
+    r.ctrl.autoLoad = preset === 'L3' && r.spec.autoLoadDwell !== undefined;
+    return true;
+  }
+
+  requestLoad(team: Team) { return this.phase === 'running' && this.loader.request(team); }
+
+  private beginSettling() { this.phase = 'settling'; this.settle = 0; }
+
+  /**
+   * Practice: loads never run out. When a zone's table is empty, the next load is a bag of that colour lying loose
+   * on the floor (not scored, not near a robot, not already in a zone) — it's "picked up and handed to the loader".
+   */
+  private recycleLoads(dt: number) {
+    this.recycleT += dt;
+    if (this.recycleT < 0.5) return;
+    this.recycleT = 0;
+    const scored = this.lastScore.perBag;
+    const { mj, model, data } = this.sim;
+    for (const team of ['red', 'blue'] as Team[]) {
+      if (this.loader.loadsLeft(team) > 0) continue;
+      const pick = this.bags.find((b) => {
+        if (b.color !== team || scored[b.id]?.goal) return false;
+        const bi = mj.mj_name2id(model, mj.mjtObj.mjOBJ_BODY.value, `bag:${b.id}`);
+        const x = data.xpos[3 * bi], y = data.xpos[3 * bi + 1], z = data.xpos[3 * bi + 2];
+        if (z > 1.2 * IN || Math.abs(x) > FIELD.length / 2 - 7 * IN) return false; // on the floor, not in a zone/table
+        return this.robots.every((r) => {
+          const c = r.ctrl.bodies.chassis;
+          return Math.hypot(data.xpos[3 * c] - x, data.xpos[3 * c + 1] - y) > 0.45;
+        });
+      });
+      if (pick) this.loader.enqueue(team, pick.id);
+    }
+  }
+
+  private finish() {
+    this.phase = 'ended';
+    this.lastScore = this.judge();
+    const result: MatchResult = {
+      setup: this.setup, score: this.lastScore, warnings: [...this.warnings.values()], stopTime: this.stopTime,
+      loadsUsed: { red: this.loader.loadsUsed('red'), blue: this.loader.loadsUsed('blue') }, endedAt: Date.now(),
+    };
+    this.onEnd?.(result);
+  }
+
+  private judge() { return this.referee ? scoreBags(this.referee.snapshot(), Field.GOALS) : this.lastScore; }
+
+  private atRest() {
+    const v = this.sim.data.qvel;
+    for (let k = 0; k < this.sim.model.nv; k++) if (Math.abs(v[k]) > 0.05) return false;
+    return true;
+  }
+
+  /** Rule monitor, 4x a second: SG6 (more than one bag), SG2 (11 x 24 footprint), SG4 (bags leaving the field). */
+  private monitor(dt: number) {
+    this.monitorT += dt;
+    if (this.monitorT < 0.25) return;
+    const step = this.monitorT;
+    this.monitorT = 0;
+    const active: RuleWarning[] = [];
+    const { model, data, mj } = this.sim;
+
+    // bags in contact with each robot
+    const touching = new Map<RunnerRobot, Set<string>>();
+    const bagOfGeom = (g: number) => { const n: string = mj.mj_id2name(model, mj.mjtObj.mjOBJ_GEOM.value, g) ?? ''; return n.startsWith('bag:') ? n.slice(4, n.lastIndexOf(':')) : null; };
+    const vec = data.contact; const nc = vec.size();
+    for (let k = 0; k < nc; k++) {
+      const c = vec.get(k)!; const g1 = c.geom1, g2 = c.geom2; c.delete?.();
+      for (const r of this.robots) {
+        const other = r.geoms.has(g1) ? g2 : r.geoms.has(g2) ? g1 : -1;
+        const bag = other >= 0 ? bagOfGeom(other) : null;
+        if (!bag) continue;
+        if (!touching.has(r)) touching.set(r, new Set());
+        touching.get(r)!.add(bag);
+      }
+    }
+    vec.delete();
+    // SG6: a bag counts as controlled by a robot once it's lifted off the floor or carried/pushed more than ~1 tile
+    const seen = new Set<string>();
+    for (const r of this.robots) {
+      let controlled = 0;
+      const isPartner = this.partner && r.slot.driver === 'ai';
+      if (isPartner) this.partnerBagColor = undefined;
+      for (const bag of touching.get(r) ?? []) {
+        seen.add(bag);
+        const bi = mj.mj_name2id(model, mj.mjtObj.mjOBJ_BODY.value, `bag:${bag}`);
+        const p: [number, number] = [data.xpos[3 * bi], data.xpos[3 * bi + 1]];
+        const c = this.carried.get(bag);
+        if (!c || c.robot !== r.spec.id) this.carried.set(bag, { robot: r.spec.id, last: p, dist: 0 });
+        else { c.dist += Math.hypot(p[0] - c.last[0], p[1] - c.last[1]); c.last = p; }
+        const lifted = data.xpos[3 * bi + 2] > 1.6 * IN;
+        if (lifted || this.carried.get(bag)!.dist > 12 * IN || bag === `preload-${r.slot.team}`) {
+          controlled++;
+          if (isPartner) this.partnerBagColor ??= this.bags.find(b => b.id === bag)?.color;
+        }
+      }
+      this.heldFlags[this.robots.indexOf(r)] = controlled > 0;
+      if (controlled > 1) active.push({ code: 'SG6', message: `${r.slot.team === 'red' ? 'Red' : 'Blue'} robot is controlling ${controlled} bags — max 1 (SG6)` });
+
+      // footprint: chassis-frame extent of the robot's geoms (bounding spheres), must fit 11 x 24 in (SG2)
+      // each geom's local bounding box (geom_aabb: centre + half sizes) transformed to world, corners only
+      const pts: [number, number][] = [];
+      const ab = model.geom_aabb, gx = data.geom_xpos, gm = data.geom_xmat;
+      for (const g of r.geoms) {
+        for (let c = 0; c < 8; c++) {
+          const l = [0, 1, 2].map((a) => ab[6 * g + a] + ((c >> a) & 1 ? 1 : -1) * ab[6 * g + 3 + a]);
+          pts.push([
+            gx[3 * g] + gm[9 * g] * l[0] + gm[9 * g + 1] * l[1] + gm[9 * g + 2] * l[2],
+            gx[3 * g + 1] + gm[9 * g + 3] * l[0] + gm[9 * g + 4] * l[1] + gm[9 * g + 5] * l[2],
+          ]);
+        }
+      }
+      const q = data.xquat, b = r.ctrl.bodies.chassis;
+      const yaw = Math.atan2(2 * (q[4 * b] * q[4 * b + 3] + q[4 * b + 1] * q[4 * b + 2]), 1 - 2 * (q[4 * b + 2] ** 2 + q[4 * b + 3] ** 2));
+      for (const w of checkExpansion(pts, yaw)) active.push({ ...w, message: `${r.slot.team === 'red' ? 'Red' : 'Blue'}: ${w.message}` });
+    }
+
+    // bags out of the field (not re-introduced; SG4)
+    for (const bag of this.bags) {
+      if (this.parked.has(bag.id) && this.loader.loadsLeft('red') + this.loader.loadsLeft('blue') > 0 && this.isOnTable(bag.id)) continue;
+      const bi = mj.mj_name2id(model, mj.mjtObj.mjOBJ_BODY.value, `bag:${bag.id}`);
+      const x = data.xpos[3 * bi], y = data.xpos[3 * bi + 1];
+      if ((Math.abs(x) > FIELD.length / 2 + 1 * IN || Math.abs(y) > FIELD.width / 2 + 1 * IN) && !this.outOfField.has(bag.id)) {
+        this.outOfField.add(bag.id);
+        this.warnings.set(`SG4:${bag.id}`, { code: 'SG4', message: `A ${bag.color} bag left the field and can't be re-introduced (SG4)` });
+      }
+    }
+    for (const w of active) this.warnings.set(w.code, w);
+    this.active = active;
+  }
+
+  private isOnTable(id: string) {
+    const { mj, model, data } = this.sim;
+    const bi = mj.mj_name2id(model, mj.mjtObj.mjOBJ_BODY.value, `bag:${id}`);
+    return Math.abs(data.xpos[3 * bi]) > FIELD.length / 2 + 1 * IN;
+  }
+
+  live(): MatchLiveState {
+    const t = this.timeRemaining;
+    return {
+      setup: this.setup,
+      phase: this.phase,
+      countdown: this.countdown,
+      timeRemaining: t,
+      score: this.lastScore,
+      loadsLeft: { red: this.loader?.loadsLeft('red') ?? 0, blue: this.loader?.loadsLeft('blue') ?? 0 },
+      loaderBusy: { red: this.loader?.busy('red') ?? false, blue: this.loader?.busy('blue') ?? false },
+      warnings: this.active,
+      driverSwapWindow: !this.practice && MODE_INFO[this.setup.mode].teamwork && this.phase === 'running' && t <= 35 && t >= 25,
+      practice: this.practice,
+      elapsed: this.elapsed,
+      paused: this.paused,
+      resumeIn: this.resumeIn,
+      held: this.robots.map((_, i) => !!this.heldFlags[i]),
+    };
+  }
+}

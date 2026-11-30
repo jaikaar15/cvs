@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>CVS — Crappy Vex Simulator</title>
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+  <canvas id="view"></canvas>
+  <!-- Menu, HUD and results are built by src/ui (showMainMenu / createHud / showResults). -->
+  <div id="cvs-bl" class="cvs-corner-bl">
+    <div id="stats" class="cvs-status" role="status">loading MuJoCo…</div>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

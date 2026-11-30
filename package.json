@@ -1,0 +1,27 @@
+{
+  "name": "cvs-crappy-vex-simulator",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "CVS (Crappy Vex Simulator): a VEX IQ Level Up simulator with MuJoCo physics and three.js.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5180",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run && npm run test:perf",
+    "train:partner": "vite-node scripts/train-flop-partner.ts",
+    "build:shared": "tsc --noEmit && vite build --mode shared",
+    "start:shared": "node scripts/serve-shared.mjs",
+    "test:perf": "CVS_PERF=1 vitest run --no-file-parallelism -t \"real time\""
+  },
+  "dependencies": {
+    "@mujoco/mujoco": "4.0.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.187.0",
+    "occt-import-js": "0.0.23",
+    "typescript": "5.9.3",
+    "vite": "8.3.8",
+    "vitest": "3.2.4"
+  }
+}

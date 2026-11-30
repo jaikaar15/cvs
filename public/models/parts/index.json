@@ -1,0 +1,1091 @@
+{
+ "228-2500-005": {
+  "name": "1x6 Beam",
+  "file": "1x6 Beam (228-2500-005).step",
+  "tris": 4120,
+  "sizeIn": [
+   2.99,
+   0.49,
+   0.24
+  ],
+  "bytes": 164788
+ },
+ "228-2500-214": {
+  "name": "36 Tooth Gear",
+  "file": "36 Tooth Gear (228-2500-214).step",
+  "tris": 7944,
+  "sizeIn": [
+   1.58,
+   1.58,
+   0.25
+  ],
+  "bytes": 293860
+ },
+ "228-2500-215": {
+  "name": "60 Tooth Gear",
+  "file": "60 Tooth Gear (228-2500-215).step",
+  "tris": 23616,
+  "sizeIn": [
+   2.58,
+   2.58,
+   0.25
+  ],
+  "bytes": 764748
+ },
+ "228-2500-230": {
+  "name": "Chain Link",
+  "file": "Chain Link (228-2500-230).step",
+  "tris": 4168,
+  "sizeIn": [
+   0.47,
+   0.17,
+   0.42
+  ],
+  "bytes": 128548
+ },
+ "228-2560": {
+  "name": "VEX IQ Smart Motor",
+  "file": "vex-iq-control/228 2560 VEX IQ Smart Motor/228-2560.STEP",
+  "tris": 8996,
+  "sizeIn": [
+   2.24,
+   1.99,
+   0.99
+  ],
+  "bytes": 338056
+ },
+ "228-2540": {
+  "name": "VEX IQ Robot Brain",
+  "file": "vex-iq-control/228-2540 VEX IQ Robot Brain/228-2540.STEP",
+  "tris": 32094,
+  "sizeIn": [
+   4.2,
+   1.92,
+   2.99
+  ],
+  "bytes": 1222036
+ },
+ "228-2604": {
+  "name": "VEX IQ Robot Battery",
+  "file": "vex-iq-control/228-2604 VEX IQ Robot Battery/228-2604.STEP",
+  "tris": 3416,
+  "sizeIn": [
+   2.27,
+   0.82,
+   4.14
+  ],
+  "bytes": 119904
+ },
+ "228-2677": {
+  "name": "VEX IQ Bumper Switch",
+  "file": "vex-iq-control/228-2677 VEX IQ Bumper Switch/228-2677.STEP",
+  "tris": 5096,
+  "sizeIn": [
+   1.99,
+   1.06,
+   1.03
+  ],
+  "bytes": 197924
+ },
+ "228-3010": {
+  "name": "VEX IQ Touch Sensor",
+  "file": "vex-iq-control/228-3010 VEX IQ Touch Sensor/228-3010.STEP",
+  "tris": 3060,
+  "sizeIn": [
+   0.99,
+   1.24,
+   0.99
+  ],
+  "bytes": 122172
+ },
+ "228-3011": {
+  "name": "VEX IQ Distance Sensor",
+  "file": "vex-iq-control/228-3011 VEX IQ Distance Sensor/228-3011.STEP",
+  "tris": 5360,
+  "sizeIn": [
+   1.99,
+   0.99,
+   0.99
+  ],
+  "bytes": 207648
+ },
+ "228-3012": {
+  "name": "VEX IQ Color Sensor",
+  "file": "vex-iq-control/228-3012 VEX IQ Color Sensor/228-3012.STEP",
+  "tris": 4064,
+  "sizeIn": [
+   0.99,
+   0.99,
+   0.99
+  ],
+  "bytes": 159108
+ },
+ "228-3014": {
+  "name": "VEX IQ Gyro Sensor",
+  "file": "vex-iq-control/228-3014 VEX IQ Gyro Sensor/228-3014.STEP",
+  "tris": 3096,
+  "sizeIn": [
+   0.99,
+   0.99,
+   0.99
+  ],
+  "bytes": 123028
+ },
+ "228-2500-086": {
+  "name": "0x2 Connector Pin",
+  "file": "vex-iq-step/0x2 Connector Pin (228-2500-086).step",
+  "tris": 998,
+  "sizeIn": [
+   0.25,
+   0.25,
+   0.49
+  ],
+  "bytes": 36748
+ },
+ "228-2500-213": {
+  "name": "12 Tooth Gear",
+  "file": "vex-iq-step/12 Tooth Gear (228-2500-213).step",
+  "tris": 1472,
+  "sizeIn": [
+   0.57,
+   0.57,
+   0.25
+  ],
+  "bytes": 55780
+ },
+ "228-2500-263": {
+  "name": "12x Pitch Shaft",
+  "file": "vex-iq-step/12x Pitch Shaft (228-2500-263).step",
+  "tris": 268,
+  "sizeIn": [
+   0.12,
+   0.12,
+   5.93
+  ],
+  "bytes": 10412
+ },
+ "228-2500-233": {
+  "name": "16 Tooth Sprocket",
+  "file": "vex-iq-step/16 Tooth Sprocket (228-2500-233).step",
+  "tris": 7128,
+  "sizeIn": [
+   1.4,
+   1.4,
+   0.25
+  ],
+  "bytes": 290840
+ },
+ "228-2500-265": {
+  "name": "16x Pitch Shaft",
+  "file": "vex-iq-step/16x Pitch Shaft (228-2500-265).step",
+  "tris": 268,
+  "sizeIn": [
+   0.12,
+   0.12,
+   7.93
+  ],
+  "bytes": 10412
+ },
+ "228-2500-060": {
+  "name": "1x1 Connector Pin",
+  "file": "vex-iq-step/1x1 Connector Pin (228-2500-060).step",
+  "tris": 1460,
+  "sizeIn": [
+   0.23,
+   0.25,
+   0.48
+  ],
+  "bytes": 52088
+ },
+ "228-2500-2260": {
+  "name": "1x1 Connector Pin (Weak)",
+  "file": "vex-iq-step/1x1 Connector Pin (Weak) (228-2500-2260).step",
+  "tris": 1758,
+  "sizeIn": [
+   0.23,
+   0.25,
+   0.48
+  ],
+  "bytes": 64528
+ },
+ "228-2500-009": {
+  "name": "1x10 Beam",
+  "file": "vex-iq-step/1x10 Beam (228-2500-009).step",
+  "tris": 4892,
+  "sizeIn": [
+   4.99,
+   0.49,
+   0.24
+  ],
+  "bytes": 203524
+ },
+ "228-2500-011": {
+  "name": "1x12 Beam",
+  "file": "vex-iq-step/1x12 Beam (228-2500-011).step",
+  "tris": 5812,
+  "sizeIn": [
+   5.99,
+   0.49,
+   0.24
+  ],
+  "bytes": 242404
+ },
+ "228-2500-014": {
+  "name": "1x16 Beam",
+  "file": "vex-iq-step/1x16 Beam (228-2500-014).step",
+  "tris": 7640,
+  "sizeIn": [
+   7.99,
+   0.49,
+   0.24
+  ],
+  "bytes": 319592
+ },
+ "228-2500-016": {
+  "name": "1x20 Beam",
+  "file": "vex-iq-step/1x20 Beam (228-2500-016).step",
+  "tris": 9448,
+  "sizeIn": [
+   9.99,
+   0.49,
+   0.24
+  ],
+  "bytes": 395816
+ },
+ "228-2500-007": {
+  "name": "1x8 Beam",
+  "file": "vex-iq-step/1x8 Beam (228-2500-007).step",
+  "tris": 3988,
+  "sizeIn": [
+   3.99,
+   0.49,
+   0.24
+  ],
+  "bytes": 165412
+ },
+ "228-2500-067": {
+  "name": "2x Pitch Standoff",
+  "file": "vex-iq-step/2x Pitch Standoff (228-2500-067).step",
+  "tris": 1528,
+  "sizeIn": [
+   0.25,
+   0.25,
+   1.48
+  ],
+  "bytes": 56740
+ },
+ "228-2500-2271": {
+  "name": "2x Pitch Standoff (Weak)",
+  "file": "vex-iq-step/2x Pitch Standoff (Weak) (228-2500-2271).step",
+  "tris": 1804,
+  "sizeIn": [
+   0.23,
+   0.25,
+   1.48
+  ],
+  "bytes": 69024
+ },
+ "228-2500-134": {
+  "name": "2x Wide, 2x2 Corner Connector",
+  "file": "vex-iq-step/2x Wide, 2x2 Corner Connector (228-2500-134).step",
+  "tris": 2936,
+  "sizeIn": [
+   0.99,
+   0.49,
+   1.24
+  ],
+  "bytes": 108020
+ },
+ "228-2500-2295": {
+  "name": "2x Wide, 2x2 Corner Connector (Weak)",
+  "file": "vex-iq-step/2x Wide, 2x2 Corner Connector (Weak) (228-2500-2295).step",
+  "tris": 3330,
+  "sizeIn": [
+   0.99,
+   0.49,
+   1.24
+  ],
+  "bytes": 124836
+ },
+ "228-2500-026": {
+  "name": "2x12 Beam",
+  "file": "vex-iq-step/2x12 Beam (228-2500-026).step",
+  "tris": 13064,
+  "sizeIn": [
+   5.99,
+   0.99,
+   0.24
+  ],
+  "bytes": 532616
+ },
+ "228-2500-028": {
+  "name": "2x16 Beam",
+  "file": "vex-iq-step/2x16 Beam (228-2500-028).step",
+  "tris": 17432,
+  "sizeIn": [
+   7.99,
+   0.99,
+   0.24
+  ],
+  "bytes": 710600
+ },
+ "228-2500-023": {
+  "name": "2x8 Beam",
+  "file": "vex-iq-step/2x8 Beam (228-2500-023).step",
+  "tris": 8696,
+  "sizeIn": [
+   3.99,
+   0.99,
+   0.24
+  ],
+  "bytes": 354632
+ },
+ "228-2500-1600": {
+  "name": "3x12 Girder Plate; 2x8 2x Offset Trapezoid",
+  "file": "vex-iq-step/3x12 Girder Plate; 2x8 2x Offset Trapezoid (228-2500-1600).step",
+  "tris": 15892,
+  "sizeIn": [
+   5.99,
+   1.49,
+   0.24
+  ],
+  "bytes": 644060
+ },
+ "228-2500-037": {
+  "name": "3x12 Plate",
+  "file": "vex-iq-step/3x12 Plate (228-2500-037).step",
+  "tris": 20572,
+  "sizeIn": [
+   5.99,
+   1.49,
+   0.24
+  ],
+  "bytes": 832280
+ },
+ "228-2500-045": {
+  "name": "4x12 Plate",
+  "file": "vex-iq-step/4x12 Plate (228-2500-045).step",
+  "tris": 28064,
+  "sizeIn": [
+   5.99,
+   1.99,
+   0.24
+  ],
+  "bytes": 1131176
+ },
+ "228-2500-043": {
+  "name": "4x8 Plate",
+  "file": "vex-iq-step/4x8 Plate (228-2500-043).step",
+  "tris": 18576,
+  "sizeIn": [
+   3.99,
+   1.99,
+   0.24
+  ],
+  "bytes": 749672
+ },
+ "228-2500-051": {
+  "name": "6x12 Plate",
+  "file": "vex-iq-step/6x12 Plate (228-2500-051).step",
+  "tris": 43048,
+  "sizeIn": [
+   5.99,
+   2.99,
+   0.24
+  ],
+  "bytes": 1728972
+ },
+ "228-2500-211": {
+  "name": "Large Wheel Hub (64 mm)",
+  "file": "vex-iq-step/Large Wheel Hub (64 mm) (228-2500-211).step",
+  "tris": 9572,
+  "sizeIn": [
+   2.52,
+   2.52,
+   0.75
+  ],
+  "bytes": 340888
+ },
+ "228-2500-242": {
+  "name": "Long Intake Flap",
+  "file": "vex-iq-step/Long Intake Flap (228-2500-242).step",
+  "tris": 2372,
+  "sizeIn": [
+   0.74,
+   1.23,
+   0.24
+  ],
+  "bytes": 78132
+ },
+ "228-2500-240": {
+  "name": "Short Intake Flap",
+  "file": "vex-iq-step/Short Intake Flap (228-2500-240).step",
+  "tris": 2032,
+  "sizeIn": [
+   0.74,
+   0.73,
+   0.24
+  ],
+  "bytes": 69976
+ },
+ "228-2500-209": {
+  "name": "Tire (200 mm Travel)",
+  "file": "vex-iq-step/Tire (200 mm Travel) (228-2500-209).step",
+  "tris": 23316,
+  "sizeIn": [
+   2.51,
+   2.51,
+   0.76
+  ],
+  "bytes": 859600
+ },
+ "228-2500-030": {
+  "name": "2x20 Beam",
+  "file": "vex-iq-step/2x20 Beam (228-2500-030).step",
+  "tris": 21800,
+  "sizeIn": [
+   9.99,
+   0.99,
+   0.24
+  ],
+  "bytes": 888584
+ },
+ "228-2500-065": {
+  "name": "1x Pitch Standoff",
+  "file": "vex-iq-step/1x Pitch Standoff (228-2500-065).step",
+  "tris": 1336,
+  "sizeIn": [
+   0.25,
+   0.25,
+   0.98
+  ],
+  "bytes": 48296
+ },
+ "228-2500-061": {
+  "name": "1x2 Connector Pin",
+  "file": "vex-iq-step/1x2 Connector Pin (228-2500-061).step",
+  "tris": 1592,
+  "sizeIn": [
+   0.25,
+   0.23,
+   0.73
+  ],
+  "bytes": 57896
+ },
+ "228-2500-137": {
+  "name": "2x Wide, 2x3 Corner Connector",
+  "file": "vex-iq-step/2x Wide, 2x3 Corner Connector (228-2500-137).step",
+  "tris": 3812,
+  "sizeIn": [
+   0.99,
+   0.49,
+   1.74
+  ],
+  "bytes": 140996
+ },
+ "228-2500-025": {
+  "name": "2x10 Beam",
+  "file": "vex-iq-step/2x10 Beam (228-2500-025).step",
+  "tris": 10880,
+  "sizeIn": [
+   4.99,
+   0.99,
+   0.24
+  ],
+  "bytes": 443624
+ },
+ "228-2500-206": {
+  "name": "2x11 Beam",
+  "file": "vex-iq-step/2x11 Beam (228-2500-206).step",
+  "tris": 11972,
+  "sizeIn": [
+   5.49,
+   0.99,
+   0.24
+  ],
+  "bytes": 488120
+ },
+ "228-2500-062": {
+  "name": "2x2 Connector Pin",
+  "file": "vex-iq-step/2x2 Connector Pin (228-2500-062).step",
+  "tris": 2224,
+  "sizeIn": [
+   0.25,
+   0.24,
+   0.98
+  ],
+  "bytes": 81180
+ },
+ "228-2500-021": {
+  "name": "2x6 Beam",
+  "file": "vex-iq-step/2x6 Beam (228-2500-021).step",
+  "tris": 6512,
+  "sizeIn": [
+   2.99,
+   0.99,
+   0.24
+  ],
+  "bytes": 265636
+ },
+ "228-2500-036": {
+  "name": "3x10 Plate",
+  "file": "vex-iq-step/3x10 Plate (228-2500-036).step",
+  "tris": 17108,
+  "sizeIn": [
+   4.99,
+   1.49,
+   0.24
+  ],
+  "bytes": 692408
+ },
+ "228-2500-147": {
+  "name": "3x3 30 Degree Angle Beam",
+  "file": "vex-iq-step/3x3 30 Degree Angle Beam (228-2500-147).step",
+  "tris": 2416,
+  "sizeIn": [
+   2.35,
+   0.99,
+   0.24
+  ],
+  "bytes": 100000
+ },
+ "228-2500-031": {
+  "name": "3x3 Plate",
+  "file": "vex-iq-step/3x3 Plate (228-2500-031).step",
+  "tris": 4968,
+  "sizeIn": [
+   1.49,
+   1.49,
+   0.24
+  ],
+  "bytes": 202080
+ },
+ "228-2500-2712": {
+  "name": "6x12 Plastic Sheet",
+  "file": "vex-iq-step/6x12 Plastic Sheet (228-2500-2712).STEP",
+  "tris": 3052,
+  "sizeIn": [
+   5.99,
+   0.01,
+   2.99
+  ],
+  "bytes": 111436
+ },
+ "228-2500-2711": {
+  "name": "6x6 Plastic Sheet",
+  "file": "vex-iq-step/6x6 Plastic Sheet (228-2500-2711).STEP",
+  "tris": 1948,
+  "sizeIn": [
+   2.99,
+   0.01,
+   2.99
+  ],
+  "bytes": 71688
+ },
+ "228-2500-232": {
+  "name": "8 Tooth Sprocket",
+  "file": "vex-iq-step/8 Tooth Sprocket (228-2500-232).step",
+  "tris": 3388,
+  "sizeIn": [
+   0.73,
+   0.73,
+   0.25
+  ],
+  "bytes": 138344
+ },
+ "228-2500-1061": {
+  "name": "8x Pitch Standoff",
+  "file": "vex-iq-step/8x Pitch Standoff (228-2500-1061).step",
+  "tris": 2680,
+  "sizeIn": [
+   0.25,
+   0.24,
+   4.48
+  ],
+  "bytes": 107436
+ },
+ "228-2500-220": {
+  "name": "Double 2x Wide, 2x2 Corner Connector",
+  "file": "vex-iq-step/Double 2x Wide, 2x2 Corner Connector (228-2500-220).step",
+  "tris": 4056,
+  "sizeIn": [
+   0.99,
+   0.49,
+   1.48
+  ],
+  "bytes": 145660
+ },
+ "228-2500-277": {
+  "name": "Double 2x Wide, 2x2 Double Offset Corner Connector",
+  "file": "vex-iq-step/Double 2x Wide, 2x2 Double Offset Corner Connector (228-2500-277).step",
+  "tris": 4592,
+  "sizeIn": [
+   0.99,
+   0.49,
+   1.98
+  ],
+  "bytes": 165356
+ },
+ "228-2500-170": {
+  "name": "Mini Standoff Connector",
+  "file": "vex-iq-step/Mini Standoff Connector (228-2500-170).step",
+  "tris": 532,
+  "sizeIn": [
+   0.43,
+   0.25,
+   0.31
+  ],
+  "bytes": 21704
+ },
+ "228-2500-143": {
+  "name": "Rubber Shaft Collar",
+  "file": "vex-iq-step/Rubber Shaft Collar (228-2500-143).step",
+  "tris": 492,
+  "sizeIn": [
+   0.43,
+   0.25,
+   0.38
+  ],
+  "bytes": 20260
+ },
+ "228-2500-231": {
+  "name": "Tank Tread, Attachment Link",
+  "file": "vex-iq-step/Tank Tread, Attachment Link (228-2500-231).step",
+  "tris": 2504,
+  "sizeIn": [
+   0.94,
+   0.43,
+   0.46
+  ],
+  "bytes": 89684
+ },
+ "228-2500-099": {
+  "name": "0x1 Sheet Pin",
+  "file": "vex-iq-step/0x1 Sheet Pin (228-2500-099).step",
+  "tris": 1014,
+  "sizeIn": [
+   0.31,
+   0.31,
+   0.28
+  ],
+  "bytes": 34824
+ },
+ "228-2500-015": {
+  "name": "1x18 Beam",
+  "file": "vex-iq-step/1x18 Beam (228-2500-015).step",
+  "tris": 8544,
+  "sizeIn": [
+   8.99,
+   0.49,
+   0.24
+  ],
+  "bytes": 357704
+ },
+ "228-2500-027": {
+  "name": "2x14 Beam",
+  "file": "vex-iq-step/2x14 Beam (228-2500-027).step",
+  "tris": 15264,
+  "sizeIn": [
+   6.99,
+   0.99,
+   0.24
+  ],
+  "bytes": 622376
+ },
+ "228-2500-029": {
+  "name": "2x18 Beam",
+  "file": "vex-iq-step/2x18 Beam (228-2500-029).step",
+  "tris": 19632,
+  "sizeIn": [
+   8.99,
+   0.99,
+   0.24
+  ],
+  "bytes": 800360
+ },
+ "228-2500-022": {
+  "name": "2x7 Beam",
+  "file": "vex-iq-step/2x7 Beam (228-2500-022).step",
+  "tris": 7620,
+  "sizeIn": [
+   3.49,
+   0.99,
+   0.24
+  ],
+  "bytes": 310900
+ },
+ "228-2500-024": {
+  "name": "2x9 Beam",
+  "file": "vex-iq-step/2x9 Beam (228-2500-024).step",
+  "tris": 9804,
+  "sizeIn": [
+   4.49,
+   0.99,
+   0.24
+  ],
+  "bytes": 399896
+ },
+ "228-2500-069": {
+  "name": "3x Pitch Standoff",
+  "file": "vex-iq-step/3x Pitch Standoff (228-2500-069).step",
+  "tris": 1720,
+  "sizeIn": [
+   0.25,
+   0.24,
+   1.98
+  ],
+  "bytes": 65192
+ },
+ "228-2500-070": {
+  "name": "4x Pitch Standoff",
+  "file": "vex-iq-step/4x Pitch Standoff (228-2500-070).step",
+  "tris": 1912,
+  "sizeIn": [
+   0.25,
+   0.25,
+   2.48
+  ],
+  "bytes": 73636
+ },
+ "228-2500-072": {
+  "name": "6x Pitch Standoff",
+  "file": "vex-iq-step/6x Pitch Standoff (228-2500-072).step",
+  "tris": 2296,
+  "sizeIn": [
+   0.25,
+   0.25,
+   3.48
+  ],
+  "bytes": 90532
+ },
+ "228-2500-227": {
+  "name": "24 Tooth Gear",
+  "file": "vex-iq-step/24 Tooth Gear (228-2500-227).step",
+  "tris": 2080,
+  "sizeIn": [
+   1.08,
+   1.08,
+   0.25
+  ],
+  "bytes": 79032
+ },
+ "228-2500-228": {
+  "name": "48 Tooth Gear",
+  "file": "vex-iq-step/48 Tooth Gear (228-2500-228).step",
+  "tris": 6704,
+  "sizeIn": [
+   2.08,
+   2.08,
+   0.25
+  ],
+  "bytes": 250084
+ },
+ "228-2500-019": {
+  "name": "2x4 Beam",
+  "file": "vex-iq-step/2x4 Beam (228-2500-019).step",
+  "tris": 4328,
+  "sizeIn": [
+   1.99,
+   0.99,
+   0.24
+  ],
+  "bytes": 176644
+ },
+ "228-2500-120": {
+  "name": "4x Pitch Shaft",
+  "file": "vex-iq-step/4x Pitch Shaft (228-2500-120).step",
+  "tris": 268,
+  "sizeIn": [
+   0.12,
+   0.12,
+   1.93
+  ],
+  "bytes": 10412
+ },
+ "228-2500-122": {
+  "name": "6x Pitch Shaft",
+  "file": "vex-iq-step/6x Pitch Shaft (228-2500-122).step",
+  "tris": 268,
+  "sizeIn": [
+   0.12,
+   0.12,
+   2.93
+  ],
+  "bytes": 10412
+ },
+ "228-2500-264": {
+  "name": "14x Pitch Shaft",
+  "file": "vex-iq-step/14x Pitch Shaft (228-2500-264).step",
+  "tris": 268,
+  "sizeIn": [
+   0.12,
+   0.12,
+   6.93
+  ],
+  "bytes": 10408
+ },
+ "228-2500-266": {
+  "name": "18x Pitch Shaft",
+  "file": "vex-iq-step/18x Pitch Shaft (228-2500-266).step",
+  "tris": 268,
+  "sizeIn": [
+   0.12,
+   0.12,
+   8.93
+  ],
+  "bytes": 10412
+ },
+ "228-2500-1470": {
+  "name": "1x Pitch Linear Motion Bracket (Snap)",
+  "file": "vex-iq-step/1x Pitch Linear Motion Bracket (Snap) (228-2500-1470).STEP",
+  "tris": 710,
+  "sizeIn": [
+   0.49,
+   0.74,
+   0.49
+  ],
+  "bytes": 31500
+ },
+ "228-2500-279": {
+  "name": "1x Wide, 1x2 Corner Connector",
+  "file": "vex-iq-step/1x Wide, 1x2 Corner Connector (228-2500-279).step",
+  "tris": 1802,
+  "sizeIn": [
+   0.98,
+   0.42,
+   0.73
+  ],
+  "bytes": 67580
+ },
+ "228-2500-010": {
+  "name": "1x11 Beam",
+  "file": "vex-iq-step/1x11 Beam (228-2500-010).step",
+  "tris": 5096,
+  "sizeIn": [
+   5.49,
+   0.49,
+   0.24
+  ],
+  "bytes": 213508
+ },
+ "228-2500-012": {
+  "name": "1x13 Beam",
+  "file": "vex-iq-step/1x13 Beam (228-2500-012).step",
+  "tris": 6000,
+  "sizeIn": [
+   6.49,
+   0.49,
+   0.24
+  ],
+  "bytes": 251620
+ },
+ "228-2500-013": {
+  "name": "1x14 Beam",
+  "file": "vex-iq-step/1x14 Beam (228-2500-013).step",
+  "tris": 6736,
+  "sizeIn": [
+   6.99,
+   0.49,
+   0.24
+  ],
+  "bytes": 281476
+ },
+ "228-2500-002": {
+  "name": "1x3 Beam",
+  "file": "vex-iq-step/1x3 Beam (228-2500-002).step",
+  "tris": 1460,
+  "sizeIn": [
+   1.49,
+   0.49,
+   0.24
+  ],
+  "bytes": 60096
+ },
+ "228-2500-003": {
+  "name": "1x4 Beam",
+  "file": "vex-iq-step/1x4 Beam (228-2500-003).step",
+  "tris": 2196,
+  "sizeIn": [
+   1.99,
+   0.49,
+   0.24
+  ],
+  "bytes": 89952
+ },
+ "228-2500-004": {
+  "name": "1x5 Beam",
+  "file": "vex-iq-step/1x5 Beam (228-2500-004).step",
+  "tris": 2364,
+  "sizeIn": [
+   2.49,
+   0.49,
+   0.24
+  ],
+  "bytes": 98208
+ },
+ "228-2500-164": {
+  "name": "20mm Pulley",
+  "file": "vex-iq-step/20mm Pulley (228-2500-164).step",
+  "tris": 1348,
+  "sizeIn": [
+   0.97,
+   0.97,
+   0.25
+  ],
+  "bytes": 48912
+ },
+ "228-2500-128": {
+  "name": "2x Wide, 1x2 Corner Connector",
+  "file": "vex-iq-step/2x Wide, 1x2 Corner Connector (228-2500-128).step",
+  "tris": 2060,
+  "sizeIn": [
+   0.99,
+   0.49,
+   0.74
+  ],
+  "bytes": 75044
+ },
+ "228-2500-1702": {
+  "name": "2x2, Extended 0.5 x 1x Pitch Sloped Panel",
+  "file": "vex-iq-step/2x2, Extended 0.5 x 1x Pitch Sloped Panel (228-2500-1702).step",
+  "tris": 1034,
+  "sizeIn": [
+   0.99,
+   0.24,
+   0.99
+  ],
+  "bytes": 41772
+ },
+ "228-2500-1704": {
+  "name": "2x4, Extended 0.5 x 1x Pitch Sloped Panel",
+  "file": "vex-iq-step/2x4, Extended 0.5 x 1x Pitch Sloped Panel (228-2500-1704).step",
+  "tris": 1930,
+  "sizeIn": [
+   1.99,
+   0.24,
+   0.99
+  ],
+  "bytes": 77576
+ },
+ "228-2500-020": {
+  "name": "2x5 Beam",
+  "file": "vex-iq-step/2x5 Beam (228-2500-020).step",
+  "tris": 5436,
+  "sizeIn": [
+   2.49,
+   0.99,
+   0.24
+  ],
+  "bytes": 221908
+ },
+ "228-2500-119": {
+  "name": "3x Pitch Shaft",
+  "file": "vex-iq-step/3x Pitch Shaft (228-2500-119).step",
+  "tris": 268,
+  "sizeIn": [
+   0.12,
+   0.12,
+   1.43
+  ],
+  "bytes": 10412
+ },
+ "228-2500-146": {
+  "name": "3x3 Right Angle Beam",
+  "file": "vex-iq-step/3x3 Right Angle Beam (228-2500-146).step",
+  "tris": 2452,
+  "sizeIn": [
+   1.49,
+   1.49,
+   0.24
+  ],
+  "bytes": 100860
+ },
+ "228-2500-032": {
+  "name": "3x4 Plate",
+  "file": "vex-iq-step/3x4 Plate (228-2500-032).step",
+  "tris": 6700,
+  "sizeIn": [
+   1.99,
+   1.49,
+   0.24
+  ],
+  "bytes": 272016
+ },
+ "228-2500-144": {
+  "name": "3x4 Tee Beam",
+  "file": "vex-iq-step/3x4 Tee Beam (228-2500-144).step",
+  "tris": 2976,
+  "sizeIn": [
+   1.49,
+   1.99,
+   0.24
+  ],
+  "bytes": 121780
+ },
+ "228-2500-150": {
+  "name": "3x5 Right Angle Beam",
+  "file": "vex-iq-step/3x5 Right Angle Beam (228-2500-150).step",
+  "tris": 3380,
+  "sizeIn": [
+   1.49,
+   2.49,
+   0.24
+  ],
+  "bytes": 140124
+ },
+ "228-2500-046": {
+  "name": "4x16 Plate",
+  "file": "vex-iq-step/4x16 Plate (228-2500-046).step",
+  "tris": 37552,
+  "sizeIn": [
+   7.99,
+   1.99,
+   0.24
+  ],
+  "bytes": 1512684
+ },
+ "228-2500-121": {
+  "name": "5x Pitch Shaft",
+  "file": "vex-iq-step/5x Pitch Shaft (228-2500-121).step",
+  "tris": 268,
+  "sizeIn": [
+   0.12,
+   0.12,
+   2.43
+  ],
+  "bytes": 10412
+ },
+ "228-2500-217": {
+  "name": "Linear Slide",
+  "file": "vex-iq-step/Linear Slide (228-2500-217).step",
+  "tris": 2204,
+  "sizeIn": [
+   0.99,
+   0.99,
+   0.99
+  ],
+  "bytes": 95188
+ },
+ "228-2500-157": {
+  "name": "Rubber Band Anchor",
+  "file": "vex-iq-step/Rubber Band Anchor (228-2500-157).step",
+  "tris": 1292,
+  "sizeIn": [
+   1.15,
+   0.93,
+   0.24
+  ],
+  "bytes": 51420
+ },
+ "228-2500-112": {
+  "name": "Washer",
+  "file": "vex-iq-step/Washer (228-2500-112).step",
+  "tris": 176,
+  "sizeIn": [
+   0.31,
+   0.31,
+   0.03
+  ],
+  "bytes": 7572
+ }
+}

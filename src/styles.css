@@ -1,0 +1,40 @@
+/* CVS base styles + design tokens. Component styles: src/ui/ui.css (imported by the UI modules). */
+:root {
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --bg: #0e1116;
+  --panel: rgba(13, 17, 23, 0.78);
+  --panel-hi: rgba(22, 28, 37, 0.86);
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --text: #e8ecf2;
+  --muted: #8f99ab;
+  --accent: #f2cc1a;   /* CVS yellow */
+  --red: #d42a2a;      /* alliance red */
+  --sky: #18a6df;      /* alliance sky blue */
+  --ok: #3ccf7a;
+  --warn: #f2a31a;
+  --radius: 12px;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden;
+  background: var(--bg); color: var(--text); font: 13px/1.4 var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+#view { display: block; width: 100vw; height: 100vh; }
+button { font: inherit; color: inherit; }
+
+/* Bottom-left stack: the stats panel (src/ui/statsPanel.ts) sits above the status line. */
+.cvs-corner-bl {
+  position: fixed; left: 12px; bottom: 10px; z-index: 15; max-width: calc(100% - 24px);
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px; pointer-events: none;
+}
+/* Boot / error status line (main.ts writes "loading…", errors, or dev stats here). */
+.cvs-status {
+  max-width: 100%;
+  padding: 4px 9px; border-radius: 7px; background: rgba(13, 17, 23, 0.6);
+  color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; white-space: pre; pointer-events: none;
+}
+.cvs-status:empty { display: none; }
