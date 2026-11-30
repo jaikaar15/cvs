@@ -16,6 +16,8 @@ Use a new three-part version on each release. The command runs the game tests, b
 
 Commit and push source changes to the private source repository for backup and CI. Built apps, the runtime, downloaded tools, caches, and the intro video are excluded from source history. The model files are in the private repository.
 
+GitHub checks TypeScript and all game tests. The local release command also enforces the performance thresholds on the publishing Mac; hosted runner CPU speed is variable.
+
 The downloads repository is configured in `native/updates.json`. Each release contains the complete app archive, applicable delta patches, and `appcast.xml`. The installed app reads the latest release's feed over HTTPS. Existing feed entries retain their version-specific download URLs.
 
 Keep the `.releases` directory when possible. It caches the canonical released archives used to create patches. On another publishing Mac, the release command can download recent archives from GitHub.
