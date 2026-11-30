@@ -1,5 +1,4 @@
 import { afterEach, expect, it } from 'vitest';
-import { setImmediate } from 'node:timers/promises';
 import { MatchRunner } from '../src/modes/runner';
 import { defaultSetup } from '../src/modes/setup';
 import { IN, type DriverInput } from '../src/types';
@@ -8,7 +7,7 @@ import { ROBOHIVE_MEASURED } from '../src/robots/robohiveParts';
 
 // Let Vitest deliver progress between long synchronous physics simulations.
 // Without a poll turn, a whole file can starve worker RPC on slower CI Macs.
-afterEach(async () => { await setImmediate(); });
+afterEach(() => new Promise<void>(resolve => setTimeout(resolve, 0)));
 
 const idle: DriverInput = {
   leftX: 0, leftY: 0, rightX: 0, rightY: 0,
