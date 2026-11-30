@@ -52,7 +52,7 @@ export class Sim {
   }
 
   /** Advance by dt seconds of sim time (capped so a slow frame can't spiral). */
-  advance(dt: number) {
+  advance(dt: number, keepStepping?: () => boolean) {
     const t0 = performance.now();
     if (!Number.isFinite(dt) || dt <= 0) { this.lastStepMs = 0; return 0; }
     // Carry fractional steps into the next frame. Rounding every frame caused
@@ -60,12 +60,13 @@ export class Sim {
     this.stepRemainder += Math.min(dt, 25 * TIMESTEP);
     const n = Math.min(Math.floor((this.stepRemainder + 1e-12) / TIMESTEP), 25);
     this.stepRemainder = Math.max(0, this.stepRemainder - n * TIMESTEP);
-    for (let i = 0; i < n; i++) {
+    let steps = 0;
+    for (; steps < n && (!keepStepping || keepStepping()); steps++) {
       this.beforeStep?.();
       this.mj.mj_step(this.model, this.data);
     }
     this.lastStepMs = performance.now() - t0;
-    return n;
+    return steps;
   }
 
   /** Live views of body world positions (xyz) and orientations (wxyz quaternions). */

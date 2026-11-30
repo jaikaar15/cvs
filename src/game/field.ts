@@ -340,6 +340,19 @@ function buildParts(): Part[] {
 
 const PARTS = buildParts();
 
+/** Overlay geometry for the strategy map, projected from the same arena as the simulation. */
+export const BARRIER_OUTLINES = PARTS.filter(part => /barrier-.*-(tube|base)$/.test(part.name)).map(part => {
+  const radius = part.r!;
+  const a = part.a ?? part.c!;
+  const b = part.b ?? a;
+  return {
+    min: [Math.min(a[0], b[0]) - radius, Math.min(a[1], b[1]) - radius] as [number, number],
+    max: [Math.max(a[0], b[0]) + radius, Math.max(a[1], b[1]) + radius] as [number, number],
+    rail: part.shape === 'capsule',
+  };
+});
+
+
 // ---------------------------------------------------------------------------------------------------------------------
 // MJCF
 // ---------------------------------------------------------------------------------------------------------------------

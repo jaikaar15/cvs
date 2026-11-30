@@ -15,6 +15,8 @@ import { RobotController, commandFromInput } from '../physics/robotControl';
 import { robotEntry, slotSpec } from '../robots/registry';
 import type { RobotPhysicsSpec, RobotCommand } from '../robots/types';
 import { armPresetAngles, presetCommand, type ArmPreset } from './assist';
+import { Execution, NEUTRAL, type RobotPose } from '../autonomous/execution';
+import { scenarioSetup, type Routine, type Scenario } from '../autonomous/model';
 import { practiceDrill } from './practice';
 import { AI_PARTNER_ROBOT, defaultSetup, MODE_INFO, type MatchLiveState, type MatchResult, type MatchSetup, type RobotSlot, type Team } from './setup';
 
@@ -31,13 +33,21 @@ export interface RunnerRobot {
 
 type Pose = { x: number; y: number; yawDeg: number };
 
-function startPose(setup: MatchSetup, team: Team): Pose {
-  const drill = practiceDrill(setup);
+export function startPose(setup: MatchSetup, team: Team, scenario?: Scenario): Pose {
+  const drill = scenario === 'pickup' ? 'stm' : practiceDrill(setup);
   if (drill === 'stm') return { x: 25 * IN, y: 29 * IN, yawDeg: 0 };
   if (drill === 'l4') return { x: 12 * IN, y: 20.5 * IN, yawDeg: -90 };
-  const F = Field as unknown as Record<string, any>;
-  if (!MODE_INFO[setup.mode].teamwork) return F.SKILLS_ROBOT_START ?? Field.ROBOT_STARTS.blue; // by the red pyramid (RSC3)
+  if (!MODE_INFO[setup.mode].teamwork) return Field.SKILLS_ROBOT_START; // by the red pyramid (RSC3)
   return Field.ROBOT_STARTS[team]; // red = Team 1 (wall shared with the blue pyramid), blue = Team 2 (SG1)
+}
+
+export function scenarioBags(setup: MatchSetup, scenario?: Scenario): BagSpawn[] {
+  const source = MODE_INFO[setup.mode].teamwork ? Field.BAG_STARTS : Field.SKILLS_BAG_STARTS;
+  const bags: BagSpawn[] = source.map(bag => ({ ...bag }));
+  if (scenario === 'pickup' || practiceDrill(setup) === 'stm') {
+    Object.assign(bags.find(bag => bag.id === 'red-1')!, { x: 42 * IN, y: 29 * IN, z: 0.015, yawDeg: 90 });
+  }
+  return bags;
 }
 
 export class MatchRunner {
@@ -82,7 +92,88 @@ export class MatchRunner {
 
   get practice() { return this.setup?.mode === 'practice'; }
 
-  async start(setup: MatchSetup) {
+  execution?: Execution;
+  private bagRoots = new Map<number, number>();
+  routineHasBag(): boolean {
+    const { data } = this.sim;
+    const contacts = data.contact;
+    let held = false;
+    for (let i = 0; i < contacts.size() && !held; i++) {
+      const c = contacts.get(i)!;
+      const geoms = this.robots[0].geoms;
+      const root = this.bagRoots.get(geoms.has(c.geom1) ? c.geom2 : geoms.has(c.geom2) ? c.geom1 : -1);
+      c.delete();
+      held = root !== undefined && data.xpos[3 * root + 2] > 1.6 * IN;
+    }
+    contacts.delete();
+    return held;
+  }
+
+  robotPose(): RobotPose {
+    const { data, model } = this.sim;
+    const body = this.robots[0].ctrl.bodies.chassis;
+    const dof = model.jnt_dofadr[model.body_jntadr[body]];
+    return {
+      x: data.xpos[3 * body], y: data.xpos[3 * body + 1],
+      heading: Math.atan2(data.xmat[9 * body + 3], data.xmat[9 * body]),
+      speed: Math.hypot(data.qvel[dof], data.qvel[dof + 1]), spin: data.qvel[dof + 5],
+    };
+  }
+
+  async startRoutine(routine: Routine, variation?: number, signal?: AbortSignal) {
+    await this.start(scenarioSetup(routine), routine.scenario, variation);
+    // Settle the scenario before starting the command clock at a fixed physics tick.
+    for (let i = 0; i < 60; i++) {
+      if (signal && i % 6 === 0) {
+        await new Promise<void>(resolve => setTimeout(resolve, 0));
+        signal.throwIfAborted();
+      }
+      this.sim.advance(0.05);
+    }
+    this.phase = 'running';
+    this.countdown = 0;
+    this.lastScore = this.judge();
+    this.execution = new Execution(routine, this.robots[0].spec);
+    const { model } = this.sim;
+    this.bagRoots.clear();
+    for (const [root, ...flaps] of this.sim.bagBodyIds) {
+      for (const body of [root, ...flaps]) {
+        for (let i = 0; i < model.body_geomnum[body]; i++) this.bagRoots.set(model.body_geomadr[body] + i, root);
+      }
+    }
+  }
+
+  bagPositions() {
+    const { xpos, xmat } = this.sim.data;
+    return this.bags.flatMap((bag, i) => {
+      const [body] = this.sim.bagBodyIds[i];
+      return this.parked.has(bag.id) ? [] : [{ ...bag, x: xpos[3 * body], y: xpos[3 * body + 1],
+        yawDeg: Math.atan2(xmat[9 * body + 3], xmat[9 * body]) * 180 / Math.PI }];
+    });
+  }
+
+  stopRoutine() {
+    if (!this.execution) return;
+    this.execution.stop();
+    this.stm.clear();
+    this.armTargets[0] = null;
+    const { ctrl } = this.robots[0];
+    ctrl.autoLoad = false;
+    ctrl.setCommand(NEUTRAL);
+  }
+
+  async start(setup: MatchSetup, autonomous?: Scenario, variation?: number) {
+    this.execution = undefined;
+    this.paused = false;
+    this.resumeIn = 0;
+    this.parked.clear();
+    this.outOfField.clear();
+    this.armTargets = [];
+    this.heldFlags = [];
+    this.carried.clear();
+    this.warnings.clear();
+    this.active = [];
+    this.monitorT = this.recycleT = this.settle = this.stopTime = 0;
     if (setup.mode === 'teamwork-ai') {
       const slots = defaultSetup('teamwork-ai').robots;
       slots[0].robot = setup.robots[0]?.robot ?? slots[0].robot;
@@ -92,15 +183,13 @@ export class MatchRunner {
     this.stmPressed = [];
     this.stmManual = [];
     this.stmFeedback.clear();
-    const drill = practiceDrill(setup);
+    const drill = autonomous === 'pickup' ? 'stm' : practiceDrill(setup);
     if (drill) setup = { ...setup, loader: 'manual' };
     this.setup = setup;
     this.partnerBagColor = setup.mode === 'teamwork-ai' ? 'yellow' : undefined;
     this.partner = setup.mode === 'teamwork-ai' ? new FlopPartner(setup.aiDifficulty, this.partnerPolicy) : undefined;
     const skills = !MODE_INFO[setup.mode].teamwork;
-    const F = Field as unknown as Record<string, any>;
-    const fieldBags: BagSpawn[] = ((skills && F.SKILLS_BAG_STARTS) || Field.BAG_STARTS).map((b: BagSpawn) => ({ ...b }));
-    if (drill === 'stm') Object.assign(fieldBags.find(b => b.id === 'red-1')!, { x: 42 * IN, y: 29 * IN, z: 0.015, yawDeg: 90 });
+    const fieldBags = scenarioBags(setup, autonomous);
 
     // match loads parked at the driver stations
     const redColours: BagColor[] = skills ? ['red', 'blue', 'red', 'blue', 'red', 'blue', 'red', 'blue'] : Array(8).fill('red');
@@ -115,7 +204,17 @@ export class MatchRunner {
     slots.forEach((slot, i) => {
       const entry = robotEntry(slot.robot);
       const spec = slotSpec(entry.physics!, slot.team);
-      const pose = startPose(setup, slot.team);
+      const pose = { ...startPose(setup, slot.team, autonomous) };
+      if (variation !== undefined) {
+        let seed = variation >>> 0;
+        const offset = () => {
+          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+          return seed / 0xffffffff * 2 - 1;
+        };
+        pose.x += offset() * 0.4 * IN;
+        pose.y += offset() * 0.4 * IN;
+        pose.yawDeg += offset() * 2;
+      }
       robotXmls.push(robotXml(spec, pose, i));
       actXmls.push(robotActuatorsXml(spec));
       if (entry.preload && drill !== 'stm') {
@@ -150,14 +249,27 @@ export class MatchRunner {
       this.robots.forEach((r, i) => {
         // A shot must not wait for the next rendered frame. Run STM at the physics
         // cadence so low FPS cannot carry the robot past its firing/braking window.
-        if (this.phase === 'running' && this.stm.has(i)) {
-          let cmd = this.stmCommand(i, false, this.stmManual[i] ?? ZERO);
-          const target = this.armTargets[i];
-          if (target != null && Math.abs(cmd.arm) < 0.05) {
-            const arm = presetCommand(target, r.ctrl.armAngle, r.spec.arm);
-            if (arm === null) this.armTargets[i] = null; else cmd = { ...cmd, arm };
-          }
-          r.ctrl.setCommand(cmd);
+        if (this.execution && i === 0) {
+          const command = this.execution.tick({
+            time: data.time, pose: this.robotPose(), arm: r.ctrl.armAngle,
+            shots: r.ctrl.shots, loaded: () => r.ctrl.loadedSlingshot, held: () => this.routineHasBag(),
+            wound: () => {
+              const state = r.ctrl.slingshotState;
+              return state === 'empty' || state === 'ready';
+            },
+            stm: start => {
+              const command = this.applyArmTarget(i, this.stmCommand(i, start, ZERO));
+              const assist = this.stm.get(i);
+              return {
+                command: assist && !assist.reversing ? { ...command, aux: 1 } : command,
+                active: !!assist, message: this.stmFeedback.get(i)?.text ?? '',
+              };
+            },
+          }, model.opt.timestep);
+          if (this.execution.terminal) this.stopRoutine();
+          else r.ctrl.setCommand(command);
+        } else if (this.phase === 'running' && this.stm.has(i)) {
+          r.ctrl.setCommand(this.applyArmTarget(i, this.stmCommand(i, false, this.stmManual[i] ?? ZERO)));
         }
         r.ctrl.applyStep();
       });
@@ -167,22 +279,39 @@ export class MatchRunner {
     this.phase = 'countdown';
     this.countdown = COUNTDOWN_SECONDS;
     this.elapsed = 0;
-    if (drill === 'stm') this.setArmPreset(0, 'L3');
+    if (drill === 'stm' && !autonomous) this.setArmPreset(0, 'L3');
+    if (autonomous) this.robots[0].ctrl.autoIntake = false;
     this.lastScore = this.judge();
   }
 
   get timeRemaining() { return this.practice ? Infinity : Math.max(0, MATCH_SECONDS - this.elapsed); }
 
   /** Pause the match (physics frozen). */
-  pause() { if (this.phase === 'countdown' || this.phase === 'running') this.paused = true; }
+  pause() {
+    if (this.execution) this.execution.pause();
+    else if (this.phase === 'countdown' || this.phase === 'running') this.paused = true;
+  }
   /** Resume, optionally after a 3-2-1 countdown during which nothing moves. */
-  resume(countdown = true) { if (!this.paused) return; this.paused = false; this.resumeIn = countdown ? 3 : 0; }
+  resume(countdown = true) {
+    if (this.execution?.state === 'paused') this.execution.run();
+    if (!this.paused) return;
+    this.paused = false;
+    this.resumeIn = countdown ? 3 : 0;
+  }
 
   /**
    * Advance one rendered frame. `inputs[i]` drives robots[i] when its driver is a local player;
    * AI / remote drivers pass their commands in `commands` instead.
    */
   frame(dt: number, inputs: (DriverInput | undefined)[], commands: (RobotCommand | undefined)[] = []): MatchLiveState {
+    if (this.execution) {
+      const execution = this.execution;
+      if (execution.state === 'running') {
+        this.sim.advance(dt, () => execution.state === 'running');
+        this.lastScore = this.judge();
+      }
+      return this.live();
+    }
     if (this.paused) return this.live();
     if (this.resumeIn > 0) { this.resumeIn = Math.max(0, this.resumeIn - dt); return this.live(); }
     const running = this.phase === 'running';
@@ -229,6 +358,16 @@ export class MatchRunner {
     }
     if (this.phase !== 'ended') this.lastScore = this.judge();
     return this.live();
+  }
+
+  private applyArmTarget(i: number, command: RobotCommand) {
+    const target = this.armTargets[i];
+    if (target == null || Math.abs(command.arm) >= 0.05) return command;
+    const { ctrl, spec } = this.robots[i];
+    const arm = presetCommand(target, ctrl.armAngle, spec.arm);
+    if (arm !== null) return { ...command, arm };
+    this.armTargets[i] = null;
+    return command;
   }
 
   private stmCommand(i: number, tapped: boolean, manual: RobotCommand): RobotCommand {
@@ -328,6 +467,7 @@ export class MatchRunner {
   /** Skills: stop early (RSC8). Records the Stop Time only if the team opted in before the match. */
   endEarly() {
     if (this.phase !== 'running') return;
+    if (this.execution) { this.stopRoutine(); return; }
     if (this.setup.stopTimeOptIn) this.stopTime = Math.floor(this.timeRemaining); // whole seconds of time left
     this.beginSettling();
   }
@@ -343,7 +483,7 @@ export class MatchRunner {
     return true;
   }
 
-  requestLoad(team: Team) { return this.phase === 'running' && this.loader.request(team); }
+  requestLoad(team: Team) { return !this.execution && this.phase === 'running' && this.loader.request(team); }
 
   private beginSettling() { this.phase = 'settling'; this.settle = 0; }
 

@@ -16,6 +16,7 @@ import { buildArena } from './render/arena';
 import { InputManager } from './input';
 import type { DriverInput } from './types';
 import { showMainMenu, hideMainMenu, isMainMenuOpen } from './ui/menu';
+import { AutonomousWorkspace } from './ui/autonomous';
 import { createHud } from './ui/hud';
 import { showResults, hideResults } from './ui/results';
 import { ROBOTS, robotEntry } from './robots/registry';
@@ -125,6 +126,7 @@ card.setVisible(false);
 function status(text: string) { const s = $('stats'); if (s) s.textContent = text; }
 
 // ---- match lifecycle ----
+let workspace: AutonomousWorkspace | undefined;
 let runner: MatchRunner | null = null;
 let view: MatchView | null = null;
 interface OnlineMatch {
@@ -180,6 +182,10 @@ function openMenu() {
   runner = null; // the field keeps showing the last match frozen behind the menu
   rig.set('overview');
   showMainMenu({ robots: ROBOTS.map((r) => ({ id: r.id, name: r.name, available: r.available })), onStart: (setup, lan) => { hideMainMenu(); if (setup.mode === 'teamwork-online') void hostOnline(setup, lan); else void startMatch(setup); },
+    onAutonomous: () => {
+      hideMainMenu();
+      workspace = new AutonomousWorkspace(() => { workspace = undefined; openMenu(); }, renderAutonomousPreview);
+    },
     onJoin: lan => {
       if (!lan) return promptJoin();
       hideMainMenu();
@@ -375,6 +381,53 @@ function playerInputs(all: DriverInput[]): (DriverInput | undefined)[] {
   return runner.robots.map((rr) => (rr.slot.driver === 'player1' ? all[0] : rr.slot.driver === 'player2' ? all[1] : undefined));
 }
 
+const previewCamera = new THREE.PerspectiveCamera(40, 4 / 3, 0.01, 50);
+previewCamera.position.set(2.05, -2.4, 3.25);
+previewCamera.up.set(0, 0, 1);
+previewCamera.lookAt(0, 0, 0);
+let preview: { runner: MatchRunner; view: MatchView; ready: boolean } | undefined;
+
+function renderAutonomousPreview(active: MatchRunner | undefined, target: HTMLCanvasElement) {
+  if (active !== preview?.runner) {
+    if (preview?.ready) preview.view.dispose();
+    preview = undefined;
+    if (active) {
+      const next = { runner: active, view: new MatchView(), ready: false };
+      preview = next;
+      void next.view.build(describeMatchView(active)).then(() => {
+        if (preview !== next) { next.view.dispose(); return; }
+        next.ready = true;
+        scene.add(next.view.group);
+      }).catch(error => {
+        console.error('Could not load the 3D autonomous field', error);
+        next.view.dispose();
+      });
+    }
+  }
+  if (!active || !preview?.ready) return;
+  preview.view.sync(active.sim.data);
+  const width = Math.min(innerWidth, innerHeight * 4 / 3);
+  const height = width * 3 / 4;
+  renderer.setViewport(0, 0, width, height);
+  renderer.setScissor(0, 0, width, height);
+  renderer.setScissorTest(true);
+  const previous = view?.group;
+  const wasVisible = previous?.visible;
+  if (previous) previous.visible = false;
+  try {
+    renderer.render(scene, previewCamera);
+    const ratio = renderer.getPixelRatio();
+    const pixelsX = Math.floor(width * ratio), pixelsY = Math.floor(height * ratio);
+    if (target.width !== pixelsX) target.width = pixelsX;
+    if (target.height !== pixelsY) target.height = pixelsY;
+    target.getContext('2d')?.drawImage(canvas, 0, canvas.height - pixelsY, pixelsX, pixelsY, 0, 0, pixelsX, pixelsY);
+  } finally {
+    if (previous && wasVisible !== undefined) previous.visible = wasVisible;
+    renderer.setScissorTest(false);
+    renderer.setViewport(0, 0, innerWidth, innerHeight);
+  }
+}
+
 function resize() {
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h, false);
@@ -430,6 +483,11 @@ let last = performance.now(), fps = 60, fpsAcc = 0, fpsN = 0;
 function frame(now: number) {
   const dt = Math.min((now - last) / 1000, 0.05);
   last = now;
+  if (workspace) {
+    workspace.frame(dt, now);
+    requestAnimationFrame(frame);
+    return;
+  }
   const usb = getVexConnection();
   const polled = input.poll(usb && (usb.transport === 'hid' || usb.transport === 'native') ? usb.getInput(input.gamepad.overrides) : null);
   const all = shapeInputs(polled, dt);
