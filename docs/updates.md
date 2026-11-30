@@ -10,6 +10,18 @@ Share [CVS-Installer.zip](https://github.com/jaikaar15/cvs-downloads/releases/la
 
 The initial app download is currently about 207 MB compressed. Future updates use Sparkle patches when available. Apple silicon and macOS 13 or later are required. The installer and app are not Apple notarized.
 
+### If the installer will not open
+
+Share the original `CVS-Installer.zip` intact, preferably using the GitHub link above. A `.app` is a directory; transferring its extracted contents through another service can change its layout or permissions. If a transferred copy fails, download the original ZIP directly before diagnosing the app itself.
+
+Use the downloaded copy in the current macOS account's Downloads folder. The installer puts CVS in that account's `~/Applications`, so it does not need access to another user's home folder.
+
+If macOS says the developer cannot be verified, try opening the installer once, then use **System Settings → Privacy & Security → Open Anyway** for CVS Installer. This is Apple's [per-app approval procedure](https://support.apple.com/en-us/102445). Managed Macs may restrict this option.
+
+A generic “This app cannot be opened” message does not establish the cause. If there is no Open Anyway button, collect the launch error from the affected login: in Terminal, type `open -n `, drag CVS Installer.app into the window, and press Return. Keep the complete error code for diagnosis. Do not disable Gatekeeper globally.
+
+Sparkle's archive signatures detect a modified download; they are separate from Apple's Developer ID signing and notarization. A passing archive or code-integrity check does not prove that a fresh account's Gatekeeper will accept the app. Normal Apple-verified distribution requires a Developer ID Application certificate and notarization of the installer and simulator.
+
 Build the installer independently with `native/build-installer.sh`; each published release also includes a fresh `CVS-Installer.zip`.
 
 ## Publish a version
