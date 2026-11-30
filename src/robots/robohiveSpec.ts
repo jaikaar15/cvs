@@ -8,7 +8,7 @@
 //    reverses it). A bag the robot drives into is swept onto the ramp, pushed up, carried over the upper sprocket by
 //    the paddles and dropped behind it: into the cradle when the arm is stowed, otherwise onto the slingshot tray.
 //  - Arm (R-Up/R-Down): towers at the front; 12T -> 60T (5:1) crank and three parallelograms keep the cradle level
-//    while it swings from folded back over the conveyor, up and forward to the top stop (links vertical). The arm slams
+//    while it swings from folded back over the conveyor, up and forward to the forward stop (links past vertical). The arm slams
 //    the stop and the bag's momentum throws it forward onto an L4 platform.
 //  - Slingshot (E-Up winds, E-Down fires): a 2-motor string winch pulls the tray carriage down an inclined slide against
 //    4 rubber bands; released, the bands fling the tray back up and the bag flies up-and-back over the robot's rear
@@ -307,7 +307,7 @@ const CARRIAGE: MechBodyDef = {
 /** Cradle tilt at the top stop (degrees, + tips its front down; the visual's 'cradle' joint). Zero-ish for most of the
  *  travel (quartic in the arm angle: 1 deg at 1 rad), so stowed it receives bags level; at the top the bag slides off
  *  the slick front edge onto the L4 platform even when the momentum throw falls short. PHYSICS TUNED. */
-export const CRADLE_TIP = { deg: 15 };
+export const CRADLE_TIP = { deg: 20 };
 
 /** Arm rubber bands: torsion spring on the crank (N·m/rad), zero-force angle above the top stop. PHYSICS TUNED. */
 export const ARM_BANDS = { stiffness: 0.08, refDeg: 115 };

@@ -147,13 +147,13 @@ export const ROBOHIVE_MEASURED = {
     stowedLinkDeg: -20.74,
     armRange: [
       0,
-      2.107
+      2.352
     ],
     armRangeDeg: [
       0,
-      120.74
+      134.74
     ],
-    rangeNote: "top stop (est.) 10 deg past links vertical: the cradle passes its highest point (links vertical, floor cradleFloorRaisedZ) and stops forward over an L4 platform in front of the robot (floor cradleFloorTopZ)",
+    rangeNote: "top stop (est.) 24 deg past links vertical: the cradle passes its highest point (links vertical, floor cradleFloorRaisedZ) and stops forward over an L4 platform in front of the robot (floor cradleFloorTopZ)",
     cradleFloorStowedZ: 9.25,
     cradleFloorRaisedZ: 25.5,
     cradleRaisedCentre: [
@@ -161,10 +161,10 @@ export const ROBOHIVE_MEASURED = {
       0,
       25.5
     ],
-    cradleFloorTopZ: 25.318,
+    cradleFloorTopZ: 24.463,
     cradleTopFloorX: [
-      7.634,
-      11.634
+      10.431,
+      14.431
     ],
     stowedPivots: {
       D0: [
@@ -238,263 +238,263 @@ export const ROBOHIVE_MEASURED = {
         ]
       },
       {
-        arm: 0.105,
+        arm: 0.118,
         cradlePivot: [
-          -2.057,
+          -2.093,
           0,
-          9.704
+          9.846
         ],
         cradleFloorCentre: [
-          -4.057,
+          -4.093,
           0,
-          10.454
+          10.596
         ]
       },
       {
-        arm: 0.211,
+        arm: 0.235,
         cradlePivot: [
-          -2.313,
+          -2.354,
           0,
-          10.941
+          11.232
         ],
         cradleFloorCentre: [
-          -4.313,
+          -4.354,
           0,
-          11.691
+          11.982
         ]
       },
       {
-        arm: 0.316,
+        arm: 0.353,
         cradlePivot: [
-          -2.437,
+          -2.449,
           0,
-          12.199
+          12.639
         ],
         cradleFloorCentre: [
-          -4.437,
+          -4.449,
           0,
-          12.949
+          13.389
         ]
       },
       {
-        arm: 0.421,
+        arm: 0.47,
         cradlePivot: [
-          -2.429,
+          -2.38,
           0,
-          13.463
+          14.047
         ],
         cradleFloorCentre: [
-          -4.429,
+          -4.38,
           0,
-          14.213
+          14.797
         ]
       },
       {
-        arm: 0.527,
+        arm: 0.588,
         cradlePivot: [
-          -2.287,
+          -2.145,
           0,
-          14.719
+          15.438
         ],
         cradleFloorCentre: [
-          -4.287,
+          -4.145,
           0,
-          15.469
+          16.188
         ]
       },
       {
-        arm: 0.632,
+        arm: 0.706,
         cradlePivot: [
-          -2.015,
+          -1.749,
           0,
-          15.953
+          16.791
         ],
         cradleFloorCentre: [
-          -4.015,
+          -3.749,
           0,
-          16.703
+          17.541
         ]
       },
       {
-        arm: 0.738,
+        arm: 0.823,
         cradlePivot: [
-          -1.614,
+          -1.197,
           0,
-          17.151
+          18.089
         ],
         cradleFloorCentre: [
-          -3.614,
+          -3.197,
           0,
-          17.901
+          18.839
         ]
       },
       {
-        arm: 0.843,
+        arm: 0.941,
         cradlePivot: [
-          -1.089,
+          -0.496,
           0,
-          18.301
+          19.313
         ],
         cradleFloorCentre: [
-          -3.089,
+          -2.496,
           0,
-          19.051
+          20.063
         ]
       },
       {
-        arm: 0.948,
+        arm: 1.058,
         cradlePivot: [
-          -0.446,
+          0.343,
           0,
-          19.389
+          20.446
         ],
         cradleFloorCentre: [
-          -2.446,
+          -1.657,
           0,
-          20.139
+          21.196
         ]
       },
       {
-        arm: 1.054,
+        arm: 1.176,
         cradlePivot: [
-          0.308,
+          1.309,
           0,
-          20.404
+          21.473
         ],
         cradleFloorCentre: [
-          -1.692,
+          -0.691,
           0,
-          21.154
+          22.223
         ]
       },
       {
-        arm: 1.159,
+        arm: 1.293,
         cradlePivot: [
-          1.164,
+          2.39,
           0,
-          21.333
+          22.38
         ],
         cradleFloorCentre: [
-          -0.836,
+          0.39,
           0,
-          22.083
+          23.13
         ]
       },
       {
-        arm: 1.264,
+        arm: 1.411,
         cradlePivot: [
-          2.113,
+          3.569,
           0,
-          22.168
+          23.153
         ],
         cradleFloorCentre: [
-          0.113,
+          1.569,
           0,
-          22.918
+          23.903
         ]
       },
       {
-        arm: 1.37,
+        arm: 1.529,
         cradlePivot: [
-          3.145,
+          4.83,
           0,
-          22.898
+          23.783
         ],
         cradleFloorCentre: [
-          1.145,
+          2.83,
           0,
-          23.648
+          24.533
         ]
       },
       {
-        arm: 1.475,
+        arm: 1.646,
         cradlePivot: [
-          4.248,
+          6.157,
           0,
-          23.515
+          24.26
         ],
         cradleFloorCentre: [
-          2.248,
+          4.157,
           0,
-          24.265
+          25.01
         ]
       },
       {
-        arm: 1.581,
+        arm: 1.764,
         cradlePivot: [
-          5.409,
+          7.531,
           0,
-          24.013
+          24.579
         ],
         cradleFloorCentre: [
-          3.409,
+          5.531,
           0,
-          24.763
+          25.329
         ]
       },
       {
-        arm: 1.686,
+        arm: 1.881,
         cradlePivot: [
-          6.617,
+          8.933,
           0,
-          24.386
+          24.734
         ],
         cradleFloorCentre: [
-          4.617,
+          6.933,
           0,
-          25.136
+          25.484
         ]
       },
       {
-        arm: 1.791,
+        arm: 1.999,
         cradlePivot: [
-          7.857,
+          10.343,
           0,
-          24.63
+          24.724
         ],
         cradleFloorCentre: [
-          5.857,
+          8.343,
           0,
-          25.38
+          25.474
         ]
       },
       {
-        arm: 1.897,
+        arm: 2.117,
         cradlePivot: [
-          9.116,
+          11.742,
           0,
-          24.742
+          24.548
         ],
         cradleFloorCentre: [
-          7.116,
+          9.742,
           0,
-          25.492
+          25.298
         ]
       },
       {
-        arm: 2.002,
+        arm: 2.234,
         cradlePivot: [
-          10.379,
+          13.111,
           0,
-          24.721
+          24.209
         ],
         cradleFloorCentre: [
-          8.379,
+          11.111,
           0,
-          25.471
+          24.959
         ]
       },
       {
-        arm: 2.107,
+        arm: 2.352,
         cradlePivot: [
-          11.634,
+          14.431,
           0,
-          24.568
+          23.713
         ],
         cradleFloorCentre: [
-          9.634,
+          12.431,
           0,
-          25.318
+          24.463
         ]
       }
     ]

@@ -6,11 +6,12 @@
 // touches the DOM when something changed.
 import './ui.css';
 import { MODE_INFO, type MatchLiveState, type MatchSetup, type Team } from '../modes/setup';
+import { PRACTICE_DRILLS, practiceDrill } from '../modes/practice';
 import type { RuleWarning } from '../game/rules';
 import { h, isolateKeys, noFocus, setText } from './dom';
 import { RULE_TITLE, TEAM_NAME, WarningDeduper, cleanMessage, clockView, isPractice, isSkills, levelRows, loadTotals, ruleForCode } from './format';
 import { playCue } from './sound';
-import { getSettings } from '../settings';
+import { DEFAULT_HOTKEYS, getSettings } from '../settings';
 import { effectiveKeymap } from './settingsModel';
 import { keyLabel } from './controls';
 
@@ -21,6 +22,7 @@ export interface Hud {
   onEndEarly(cb: () => void): void;
   onLoad(cb: (team: Team) => void): void;
   onMenu(cb: () => void): void;
+  onRetry(cb: () => void): void;
   /** remove the HUD from the page */
   destroy(): void;
 }
@@ -34,7 +36,7 @@ let current: Hud | null = null;
 export function createHud(): Hud {
   current?.destroy();
 
-  const endEarlyCbs: (() => void)[] = [], loadCbs: ((t: Team) => void)[] = [], menuCbs: (() => void)[] = [];
+  const endEarlyCbs: (() => void)[] = [], loadCbs: ((t: Team) => void)[] = [], menuCbs: (() => void)[] = [], retryCbs: (() => void)[] = [];
 
   // ---- left: menu + score ----
   const menuBtn = noFocus(h('button', { class: 'cvs-btn cvs-hud-menu', type: 'button', title: 'Back to the menu', onclick: () => menuCbs.forEach((f) => f()) },
@@ -49,6 +51,14 @@ export function createHud(): Hud {
   const scorePanel = h('div', { class: 'cvs-hud-panel cvs-hud-score' },
     h('div', { class: 'cvs-hud-scorehead' }, scoreLbl, scoreVal),
     h('div', { class: 'cvs-chips' }, ...chipEls.map((c) => c.el)));
+
+  const retryBtn = noFocus(h('button', { class: 'cvs-btn cvs-btn-sm', type: 'button', text: 'Retry',
+    onclick: () => retryCbs.forEach(f => f()) }));
+  const drillTitle = h('b'), drillHint = h('p');
+  const practicePanel = h('div', { class: 'cvs-hud-panel cvs-hud-practice', hidden: true }, drillTitle, drillHint, retryBtn);
+  const stmText = h('span');
+  const stmPanel = h('div', { class: 'cvs-hud-panel cvs-hud-stm', hidden: true, role: 'status' },
+    h('b', { text: 'STM' }), stmText);
 
   // ---- centre: clock ----
   const modeLbl = h('div', { class: 'cvs-lbl cvs-hud-mode' });
@@ -86,7 +96,7 @@ export function createHud(): Hud {
 
   const root = h('div', { class: 'cvs-hud' },
     h('div', { class: 'cvs-hud-top' },
-      h('div', { class: 'cvs-hud-left' }, h('div', { class: 'cvs-hud-bar' }, menuBtn, h('span', { class: 'cvs-hud-brand', text: 'CVS' })), scorePanel),
+      h('div', { class: 'cvs-hud-left' }, h('div', { class: 'cvs-hud-bar' }, menuBtn, h('span', { class: 'cvs-hud-brand', text: 'CVS' })), scorePanel, practicePanel, stmPanel),
       h('div', { class: 'cvs-hud-center' }, clockPanel, swapBanner, doneBtn),
       h('div', { class: 'cvs-hud-right' }, loadsPanel)),
     pausedEl, countEl, flashEl, toasts);
@@ -165,13 +175,29 @@ export function createHud(): Hud {
 
   function update(s: MatchLiveState, onlineTeam?: Team) {
     const isPrac = !!s.practice || isPractice(s.setup.mode);
-    const key = `${s.setup.mode}|${s.setup.loader}|${s.setup.stopTimeOptIn ? 1 : 0}|${isPrac ? 1 : 0}|${onlineTeam ?? ''}`;
+    const key = `${s.setup.mode}|${s.setup.loader}|${s.setup.stopTimeOptIn ? 1 : 0}|${isPrac ? 1 : 0}|${onlineTeam ?? ''}|${s.setup.drill ?? ''}`;
     if (key !== setupKey) {
       setupKey = key;
       practice = isPrac;
       applySetup(s.setup, onlineTeam);
       for (const t of TEAMS) { zones[t].last = ''; zones[t].pipEls = []; } // pip colours depend on the mode
     }
+
+    practicePanel.hidden = !practice;
+    retryBtn.disabled = s.phase === 'idle';
+    const drill = practiceDrill(s.setup), settings = getSettings();
+    const hotkey = (key: 'preset4' | 'stow') => keyLabel(DEFAULT_HOTKEYS[key]);
+    const stmKeys = effectiveKeymap(0, settings.keys).buttons.fUp?.map(keyLabel).join(' / ') || 'STM';
+    setText(drillTitle, drill ? PRACTICE_DRILLS[drill].name : 'Free practice');
+    const target = drill === 'stm' ? 'red-1' : 'preload-red';
+    const success = !!drill && s.score.perBag[target]?.goal === (drill === 'stm' ? 'red-L3' : 'L4-a');
+    setText(drillHint, success ? 'Scored! Retry to repeat the drill.' : drill === 'stm'
+      ? `Hold Shift for a gentle pickup. Release drive, then tap ${stmKeys} at the load zone.`
+      : drill === 'l4' ? `Hold Shift to approach the post, stop, then ${hotkey('preset4')} to throw. ${hotkey('stow')} lowers the arm to release the bag.`
+      : 'Retry restores your starting field.');
+    const message = s.stm?.[onlineTeam === 'blue' ? 1 : 0] ?? '';
+    stmPanel.hidden = !message;
+    setText(stmText, message);
 
     // phase transitions
     if (s.phase !== lastPhase) {
@@ -278,6 +304,7 @@ export function createHud(): Hud {
     onEndEarly: (cb) => { endEarlyCbs.push(cb); },
     onLoad: (cb) => { loadCbs.push(cb); },
     onMenu: (cb) => { menuCbs.push(cb); },
+    onRetry: cb => { retryCbs.push(cb); },
     destroy() {
       root.remove();
       document.body.classList.remove('cvs-hud-on');

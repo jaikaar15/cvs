@@ -146,6 +146,18 @@ export class RobotController {
     return !!winch && this.data.qpos[winch.qadr] >= winch.hi - 0.002 && this.bagsOnBody(winch.body).size > 0;
   }
 
+  /** Read-only mechanism feedback; "ready" requires both a wound carriage and a bag. */
+  get slingshotState(): 'ready' | 'winding' | 'released' | 'empty' | 'unavailable' {
+    const w = this.winches[0];
+    if (!w) return 'unavailable';
+    const wound = this.data.qpos[w.qadr] >= w.hi - 0.002;
+    if (wound) return this.bagsOnBody(w.body).size > 0 ? 'ready' : 'empty';
+    const manual = this.value(w.channel);
+    const winding = manual >= WINCH.deadband || (this.autoIntake && (this.autoLoad || this.rearm)
+      && this.releaseDwell === 0 && Math.abs(manual) < WINCH.deadband);
+    return winding ? 'winding' : 'released';
+  }
+
   private bagsOnBody(body: number): Set<BagTree> {
     const touching = new Set<BagTree>();
     const m = this.model, vec = this.data.contact;

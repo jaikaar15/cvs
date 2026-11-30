@@ -140,7 +140,14 @@ describe('match runner', () => {
       );
       const l4 = GOALS.find((goal) => goal.id === 'L4-a')!;
       expect(robot.ctrl.armAngle * 180 / Math.PI).toBeCloseTo(ROBOHIVE_MEASURED.arm.armRangeDeg[1], 0);
-      expect(bottom - l4.z).toBeGreaterThan(IN);
+      // The forward stop passes the highest point of the arc, trading height
+      // for reach. Its lowest corner must still clear the L4 platform.
+      expect(bottom - l4.z).toBeGreaterThan(0.25 * IN);
+      const chassis = robot.ctrl.bodies.chassis;
+      const dx = data.geom_xpos[3 * floor] - data.xpos[3 * chassis];
+      const dy = data.geom_xpos[3 * floor + 1] - data.xpos[3 * chassis + 1];
+      const forward = dx * data.xmat[9 * chassis] + dy * data.xmat[9 * chassis + 3];
+      expect(forward / IN).toBeGreaterThan(12);
     } finally {
       r.sim.dispose();
     }

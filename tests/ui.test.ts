@@ -132,6 +132,13 @@ describe('setup persistence', () => {
     expect(back.stopTimeOptIn).toBeUndefined();
     expect(back.loader).toBe('instant');
   });
+  it('remembers RoboHive drills only in compatible practice setups', () => {
+    const s: MatchSetup = { ...defaultSetup('practice'), robots: [{ team: 'red', driver: 'player1', robot: 'robohive' }], drill: 'l4' };
+    expect(parseSetup(serializeSetup(s))?.drill).toBe('l4');
+    expect(setupForMode('driving-skills', s).drill).toBeUndefined();
+    expect(setupForMode('practice', { ...s, robots: defaultSetup('practice').robots }).drill).toBeUndefined();
+    expect(parseSetup(serializeSetup({ ...s, drill: 'unknown' as any }))?.drill).toBeUndefined();
+  });
   it('loads and saves through storage, falling back when storage is missing or broken', () => {
     const st = memoryStorage();
     expect(loadLastSetup(robots, st).mode).toBe('teamwork-solo');

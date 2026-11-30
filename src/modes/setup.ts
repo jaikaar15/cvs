@@ -15,6 +15,7 @@ export type ModeId =
 export type Team = 'red' | 'blue';         // Team 1 uses the red driver station, Team 2 the blue one (GG1)
 export type DriverKind = 'player1' | 'player2' | 'ai' | 'remote';
 export type LoaderMode = 'realistic' | 'instant' | 'manual';
+export type PracticeDrill = 'stm' | 'l4';
 export const AI_PARTNER_ROBOT = 'flop';
 export type AiDifficulty = 'rookie' | 'regular' | 'world';
 
@@ -32,6 +33,8 @@ export interface MatchSetup {
   aiDifficulty?: AiDifficulty;
   /** Skills only: team opted in to recording a Stop Time before the match (RSC8) */
   stopTimeOptIn?: boolean;
+  /** Unranked RoboHive practice starts; omitted for free driving and all matches. */
+  drill?: PracticeDrill;
 }
 
 export const MODE_INFO: Record<ModeId, { name: string; blurb: string; teamwork: boolean; available: boolean }> = {
@@ -59,6 +62,13 @@ export function defaultSetup(mode: ModeId): MatchSetup {
 }
 
 /** Live state the runner publishes every frame for the HUD. */
+export interface RobotLiveState {
+  armAngleRad?: number;
+  armRangeRad?: [number, number];
+  intake: number;
+  slingshot: 'ready' | 'winding' | 'released' | 'empty' | 'unavailable';
+}
+
 export interface MatchLiveState {
   setup: MatchSetup;
   phase: 'idle' | 'countdown' | 'running' | 'settling' | 'ended';
@@ -77,6 +87,10 @@ export interface MatchLiveState {
   resumeIn: number;
   /** per robot slot (same order as setup.robots): is it controlling a bag right now? */
   held: boolean[];
+  /** Driver-facing STM progress, per robot slot. Optional for older online peers. */
+  stm?: string[];
+  /** Physical mechanism state, also sent by the LAN host for the guest's display. */
+  mechanisms?: RobotLiveState[];
 }
 
 export interface MatchResult {

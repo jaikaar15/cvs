@@ -43,6 +43,9 @@ export const DEFAULT_KEYMAPS: KeyMap[] = [PLAYER1_KEYS, PLAYER2_KEYS];
 const BUTTON_KEYS: ButtonKey[] = [
   'lUp', 'lDown', 'rUp', 'rDown', 'eUp', 'eDown', 'fUp', 'fDown', 'matchLoad', 'reset', 'cameraNext',
 ];
+const PRECISION_KEYS = ['ShiftLeft', 'ShiftRight'];
+/** Slow keyboard driving for lining up an intake; analog controllers retain their full stick range. */
+export const KEYBOARD_PRECISION = 0.22;
 
 /** Pure: turn a set of held key codes into a DriverInput. */
 export function mapKeys(down: ReadonlySet<string>, map: KeyMap): DriverInput {
@@ -51,11 +54,17 @@ export function mapKeys(down: ReadonlySet<string>, map: KeyMap): DriverInput {
   out.leftX = axis(map.leftX); out.leftY = axis(map.leftY);
   out.rightX = axis(map.rightX); out.rightY = axis(map.rightY);
   for (const k of BUTTON_KEYS) out[k] = (map.buttons[k] ?? []).some((c) => down.has(c));
+  const assigned = [...map.leftX, ...map.leftY, ...map.rightX, ...map.rightY, ...Object.values(map.buttons).flat()];
+  // Respect an existing custom Shift binding. The other Shift key can still provide precision drive.
+  if (PRECISION_KEYS.some(code => down.has(code) && !assigned.includes(code))) {
+    out.leftX *= KEYBOARD_PRECISION;
+    out.leftY *= KEYBOARD_PRECISION;
+  }
   return out;
 }
 
 export function allMappedCodes(maps: KeyMap[]): Set<string> {
-  const s = new Set<string>();
+  const s = new Set<string>(PRECISION_KEYS);
   for (const m of maps) {
     for (const p of [m.leftX, m.leftY, m.rightX, m.rightY]) { s.add(p[0]); s.add(p[1]); }
     for (const list of Object.values(m.buttons)) list?.forEach((c) => s.add(c));

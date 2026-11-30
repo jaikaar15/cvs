@@ -12,6 +12,7 @@ import { effectiveKeymap } from './settingsModel';
 import { openSettings } from './settingsPanel';
 import { playCue } from './sound';
 import { MODE_IDS, loadLastSetup, mergeRobots, saveLastSetup, setupForMode, type MenuRobot } from './setupStore';
+import { PRACTICE_DRILLS } from '../modes/practice';
 import { resetSession, summary as skillsSummary } from './skillsRecord';
 
 export type { MenuRobot } from './setupStore';
@@ -79,7 +80,8 @@ export function showMainMenu(opts: MainMenuOptions): void {
 
   function refreshFooter() {
     const info = MODE_INFO[setup.mode];
-    const bits = [info.name, setup.robots.map((s) => robotName(s.robot)).join(' + '), `${LOADER_INFO[setup.loader].name} loader`];
+    const bits = [info.name, setup.robots.map((s) => robotName(s.robot)).join(' + '),
+      setup.mode === 'practice' && setup.drill ? `${PRACTICE_DRILLS[setup.drill].name} · Manual loader` : `${LOADER_INFO[setup.loader].name} loader`];
     if (setup.aiDifficulty && modeHasAi(setup.mode)) bits.push(`AI ${AI_INFO[setup.aiDifficulty].name}`);
     if (isSkills(setup.mode)) bits.push(setup.stopTimeOptIn ? 'Stop Time on' : 'Stop Time off');
     summaryLine.textContent = bits.join(' · ');
@@ -157,10 +159,17 @@ export function showMainMenu(opts: MainMenuOptions): void {
       }
       const group = radioGroup(slotTitle(slot, i), robots.map((r) => r.id), slot.robot,
         (id) => { const r = robots.find((x) => x.id === id)!; return { name: r.name, line: '', disabled: !r.available, soon: !r.available }; },
-        (id) => { setup.robots[i] = { ...setup.robots[i], robot: id }; refreshFooter(); remember(); });
+        (id) => { setup.robots[i] = { ...setup.robots[i], robot: id }; if (id !== 'robohive') delete setup.drill; renderOptions(); refreshFooter(); remember(); });
       group.classList.add('cvs-robots');
       parts.push(group);
     });
+
+    if (isPractice(setup.mode) && setup.robots[0].robot === 'robohive') {
+      parts.push(radioGroup('Practice start', ['free', 'stm', 'l4'] as const, setup.drill ?? 'free',
+        v => v === 'free' ? { name: 'Free drive', line: 'Standard field start with unlimited loads.' }
+          : { name: PRACTICE_DRILLS[v].name, line: PRACTICE_DRILLS[v].description },
+        v => { setup.drill = v === 'free' ? undefined : v; renderOptions(); refreshFooter(); remember(); }));
+    }
 
     const loader = radioGroup('Match loads', ['realistic', 'instant', 'manual'] as const, setup.loader,
       (v) => ({ name: LOADER_INFO[v].name, line: LOADER_INFO[v].line(skills) }),
@@ -170,7 +179,9 @@ export function showMainMenu(opts: MainMenuOptions): void {
       : skills
       ? 'Skills: 4 red + 4 blue loads, all through the red Load Zone (RSC3). A load goes in only when no bag touches the zone and no robot is in it (SG7).'
       : 'A load goes in only when no bag touches that Load Zone and no robot is in it (SG7). Bags that leave the field stay out (SG4).' }));
-    parts.push(loader);
+    if (setup.drill && isPractice(setup.mode)) {
+      parts.push(h('p', { class: 'cvs-note', text: 'Drills use manual loads. Retry restores the same starting position and bag.' }));
+    } else parts.push(loader);
 
     if (modeHasAi(setup.mode)) {
       parts.push(radioGroup('AI partner', ['rookie', 'regular', 'world'] as const, setup.aiDifficulty ?? 'regular',
@@ -213,7 +224,7 @@ export function showMainMenu(opts: MainMenuOptions): void {
       h('button', { class: 'cvs-btn cvs-btn-ghost cvs-btn-sm', type: 'button', text: 'Change keys…', onclick: () => { playCue('click'); openSettings(); } })),
     tableHolder,
     h('p', { class: 'cvs-note cvs-hotline' },
-      ...([[hk('pause'), 'pause'], [hk('toggleCard'), 'controls card'], [hk('mute'), 'mute'], [hk('camera'), 'camera'],
+      ...([['Shift', 'precision drive (hold)'], [hk('pause'), 'pause'], [hk('toggleCard'), 'controls card'], [hk('mute'), 'mute'], [hk('camera'), 'camera'],
         [`${hk('preset1')}–${hk('preset4')}`, 'arm presets L1–L4'], [hk('stow'), 'stow']] as [string, string][])
         .flatMap(([k, t], i) => [i ? ' · ' : '', h('kbd', { text: k }), ` ${t}`])),
     h('p', { class: 'cvs-note', text: 'Gamepad 1 drives player 1 and gamepad 2 drives player 2. While you use a gamepad, it overrides that player’s keys.' }),

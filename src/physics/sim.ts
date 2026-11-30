@@ -37,6 +37,7 @@ export class Sim {
   bagBodyIds: number[][] = [];
   /** wall-clock ms spent in mj_step during the last frame */
   lastStepMs = 0;
+  private stepRemainder = 0;
   /** called before every mj_step inside advance() (e.g. RobotController.applyStep) */
   beforeStep?: () => void;
 
@@ -53,7 +54,12 @@ export class Sim {
   /** Advance by dt seconds of sim time (capped so a slow frame can't spiral). */
   advance(dt: number) {
     const t0 = performance.now();
-    const n = Math.min(Math.round(dt / TIMESTEP), 25);
+    if (!Number.isFinite(dt) || dt <= 0) { this.lastStepMs = 0; return 0; }
+    // Carry fractional steps into the next frame. Rounding every frame caused
+    // a 4% slowdown at 60/120 FPS and a 2% speedup at 30 FPS.
+    this.stepRemainder += Math.min(dt, 25 * TIMESTEP);
+    const n = Math.min(Math.floor((this.stepRemainder + 1e-12) / TIMESTEP), 25);
+    this.stepRemainder = Math.max(0, this.stepRemainder - n * TIMESTEP);
     for (let i = 0; i < n; i++) {
       this.beforeStep?.();
       this.mj.mj_step(this.model, this.data);
@@ -67,6 +73,7 @@ export class Sim {
   xquat(): Float64Array { return this.data.xquat; }
 
   dispose() {
+    this.stepRemainder = 0;
     this.data?.delete?.();
     this.model?.delete?.();
     this.data = this.model = null;

@@ -172,7 +172,10 @@ it('after any shot (no arm preset) the slingshot winds itself back down', async 
   }
 }, 20000);
 
-it.each([1,-1])('one STM tap backs out of the load zone and scores before the bar (side %i)', async sign => {
+it.each([
+  ...[30, 60, 120].flatMap(fps => [1, -1].map(sign => ({ sign, fps, lane: 29 }))),
+  ...[1, -1].map(sign => ({ sign, fps: 60, lane: 24 })),
+])('STM fires promptly and scores without touching the bar (%j)', async ({ sign, fps, lane }) => {
   const r = new MatchRunner(), setup = defaultSetup('teamwork-solo');
   setup.robots[0].robot = 'robohive';
   setup.loader = 'manual';
@@ -180,12 +183,12 @@ it.each([1,-1])('one STM tap backs out of the load zone and scores before the ba
   try {
     const { model, data, mj } = r.sim, robot = r.robots[0], ch = robot.ctrl.bodies.chassis;
     const pose = model.jnt_qposadr[model.body_jntadr[ch]];
-    data.qpos.set([sign * 25 * IN, sign * 29 * IN], pose);
+    data.qpos.set([sign * 25 * IN, sign * lane * IN], pose);
     data.qpos.set(quat(sign === 1 ? 0 : 180), pose + 3);
     const target = sign === 1 ? 'red-1' : 'blue-1';
     r.loader.place('preload-red', { x: -.7, y: -.22, z: .02, yawDeg: 0 });
     r.loader.place('preload-blue', { x: .65, y: -.1, z: .02, yawDeg: 0 });
-    r.loader.place(target, { x: sign * 42 * IN, y: sign * 29 * IN, z: .015, yawDeg: 90 });
+    r.loader.place(target, { x: sign * 42 * IN, y: sign * lane * IN, z: .015, yawDeg: 90 });
     const bars = new Set<number>();
     for (let g=0; g<model.ngeom; g++) if ((mj.mj_id2name(model,mj.mjtObj.mjOBJ_GEOM.value,g) ?? '').startsWith('field:barrier-')) bars.add(g);
     while (r.phase === 'countdown') r.frame(.02,[idle]);
@@ -195,9 +198,11 @@ it.each([1,-1])('one STM tap backs out of the load zone and scores before the ba
     for (let i=0;i<120;i++) r.frame(.02,[idle]);
     expect(robot.ctrl.loadedSlingshot).toBe(true);
     r.frame(.02,[{...idle,fUp:true}]);
-    let contacts=0;
-    for(let i=0;i<400;i++){
-      r.frame(.02,[idle]);
+    let contacts=0; let firedAt: number | undefined; let fireX: number | undefined;
+    const started = r.elapsed;
+    for(let i=0;i<6*fps;i++){
+      r.frame(1/fps,[idle]);
+      if (firedAt === undefined && robot.ctrl.shots) { firedAt = r.elapsed - started; fireX = sign * data.xpos[3*ch] / IN; }
       const list=data.contact;
       for(let k=0;k<list.size();k++){
         const c=list.get(k)!;
@@ -207,8 +212,13 @@ it.each([1,-1])('one STM tap backs out of the load zone and scores before the ba
       list.delete?.();
     }
     const bag=mj.mj_name2id(model,mj.mjtObj.mjOBJ_BODY.value,'bag:'+target);
+    console.log('STM time',firedAt,'fire x',fireX);
     console.log('STM',sign,'robot',data.xpos[3*ch]/IN,data.xpos[3*ch+1]/IN,'bag',Array.from(data.xpos.slice(3*bag,3*bag+3),v=>Number(v)/IN),'shots',robot.ctrl.shots,'bar',contacts);
     expect(contacts).toBe(0);
+    expect(firedAt).toBeDefined();
+    expect(firedAt!).toBeLessThan(1.7);
+    // Chassis is still on the loading side of field centre when it fires; the rail is at -12 in.
+    expect(fireX!).toBeGreaterThan(0);
     expect(robot.ctrl.shots).toBe(1);
     expect(r.live().score.perBag[target]).toEqual({goal:(sign===1?'red':'blue')+'-L3',points:12});
   } finally {r.sim.dispose();}

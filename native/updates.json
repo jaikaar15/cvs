@@ -1,6 +1,6 @@
 {
-  "version": "0.2.0",
-  "build": 2,
+  "version": "0.2.1",
+  "build": 3,
   "repository": "jaikaar15/cvs-downloads",
   "publicKey": "0lZ4A4THs6zwzzuoRv6u4hrtZnUAcROdy41QvmF+W/w=",
   "signingAccount": "cvs-simulator"

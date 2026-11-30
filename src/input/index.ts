@@ -7,6 +7,7 @@ export * from './gamepad';
 export * from './vexController';
 
 export type DriveMode = 'arcade' | 'tank' | 'split';
+export type InputSource = 'keyboard' | 'gamepad' | 'usb';
 export interface DriveCommand { left: number; right: number }
 
 const clamp1 = (v: number) => Math.max(-1, Math.min(1, v));
@@ -44,6 +45,7 @@ export class InputManager {
   players = 2;
   private cur: DriverInput[] = [];
   private prev: DriverInput[] = [];
+  private sources: InputSource[] = [];
 
   attach(target: Window = window): void {
     this.keyboard.attach(target);
@@ -58,15 +60,22 @@ export class InputManager {
   poll(usbPlayerOne?: DriverInput | null): DriverInput[] {
     this.prev = this.cur;
     const pads = this.gamepad.read();
-    if (usbPlayerOne) pads.unshift(usbPlayerOne);
+    const padSources: InputSource[] = pads.map(() => 'gamepad');
+    if (usbPlayerOne) { pads.unshift(usbPlayerOne); padSources.unshift('usb'); }
     const n = Math.max(this.players, pads.length);
     const next: DriverInput[] = [];
-    for (let p = 0; p < n; p++) next.push(mergeInputs(this.keyboard.read(p), pads[p]));
+    for (let p = 0; p < n; p++) {
+      const keyboard = this.keyboard.read(p), pad = pads[p];
+      next.push(mergeInputs(keyboard, pad));
+      this.sources[p] = pad && (hasActivity(pad) || !hasActivity(keyboard)) ? padSources[p] : 'keyboard';
+    }
     this.cur = next;
     return next;
   }
 
   get(player: number): DriverInput { return this.cur[player] ?? emptyInput(); }
+  /** Active device; when neutral, show the connected controller rather than claiming keyboard activity. */
+  source(player: number): InputSource { return this.sources[player] ?? 'keyboard'; }
   /** True only on the frame the button went down. */
   pressed(player: number, key: ButtonKey): boolean {
     return !!this.cur[player]?.[key] && !this.prev[player]?.[key];

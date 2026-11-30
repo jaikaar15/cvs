@@ -105,7 +105,7 @@ const G = {
   cradleOnFoot: 0.75,
   // top stop (est.): the arm swings the cradle up and past the links-vertical (highest) point, forward over an L4
   // platform in front of the robot; it stops topPastVertical deg beyond vertical
-  topPastVertical: 10,
+  topPastVertical: 24,
   // slingshot slide (steps 108-145, p144-p159): red 2x20 rails (10 in), bottom at mid chassis by the rear wheels,
   // leaning back 65 deg toward the rear uprights (p156/p157). Two rows of slim linear-slide rails cover holes 1-17
   // (slide d 0.5..8.5 in); the top end block (steps 110-117) and the 2x16 crossbar sit above them. Carriage: two decks

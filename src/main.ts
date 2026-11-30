@@ -23,6 +23,7 @@ import { openSettings, isSettingsOpen, getVexConnection } from './ui/settingsPan
 import { showPause, hidePause, isPauseOpen } from './ui/pause';
 import { createStatsPanel } from './ui/statsPanel';
 import { createControlsCard } from './ui/controlsCard';
+import { createControllerPanel } from './ui/controllerPanel';
 import { robotSound, playCue, setMuted, isMuted } from './ui/sound';
 import { getSettings, updateSettings, onSettings, shapeAxis, DEFAULT_HOTKEYS, type CvsSettings } from './settings';
 import { PRESET_KEYS } from './modes/assist';
@@ -119,6 +120,7 @@ hud.setVisible(false);
 const stats = createStatsPanel();
 stats.setVisible(false);
 const card = createControlsCard();
+const controllerPanel = createControllerPanel();
 card.setVisible(false);
 function status(text: string) { const s = $('stats'); if (s) s.textContent = text; }
 
@@ -140,7 +142,9 @@ interface OnlineMatch {
 }
 let online: OnlineMatch | undefined;
 let lastSetup: MatchSetup = defaultSetup('teamwork-solo');
+let controllerLive: MatchLiveState | undefined;
 let hudUpdate: (s: MatchLiveState) => void = (s) => {
+  controllerLive = s;
   hud.update(s, online && (online.role === 'host' ? 'red' : 'blue'));
   arena.setScoreboard({ mode: MODE_INFO[s.setup.mode].name, time: s.timeRemaining, score: s.score.total, practice: s.practice });
 };
@@ -148,10 +152,13 @@ let onResult: (r: MatchResult) => void = (r) => {
   hud.setVisible(false);
   stats.setVisible(false);
   card.setVisible(false);
+  controllerPanel.setVisible(false);
   showResults(r, { onRetry: online ? undefined : () => { hideResults(); void startMatch(lastSetup); }, onMenu: () => { hideResults(); openMenu(); } });
 };
 
 function openMenu() {
+  controllerLive = undefined;
+  controllerPanel.setVisible(false);
   const session = online;
   online = undefined;
   if (session) {
@@ -185,6 +192,7 @@ hud.onLoad((team) => {
 });
 hud.onEndEarly(() => runner?.endEarly());
 hud.onMenu(() => openMenu());
+hud.onRetry(() => { if (!online && runner?.practice) void startMatch(lastSetup); });
 let starting = false;
 
 async function startMatch(setup: MatchSetup, session?: OnlineMatch) {
@@ -192,6 +200,7 @@ async function startMatch(setup: MatchSetup, session?: OnlineMatch) {
   starting = true;
   try {
     lastSetup = setup;
+    controllerLive = undefined;
     view?.dispose();
     runner?.sim.dispose();
     runner = null;
@@ -422,7 +431,8 @@ function frame(now: number) {
   const dt = Math.min((now - last) / 1000, 0.05);
   last = now;
   const usb = getVexConnection();
-  const all = shapeInputs(input.poll(usb && (usb.transport === 'hid' || usb.transport === 'native') ? usb.getInput(input.gamepad.overrides) : null), dt);
+  const polled = input.poll(usb && (usb.transport === 'hid' || usb.transport === 'native') ? usb.getInput(input.gamepad.overrides) : null);
+  const all = shapeInputs(polled, dt);
   const menuOpen = isMainMenuOpen() || isSettingsOpen() || isPauseOpen();
   if (!menuOpen && input.pressed(0, 'cameraNext')) status(CAMERA_LABEL[rig.next()] + '  (Tab to change camera)');
   if (!online && !menuOpen && runner && input.pressed(0, 'reset')) void startMatch(lastSetup);
@@ -465,6 +475,17 @@ function frame(now: number) {
     hudUpdate(runner.live());
     view.sync();
   } else rig.update(dt, null, 'red');
+  const showController = !!controllerLive && !menuOpen && controllerLive.phase !== 'ended' && !online?.finished;
+  controllerPanel.setVisible(showController);
+  if (showController) {
+    const state = controllerLive!, slot = online?.role === 'guest' ? 1 : 0;
+    const source = input.source(0);
+    controllerPanel.update(polled[0] ?? emptyInput(), {
+      robotName: robotEntry(state.setup.robots[slot].robot).name,
+      sourceLabel: source === 'usb' ? 'VEX IQ · USB' : source === 'gamepad' ? 'Gamepad' : 'Keyboard',
+      ...state.mechanisms?.[slot], held: state.held?.[slot], stm: state.stm?.[slot],
+    });
+  }
   const playing = online ? online.live?.phase === 'running' && !online.live.paused && !online.finished : runner?.phase === 'running' && !runner.paused;
   robotSound(playing && !menuOpen ? view?.audioPose(online?.role === 'guest' ? 1 : 0) : undefined);
   renderer.render(scene, camera);

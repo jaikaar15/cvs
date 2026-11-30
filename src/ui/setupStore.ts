@@ -5,6 +5,7 @@ import {
   type AiDifficulty, type LoaderMode, type MatchSetup, type ModeId,
 } from '../modes/setup';
 import { readKey, safeStorage, writeKey, type StorageLike } from './storage';
+import { practiceDrill } from '../modes/practice';
 
 export const SETUP_KEY = 'cvs.lastSetup.v1';
 export const LOADERS: readonly LoaderMode[] = ['realistic', 'instant', 'manual'];
@@ -64,6 +65,8 @@ export function setupForMode(mode: ModeId, prefs?: Partial<MatchSetup> | null, r
   };
   if (base.aiDifficulty !== undefined) out.aiDifficulty = isDifficulty(p.aiDifficulty) ? p.aiDifficulty : base.aiDifficulty;
   if (base.stopTimeOptIn !== undefined) out.stopTimeOptIn = typeof p.stopTimeOptIn === 'boolean' ? p.stopTimeOptIn : base.stopTimeOptIn;
+  const drill = practiceDrill({ ...out, drill: p.drill });
+  if (drill) out.drill = drill;
   return out;
 }
 

@@ -218,6 +218,7 @@ export function controlsCardRows(keys?: CvsSettings['keys'], labels: RobotContro
   const btn = (m: KeyMap, b: ButtonKey) => (m.buttons[b] ?? []).map(keyLabel);
   const rows: CardRow[] = [
     { label: 'Drive', keys: [[k(m1.leftY[1]), k(m1.leftX[0]), k(m1.leftY[0]), k(m1.leftX[1])]] },
+    { label: 'Precision drive (hold)', keys: [['Shift']] },
     { label: labels.intake ?? 'Intake in / out', keys: [btn(m1, 'lUp'), btn(m1, 'lDown')] },
     { label: labels.arm ?? 'Arm up / down', keys: [btn(m1, 'rUp'), btn(m1, 'rDown')] },
     ...(labels.aux ? [{ label: labels.aux, keys: [btn(m1, 'eUp'), btn(m1, 'eDown')] }] : []),

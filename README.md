@@ -14,7 +14,8 @@ npm test           # vitest: referee, rules, match, field, input
 - Field built from Game Manual v2.1 Appendix A, styled after the official reveal video: pyramids (L1/L2/L3), two 24 in L4 goals, barriers, floor goals, load zones, 20 field bags in their start spots.
 - Bean bags: 3 rigid fabric segments joined by springy hinges (floppy, stackable, stable). Soft-body `flexcomp` bags were tried first and were too slow and unstable (see `src/physics/bag.ts`, `scripts/stab.mjs`).
 - Live referee: reads MuJoCo contacts and applies the manual's scoring rules (SC3-SC5: colour rules, stacks, highest level only, yellow-only L4). Score and match clock in the HUD.
-- Input layer (keyboard, gamepads, experimental VEX IQ controller over USB-C) in `src/input/` — not wired to a robot yet.
+- Drive Flop or RoboHive with keyboard or gamepad; CVS.app also has experimental VEX IQ USB input and calibration.
+- Solo, Flop AI teamwork, LAN teamwork, driving skills, and unlimited practice.
 
 ## VEX part models
 Robots are built from VEX's official IQ STEP CAD. Put `VEX-IQ-All-Parts-*.zip` in `cad/` (git-ignored), unzip it to
@@ -36,8 +37,14 @@ Structural STEP files carry no colour (set per part when a robot is assembled); 
 - `src/render/` — bag rendering. `src/input/` — controllers.
 - `scripts/stab.mjs` — bag pile stability/speed test (`node scripts/stab.mjs`).
 
-## Next
-Robots (Flop first) from VEX's STEP CAD, driving with keyboard/gamepad, then the other robots, teamwork, tuner and replays.
+## RoboHive practice and controls
+
+Select **Practice → RoboHive**, then **STM → L3** or **Yellow bag → L4** for a repeatable starting position. **Retry** restores the field and bag.
+
+- Hold **Shift** while driving with the keyboard for gentle pickups. Analog sticks retain their normal range.
+- **3** raises the arm and winds the slingshot for L3. Pick up a load, release drive, and tap **C** at the load zone for STM. Releasing C does not cancel; driving, another C press, or an arm command cancels it.
+- For L4, approach the post, stop, press **4** to lift, then **0** to lower and release any bag still touching the cradle.
+- Expand **Controller & robot** at the bottom right to see live sticks/buttons, input source, arm travel, possession, intake and slingshot state. This is a read-only display of existing controls; USB still uses the existing connection and calibration flow.
 
 ### LAN teamwork with two local copies
 

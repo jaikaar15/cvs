@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { deadzone, mapGamepad, BTN } from '../src/input/gamepad';
-import { mapKeys, PLAYER1_KEYS, PLAYER2_KEYS, emptyInput } from '../src/input/keyboard';
+import { mapKeys, PLAYER1_KEYS, PLAYER2_KEYS, emptyInput, KEYBOARD_PRECISION, allMappedCodes, keymapWithOverrides } from '../src/input/keyboard';
 import { driveMix, mergeInputs, hasActivity } from '../src/input/index';
 
 const btns = (...on: number[]) => Array.from({ length: 17 }, (_, i) => ({ pressed: on.includes(i), value: on.includes(i) ? 1 : 0 }));
@@ -45,6 +45,21 @@ describe('mapKeys', () => {
     const down = new Set(['KeyI', 'KeyW']);
     expect(mapKeys(down, PLAYER2_KEYS).leftY).toBe(1);
     expect(mapKeys(new Set(['KeyI']), PLAYER1_KEYS).leftY).toBe(0);
+  });
+  it('Shift gives precision driving without slowing mechanisms or analog input', () => {
+    for (const shift of ['ShiftLeft', 'ShiftRight']) {
+      const precise = mapKeys(new Set(['KeyW', 'KeyD', 'KeyR', shift]), PLAYER1_KEYS);
+      expect(precise).toMatchObject({ leftX: KEYBOARD_PRECISION, leftY: KEYBOARD_PRECISION, rUp: true });
+      const analog = { ...emptyInput(), leftY: 0.8 };
+      expect(mergeInputs(precise, analog).leftY).toBe(0.8);
+      expect(allMappedCodes([PLAYER1_KEYS]).has(shift)).toBe(true);
+    }
+    expect(mapKeys(new Set(['KeyW']), PLAYER1_KEYS).leftY).toBe(1);
+  });
+  it('keeps custom Shift bindings and uses the other Shift for precision', () => {
+    const map = keymapWithOverrides(PLAYER1_KEYS, { rUp: 'ShiftLeft' });
+    expect(mapKeys(new Set(['KeyW', 'ShiftLeft']), map)).toMatchObject({ leftY: 1, rUp: true });
+    expect(mapKeys(new Set(['KeyW', 'ShiftRight']), map).leftY).toBe(KEYBOARD_PRECISION);
   });
 });
 
