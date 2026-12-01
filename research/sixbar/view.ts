@@ -19,8 +19,8 @@ const keyboard=new KeyboardDriver();keyboard.attach();let rc:RobotController,mes
 const state=document.querySelector('output')!;
 async function restart(floor=false,goal?:string){
  ready=false;meshes.forEach(m=>{scene.remove(m);m.geometry.dispose();(m.material as THREE.Material).dispose();});meshes=[];
- const side=goal==='b'?-1:1,pose=goal?{x:side*12*.0254,y:side*24*.0254,yawDeg:-90*side}:{x:0,y:0,yawDeg:0};
- const bag=goal?{...RESEARCH_PRELOAD,x:pose.x,y:pose.y-side*RESEARCH_PRELOAD.x,yawDeg:pose.yawDeg}:floor?{...RESEARCH_PRELOAD,x:15*.0254,z:.016}:RESEARCH_PRELOAD;
+ const side=goal==='b'?-1:1,pose=goal?{x:side*12*.0254,y:side*24*.0254,yawDeg:-90*side}:{x:0,y:floor?18*.0254:0,yawDeg:0};
+ const bag=goal?{...RESEARCH_PRELOAD,x:pose.x,y:pose.y-side*RESEARCH_PRELOAD.x,yawDeg:pose.yawDeg}:floor?{...RESEARCH_PRELOAD,x:15*.0254,y:pose.y,z:.016}:RESEARCH_PRELOAD;
  await sim.load(researchWorld(fieldMjcf(),[bag],pose),[bag]);rc=new RobotController(sim.mj,sim.model,sim.data,SIXBAR_RESEARCH);sim.beforeStep=()=>rc.applyStep();judge=new LiveReferee(sim,GOALS);
  const {model:m,mj}=sim;
  for(let g=0;g<m.ngeom;g++){
