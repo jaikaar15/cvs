@@ -19,10 +19,11 @@ const state=document.querySelector('output')!;
 let referee:LiveReferee,bagIndex=0,fixture='isolated preload',goal:string|undefined,apex=0;const goalContacts=new Set<string>();
 async function restart(floor=false,side=0){
  ready=false;meshes.forEach(m=>{scene.remove(m);m.geometry.dispose();(m.material as THREE.Material).dispose();});meshes=[];
- const pose=side?{x:side*36*.0254,y:side*6*.0254,yawDeg:side===1?0:180}:{x:0,y:0,yawDeg:0};
+ const range=Number((document.querySelector('#range') as HTMLSelectElement).value);
+ const pose=side?{x:side*(12+range)*.0254,y:side*6*.0254,yawDeg:side===1?0:180}:{x:0,y:0,yawDeg:0};
  const bag=side?{...RESEARCH_PRELOAD,x:pose.x+side*RESEARCH_PRELOAD.x,y:pose.y,yawDeg:pose.yawDeg}:floor?{...RESEARCH_PRELOAD,x:.2794,z:.016}:RESEARCH_PRELOAD;
  const bags=side?[...BAG_STARTS,bag]:[bag];bagIndex=bags.length-1;goal=side?`L4-${side===1?'a':'b'}`:undefined;
- fixture=side?'20 original field bags + research preload · non-match pose':floor?'isolated floor pickup':'isolated preload';apex=0;goalContacts.clear();
+ fixture=side?`20 original field bags + research preload · non-match pose · range ${range} in`:floor?'isolated floor pickup':'isolated preload';apex=0;goalContacts.clear();
  await sim.load(researchWorld(fieldMjcf(),bags,pose),bags);rc=new XgResearchController(sim.mj,sim.model,sim.data);referee=new LiveReferee(sim,GOALS);sim.beforeStep=()=>rc.applyStep();
  camera.position.set(...(side?[2.4,-2.8,2.7]:[1.2,-1.5,1.25]) as [number,number,number]);orbit.target.set(0,0,.12);orbit.update();
  const {model:m,mj}=sim;
@@ -57,10 +58,10 @@ function frame(now:number){requestAnimationFrame(frame);const dt=Math.min((now-l
  rc.setCommand(commandFromInput(keyboard.read(0)));sim.advance(dt);
  const {data:d}=sim;
  meshes.forEach((mesh,g)=>{const o=9*g,a=d.geom_xmat;matrix.set(a[o],a[o+1],a[o+2],0,a[o+3],a[o+4],a[o+5],0,a[o+6],a[o+7],a[o+8],0,0,0,0,1);mesh.quaternion.setFromRotationMatrix(matrix);mesh.position.set(d.geom_xpos[3*g],d.geom_xpos[3*g+1],d.geom_xpos[3*g+2]);});
- const bag=sim.bagBodyIds[bagIndex][0];apex=Math.max(apex,d.xpos[bag*3+2]);const states=referee.snapshot(),target=states[bagIndex];target.goalContacts.forEach(g=>goalContacts.add(g));const score=scoreBags(states,GOALS).perBag.research;state.textContent=`Simulation ${d.time.toFixed(2)} s\nPTO ${rc.phase} · releases ${rc.shots}\nArm ${(rc.armAngle*180/Math.PI).toFixed(1)}°\nClaw ${(rc.joint('claw-left')*180/Math.PI).toFixed(1)}°\nBag height ${(d.xpos[bag*3+2]*100).toFixed(1)} cm\n${fixture}\nTarget ${goal??'none'} · current score ${score.points}\nApex ${(apex*100).toFixed(1)} cm · goal contact ${[...goalContacts].join(',')||'none'}`;
+ const bag=sim.bagBodyIds[bagIndex][0];apex=Math.max(apex,d.xpos[bag*3+2]);const states=referee.snapshot(),target=states[bagIndex];target.goalContacts.forEach(g=>goalContacts.add(g));const score=scoreBags(states,GOALS).perBag.research,other=states.filter(b=>b.id!=='research'&&b.touchingRobot).map(b=>b.id);state.textContent=`Simulation ${d.time.toFixed(2)} s\nPTO ${rc.phase} · releases ${rc.shots}\nArm ${(rc.armAngle*180/Math.PI).toFixed(1)}°\nClaw ${(rc.joint('claw-left')*180/Math.PI).toFixed(1)}°\nBag height ${(d.xpos[bag*3+2]*100).toFixed(1)} cm\n${fixture}\nOther bags touching robot: ${other.join(',')||'none'}\nTarget ${goal??'none'} · current score ${score.points}\nApex ${(apex*100).toFixed(1)} cm · goal contact ${[...goalContacts].join(',')||'none'}`;
  renderer.render(scene,camera);
 }
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 // Read-only observations for reproducible browser QA; this page is not a production build entry.
-Object.defineProperty(window,'xgResearch',{get:()=>ready?{time:sim.data.time,phase:rc.phase,shots:rc.shots,arm:rc.armAngle,claw:rc.joint('claw-left'),bag:Array.from(sim.data.xpos.slice(sim.bagBodyIds[bagIndex][0]*3,sim.bagBodyIds[bagIndex][0]*3+3)),fixture,bagCount:sim.bags.length,goal,apex,goalContacts:[...goalContacts],score:scoreBags(referee.snapshot(),GOALS).perBag.research}:null});
+Object.defineProperty(window,'xgResearch',{get:()=>ready?{time:sim.data.time,phase:rc.phase,shots:rc.shots,arm:rc.armAngle,claw:rc.joint('claw-left'),bag:Array.from(sim.data.xpos.slice(sim.bagBodyIds[bagIndex][0]*3,sim.bagBodyIds[bagIndex][0]*3+3)),fixture,bagCount:sim.bags.length,otherBagsTouching:referee.snapshot().filter(b=>b.id!=='research'&&b.touchingRobot).map(b=>b.id),goal,apex,goalContacts:[...goalContacts],score:scoreBags(referee.snapshot(),GOALS).perBag.research}:null});
 await restart();requestAnimationFrame(frame);
