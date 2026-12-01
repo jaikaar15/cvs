@@ -1,0 +1,23 @@
+✔ QA server owns only a blank nonce path at the canonical loopback origin (196.99655ms)
+✔ QA server refuses a port already owned by another process (162.028141ms)
+✔ seed retains unrelated settings and inspect is read-only (8.270723ms)
+✔ seed never replaces existing, empty, corrupt or previously seeded libraries (6.276805ms)
+✔ inspection requires the initialized session and withholds foreign contents (6.410025ms)
+✔ inspection permits the four-entry UI workflow and repaired legacy coordinates (8.223644ms)
+✔ wrong origin, mode and nonce fail before any storage access (7.063636ms)
+✔ failed library write removes only its own marker (2.908688ms)
+✔ production app/build/release sources do not reference the QA target (1.341247ms)
+✔ report comparison catches missing, changed, cross-account and unrepaired entries (11.348467ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 459.009822
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.021s
+
+OK

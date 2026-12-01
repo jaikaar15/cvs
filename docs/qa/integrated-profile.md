@@ -8,6 +8,7 @@ On the restored AMD EPYC 7763 Cloud host, Node 24.22.3, MuJoCo 4.0.1:
 
 - `npx vitest run --maxWorkers=2 --minWorkers=1`: **271/271 across 27 files**, 432.33 s. Assertions and individual test limits are unchanged. This resolves the prior parallel-load timeouts for this integrated runtime, not GitHub runner allocation.
 - `npm run build`: passes TypeScript and the production build.
+- Native QA tooling self-tests: **10 Node + 7 Python pass** (`native-tooling.log`); this tests isolation/inspection guards, not native Mac execution.
 - Separate, unchanged `npm run test:perf`: **FAIL**. RoboHive **1.086 ms/step, 1.842155036×**, required **>3×**. Flop 0.763 ms/step, about 2.6×. One failed/two passed; no threshold override. Therefore `npm test` and release acceptance are **not green**.
 - `scripts/probe-brace.ts`: original y=30/31 inch wall-side reproduction has exactly the previous contact counts/poses. y=30: 1,183 Brain/barrier-tube samples; y=31: 702 outer-rail/A-right-diagonal and 530 Brain/tube samples. The remaining diagonal clearance is unresolved against real field geometry. No collision mask was removed or success state fabricated.
 
