@@ -567,7 +567,7 @@ export class AutonomousWorkspace {
       h('h2', { text: 'Commands' }),
       h('p', { class: 'auto-muted' }, this.routineFromPlan ? 'Generated from the board. Routine edits are independent of the route.' :
         'Positive distance drives forward. Heading 0° faces +X and positive angles turn counterclockwise.'),
-      !supports('fire', this.routine.robot) && h('p', { class: 'auto-muted' }, 'Slingshot commands are unavailable on Flop.'),
+      !supports('fire', this.routine.robot) && h('p', { class: 'auto-muted' }, `Slingshot commands are unavailable on ${ROBOTS[this.routine.robot]}.`),
       h('div', { class: 'auto-row' }, field('Example routine', examples),
         btn('Load example', () => {
           this.updateRoutine(exampleRoutine(examples.value as Scenario));
