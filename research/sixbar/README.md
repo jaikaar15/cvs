@@ -42,4 +42,4 @@ npx vite preview --outDir research-dist --host 127.0.0.1 --port 5190
 node scripts/browser-sixbar-research.mjs
 ```
 
-Before enabling: identify/validate the intended real build or approve a clearly presented generic design; repair physical floor acquisition/holding/ejection; verify normal menu/team/autonomous integration and complete matches; test approaches, both field sides, collisions and clipping with synchronized visuals. Do not merge this draft because the preload tests pass. Catapult bot and XG remain separate entries, with their own evidence and blockers.
+Before enabling: identify/validate the intended real build or explicitly label and validate a generic simulator design; repair physical floor acquisition/holding/ejection; verify normal menu/team/autonomous integration and complete matches; test approaches, both field sides, collisions and clipping with synchronized visuals. Do not merge this draft because the preload tests pass. Catapult bot and XG remain separate entries, with their own evidence and blockers.
