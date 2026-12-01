@@ -3,7 +3,7 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 const out=process.env.CVS_ARTIFACTS??'artifacts/sixbar-app/browser';await mkdir(out,{recursive:true});
 const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
-const page=await browser.newPage({viewport:{width:1280,height:900}});page.setDefaultTimeout(180000);
+const page=await browser.newPage({viewport:{width:900,height:700}});page.setDefaultTimeout(180000);
 // Graphics only. No saved setup, team, plan, routine, robot pose, bag or match state is seeded.
 await page.addInitScript(()=>localStorage.setItem('cvs.settings.v1',JSON.stringify({graphics:'low',sound:false,camera:'overview'})));
 const errors=[],results=[];page.on('pageerror',e=>errors.push(e.message));
@@ -17,11 +17,13 @@ const read=()=>page.evaluate(()=>{
 });
 async function keys(codes,seconds){const t=(await read()).elapsed;for(const k of codes)await page.keyboard.down(k);await page.waitForFunction(({t,seconds})=>window.cvs.runner.elapsed>=t+seconds,{t,seconds});for(const k of codes)await page.keyboard.up(k);}
 async function until(codes,kind,target,side=1){
+ console.log('until',kind,target,side, (await read()).elapsed);
  for(const k of codes)await page.keyboard.down(k);
  await page.waitForFunction(({kind,target,side})=>{const r=window.cvs.runner,p=r.robotPose();return kind==='arm'?r.robots[0].ctrl.armAngle>=target:kind==='x'?side*p.x>=target:kind==='forward'?side*p.y<=target:side*p.y>=target;},{kind,target,side});
  for(const k of codes)await page.keyboard.up(k);
 }
 async function turn(deg,holding=false){
+ console.log('turn',deg,(await read()).elapsed);
  const target=deg*Math.PI/180,wrap=x=>Math.atan2(Math.sin(x),Math.cos(x));
  const sign=Math.sign(wrap(target-(await read()).pose.heading));const codes=['Shift',sign>0?'a':'d',...(holding?['q']:[])];
  for(const k of codes)await page.keyboard.down(k);
@@ -40,7 +42,7 @@ try{
   const initial=await read();assert.equal(initial.setup.robots[0].robot,'sixbar');assert.equal(initial.spawnBags.length,side===1?29:38);
   const targetStart=initial.spawnBags.find(b=>b.id===target);assert.equal(targetStart.x,side*6*.0254);assert.equal(targetStart.y,side*6*.0254);
   assert(Math.abs(initial.pose.x)<.01);assert(Math.abs(initial.pose.y-side*26*.0254)<.015);
-  await page.screenshot({path:`${out}/${goal}-normal-start.png`});
+  console.log('normal start',goal,initial.elapsed);await page.screenshot({path:`${out}/${goal}-normal-start.png`});
   await keys(['e'],1);await keys([],.5);await until(['Shift','w'],'forward',20*.0254,side);await keys([],.2);
   await turn(side===1?0:180);await until(['Shift','w'],'x',12*.0254,side);await keys([],.2);
   await turn(-side*90);await until(['Shift','w','q'],'forward',18*.0254,side);await keys(['q'],.5);

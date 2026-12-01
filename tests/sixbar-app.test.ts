@@ -4,6 +4,7 @@ import {MatchRunner} from '../src/modes/runner';
 import {defaultSetup,type MatchResult} from '../src/modes/setup';
 import {mapKeys,PLAYER1_KEYS} from '../src/input/keyboard';
 import {buildSixbarVisual} from '../src/robots/sixbarVisual';
+import {poseRobotBodies} from '../src/render/matchView';
 import {validateRoutine,supports,type Routine} from '../src/autonomous/model';
 import {parseTeam,saveTeam,teamSetup,TEAM_KEY} from '../src/ui/team';
 import {memoryStorage} from '../src/ui/storage';
@@ -45,9 +46,7 @@ it('names both sets of physical pin loops separately and matches visual joints t
   for(let i=0;i<220;i++)r.frame(.02,[mapKeys(new Set(['KeyR','KeyQ']),PLAYER1_KEYS)]);
   expect(r.robots[0].ctrl.armAngle).toBeGreaterThan(.5);expect(r.robots[1].ctrl.armAngle).toBeLessThan(.02);
   const v=await buildSixbarVisual(),{model:m,data:d,mj}=r.sim,rr=r.robots[0],p=`robot:${rr.spec.id}:`,b=rr.ctrl.bodies.chassis;
-  v.chassis.position.fromArray(Array.from(d.xpos.slice(b*3,b*3+3)));v.chassis.quaternion.set(d.xquat[b*4+1],d.xquat[b*4+2],d.xquat[b*4+3],d.xquat[b*4]);
-  const q:Record<string,number>={};for(let j=0;j<m.njnt;j++){const n=mj.mj_id2name(m,mj.mjtObj.mjOBJ_JOINT.value,j)??'';if(n.startsWith(p)&&m.jnt_type[j]!==0)q[n.slice(p.length)]=d.qpos[m.jnt_qposadr[j]];}
-  v.poseJoints!(q);v.root.updateMatrixWorld(true);
+  poseRobotBodies(v,rr.ctrl.bodies,d);v.root.updateMatrixWorld(true);
   for(const name of ['arm','lower','middle','upper','carrier','roller:nose','roller:intake']){
    const id=mj.mj_name2id(m,mj.mjtObj.mjOBJ_BODY.value,p+name),g=v.root.getObjectByName('sixbar:'+name)!;
    const actual=g.getWorldPosition(new THREE.Vector3()),expected=new THREE.Vector3().fromArray(Array.from(d.xpos.slice(id*3,id*3+3)));

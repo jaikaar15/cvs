@@ -14,11 +14,9 @@ export async function buildSixbarVisual(): Promise<RobotVisual> {
   const root = new THREE.Group(), chassis = new THREE.Group();
   root.name = 'robot:sixbar'; root.add(chassis);
   const groups: Record<string, THREE.Group> = { chassis };
-  const poses: { group: THREE.Group; joint: string; axis: THREE.Vector3; base: THREE.Quaternion }[] = [];
-  function body(name: string, parent: string, pos: V3, pitch = 0, axis?: V3) {
+  function body(name: string, pos: V3, pitch = 0) {
     const g = new THREE.Group(); g.name = `sixbar:${name}`; g.position.set(...pos);
-    g.rotation.y = pitch * DEG; groups[parent].add(g); groups[name] = g;
-    if (axis) poses.push({ group: g, joint: name, axis: new THREE.Vector3(...axis), base: g.quaternion.clone() });
+    g.rotation.y = pitch * DEG; root.add(g); groups[name] = g;
     return g;
   }
   function boxes(g: THREE.Group, definitions: BoxDef[], material = structure) {
@@ -30,9 +28,9 @@ export async function buildSixbarVisual(): Promise<RobotVisual> {
   }
   boxes(chassis, spec.chassis.boxes);
   const a = spec.arm!;
-  const arm = body('arm', 'chassis', a.pivot, 0, a.axis ?? [0, -1, 0]); boxes(arm, a.boxes);
+  const arm = body('arm', a.pivot); boxes(arm, a.boxes);
   for (const m of spec.mechanisms!) {
-    const g = body(m.name, m.parent, m.pos, m.pitch, m.joint?.axis ?? [0, -1, 0]);
+    const g = body(m.name, m.pos, m.pitch);
     boxes(g, m.boxes, m.surface === 'plastic' ? plate : structure);
   }
   function cylinder(g: THREE.Group, radius: number, length: number) {
@@ -41,17 +39,13 @@ export async function buildSixbarVisual(): Promise<RobotVisual> {
   }
   const wheels: RobotVisual['wheels'] = {}, rollers: RobotVisual['rollers'] = {};
   for (const w of spec.wheels) {
-    const g = body(`wheel:${w.name}`, 'chassis', w.pos, 0, [0, 1, 0]);
+    const g = body(`wheel:${w.name}`, w.pos);
     cylinder(g, w.radius, w.width); wheels[w.name] = g;
   }
   for (const r of spec.rollers) {
-    const g = body(`roller:${r.name}`, r.on, r.pos, 0, [0, 1, 0]);
+    const g = body(`roller:${r.name}`, r.pos);
     cylinder(g, r.radius, r.length); rollers[r.name] = g;
   }
-  const rotation = new THREE.Quaternion();
-  const poseJoints = (q: Record<string, number>) => {
-    for (const p of poses) p.group.quaternion.copy(p.base).multiply(rotation.setFromAxisAngle(p.axis, q[p.joint] ?? 0));
-  };
-  poseJoints({});
-  return { root, chassis, arm, wheels, rollers, poseJoints };
+  const mechanisms = Object.fromEntries(spec.mechanisms!.map(m => [m.name, groups[m.name]]));
+  return { root, chassis, arm, wheels, rollers, mechanisms };
 }
