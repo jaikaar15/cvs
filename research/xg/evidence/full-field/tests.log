@@ -1,0 +1,41 @@
+
+ RUN  v3.2.4 /workspace/cvs-xg
+
+stdout | tests/xg-research.test.ts > disabled XG differential research > physically opens, closes, fires and rewinds without writing bag state
+{"closed":0.4389081250997929,"phase":"hold","shots":1,"high":0.6758282525540464,"minX":-1.2003517410976066,"arm":1.135866469654255}
+
+stdout | tests/xg-research.test.ts > disabled XG differential research > picks up a floor bag at yaw 0 through ordinary drive/claw commands
+{
+  yaw: 0,
+  z: 0.20425547313544395,
+  x: 0.3287739726481608,
+  arm: 0.6076169592241204,
+  claw: 0.1727789695726526
+}
+
+stdout | tests/xg-research.test.ts > disabled XG differential research > picks up a floor bag at yaw 90 through ordinary drive/claw commands
+{
+  yaw: 90,
+  z: 0.2026052749183745,
+  x: 0.304727415645459,
+  arm: 0.6076261229462254,
+  claw: 0.08215099691302705
+}
+
+ ✓ tests/xg-research.test.ts (9 tests) 3916ms
+   ✓ disabled XG differential research > physically opens, closes, fires and rewinds without writing bag state  903ms
+   ✓ disabled XG differential research > picks up a floor bag at yaw 0 through ordinary drive/claw commands  372ms
+   ✓ disabled XG differential research > runs a keyboard close/fire/wind sequence at 30 FPS  530ms
+   ✓ disabled XG differential research > runs a keyboard close/fire/wind sequence at 60 FPS  487ms
+   ✓ disabled XG differential research > runs a keyboard close/fire/wind sequence at 120 FPS  527ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  11:34:54
+   Duration  6.53s (transform 993ms, setup 0ms, collect 1.55s, tests 3.92s, environment 0ms, prepare 365ms)
+
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

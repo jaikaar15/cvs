@@ -54,6 +54,30 @@ node scripts/browser-xg-research.mjs
 
 The integrated production runtime remains separately blocked by >3× and native upgrade checks. See PR #6 / `docs/qa/integrated-profile.md` on branch `perf/integrated-physics` for a fresh 271/271 run and all five production Chromium workflows. GitHub Actions provisioning failure is not a failed assertion.
 
+## Full-field scoring checkpoint
+
+At **c2c18a5ee1da01a8006861da306d17ecf1708ad8**, the disabled research view adds two full-field launch fixtures with all 20 original field bags plus one research preload. The robot starts at an explicitly labeled, non-match pose. The view uses the real LiveReferee and scoreBags result and displays the observed goal contacts separately. It does not set live bag poses or award points for touching a platform. Production source, registry, native packaging and mechanism parameters are unchanged.
+
+The bounded launch investigation tests both sides at 22, 24 and 26 inches from the L4 center. With the arm stowed, all six launches contact L4 but **0/6 settle for a score**; observed apex is 0.636–0.698 m. Adding 0.15 seconds of ordinary R input before firing lowers the apex to 0.388–0.435 m: **0/6 contact or score on L4**. These traces preceded the final probe's added `liftSeconds`/`preFireArm` metadata; they use the same mechanism, geometry and initial-pose logic. They are diagnostic trials, not passing placement tests. The raw 50 ms path samples are in `evidence/full-field/`.
+
+The built research page on exact code **c2c18a5** passes both A/B keyboard fixture/control smoke checks in Chromium 156, with no page errors. Both Q/X launches contact L4 and both end at score 0. Their observed apexes are 0.683/0.676 m. Start and settled screenshots were opened and inspected; the bag is visibly away from the platform after release. This verifies the new diagnostic UI and exposes failed placement, **not a completed scoring robot**. Nine existing mechanism tests, research TypeScript, research build and production build pass. See `evidence/full-field/checkpoint.json` and the browser JSON for the exact boundary of each result.
+
+```sh
+git worktree add /tmp/cvs-xg-field-qa c2c18a5ee1da01a8006861da306d17ecf1708ad8
+cd /tmp/cvs-xg-field-qa
+npm ci
+npx vitest run tests/xg-research.test.ts
+npx tsc --project research/tsconfig.json
+npx vite-node scripts/probe-xg-full-field.ts
+LIFT_SECONDS=0.15 npx vite-node scripts/probe-xg-full-field.ts
+npx vite build --config research/xg/vite.config.ts
+npx vite preview --outDir research-dist --host 127.0.0.1 --port 5189 --strictPort
+# another terminal:
+CVS_SOURCE_COMMIT=c2c18a5ee1da01a8006861da306d17ecf1708ad8 node scripts/browser-xg-full-field.mjs
+```
+
+Keep this separate draft disabled. A source-backed release configuration, selector geometry and bag-retention/release sequence are needed before tuning dimensions or claiming XG fidelity. The current experiments establish insufficient retention on L4; they do not identify one validated physical root cause. The next useful physics check is a source-grounded release trajectory/contact comparison, followed by normal-match entry and complete-match scoring. Do not substitute new guessed geometry merely to turn this into a passing placement test. No blocked creator/CAD reference or publishing Mac was retried.
+
 ## Before enabling the button
 
 1. Obtain accessible front/side/top/underside views with a known VEX pitch, output shafts and selector locks, and a continuous pickup → release → rearm sequence. Resolve V2 versus the later claw revision.
