@@ -1,0 +1,46 @@
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/bags.test.ts > bean bag physics > a 38-bag pile dropped from 6 in settles without explosions, faster than real time
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/bags.test.ts:124:3
+    122|   });
+    123|
+    124|   it('a 38-bag pile dropped from 6 in settles without explosions, fast…
+       |   ^
+    125|     const bags: BagSpawn[] = Array.from({ length: 38 }, (_, k) => {
+    126|       const layer = Math.floor(k / 12), j = k % 12;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/practice.test.ts > STM practice accepts precision keyboard pickup, reports progress and scores L3
+Error: Test timed out in 20000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/practice.test.ts:35:1
+     33| }, 20000);
+     34|
+     35| it('STM practice accepts precision keyboard pickup, reports progress a…
+       | ^
+     36|   const r = await drill('stm');
+     37|   try {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/robohive-match.test.ts > RoboHive auto-loads and scores L3 in Teamwork Solo from setup 4
+Error: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/robohive-match.test.ts:19:18
+     17| };
+     18|
+     19| it.each([4, 5, 6])('RoboHive auto-loads and scores L3 in Teamwork Solo…
+       |                  ^
+     20|   const r = new MatchRunner();
+     21|   const setup = defaultSetup('teamwork-solo');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed | 25 passed (28)
+      Tests  3 failed | 271 passed (274)
+   Start at  23:12:51
+   Duration  292.75s (transform 2.72s, setup 0ms, collect 9.83s, tests 837.05s, environment 9ms, prepare 3.97s)

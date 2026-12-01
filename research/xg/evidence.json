@@ -1,0 +1,91 @@
+{
+  "sourceBase": "9df158abdafbeb8218a32ed7e3acc6acc9740fa1",
+  "focusedCoreCheckpoint": "ac94908cd8b7afa13038e54504b79efb99d5d3bc",
+  "productionSourceChanged": false,
+  "productionRegistryChanged": false,
+  "publicationAttempted": false,
+  "prototype": {
+    "available": false,
+    "tests": 9,
+    "passed": 9,
+    "bagApexMetres": 0.6758282525540464,
+    "pickupMetres": [
+      0.20425547313544395,
+      0.2026052749183745
+    ],
+    "scoringVerified": false,
+    "visualVerified": false,
+    "normalMenuVerified": false
+  },
+  "integratedRegression": {
+    "initialTests": 274,
+    "initialPassed": 271,
+    "initialTimeouts": 3,
+    "timeoutRerunPassed": 3,
+    "timeoutsOrAssertionsChanged": false,
+    "note": "Initial suite collected three prototype tests before the final nine-test expansion. Final prototype suite separately passes 9/9."
+  },
+  "strictPerformance": {
+    "passed": false,
+    "requiredRtfGreaterThan": 3,
+    "robohiveMsPerStep": 0.843,
+    "robohiveRoundedRtf": 2.4,
+    "flopMsPerStep": 0.612,
+    "flopRoundedRtf": 3.3,
+    "runs": 1,
+    "medianClaimed": false
+  },
+  "builds": {
+    "production": "pass",
+    "isolatedResearch": "pass",
+    "productionTypeScript": "pass",
+    "researchTypeScript": "pass"
+  },
+  "canonicalOldArchive": {
+    "version": "0.2.1",
+    "build": 3,
+    "bytes": 206625258,
+    "sha256": "35668c7e42f19c80b7406557420a09a15128523e14818f87721da52b511cca9b",
+    "preservedUnchanged": true
+  },
+  "unverified": [
+    "Official diagonal A-brace geometry/clearance",
+    "Publishing Mac strict >3x acceptance",
+    "Persistent WKWebView upgrade from canonical 0.2.1",
+    "Native candidate packaging/install and signed Sparkle full/delta update",
+    "Real IQ USB",
+    "Current-tree Chromium UI: missing executable and blocked browser download; Cloud browser local connection refused",
+    "WebKit gameplay",
+    "XG source geometry, selector and full-match scoring"
+  ],
+  "comingSoonCoverage": [
+    {
+      "button": "Local 2 players",
+      "state": "merged in PR3; prior UI evidence; this turn UI rerun blocked"
+    },
+    {
+      "button": "Autonomous Coding Skills",
+      "state": "merged in PR3; prior UI evidence; this turn UI rerun blocked"
+    },
+    {
+      "button": "XG Bot",
+      "state": "disabled research only; incomplete"
+    },
+    {
+      "button": "Catapult bot",
+      "state": "disabled; intended build not identified; incomplete"
+    },
+    {
+      "button": "Six-bar L4 bot",
+      "state": "disabled; intended build not identified; incomplete"
+    }
+  ],
+  "additionalCompletedFlow": "Create Team -> save/reload -> Practice -> Retry merged in PR3; prior evidence retained",
+  "publishingAccess": "ajits-air.lan lacks cvs-simulator signing account (metadata-only Keychain query exit 44). Other two Macs last observed offline; their signing setup was not inspected.",
+  "productionJavascript": [
+    {
+      "file": "dist/assets/index-Dq8MfIOt.js",
+      "sha256": "c46bc7b4ef43dac35f4e3e4e2fe9aad8a2b2d4e7833990104d388ff0e09388aa"
+    }
+  ]
+}
