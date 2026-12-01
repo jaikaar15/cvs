@@ -185,13 +185,14 @@ export class RobotController {
 
   private bagsOnBody(body: number): Set<BagTree> {
     const touching = new Set<BagTree>();
-    const m = this.model, vec = this.data.contact;
+    // Acquire the WASM-backed view once for this scan, not twice per contact.
+    const bodyIds = this.model.geom_bodyid, vec = this.data.contact;
     const n = vec.size();
     for (let k = 0; k < n; k++) {
       const c = vec.get(k)!;
       const g1 = c.geom1, g2 = c.geom2;
       c.delete?.();
-      const bag = m.geom_bodyid[g1] === body ? this.geomBag.get(g2) : m.geom_bodyid[g2] === body ? this.geomBag.get(g1) : undefined;
+      const bag = bodyIds[g1] === body ? this.geomBag.get(g2) : bodyIds[g2] === body ? this.geomBag.get(g1) : undefined;
       if (bag) touching.add(bag);
     }
     vec.delete?.();
