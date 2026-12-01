@@ -13,18 +13,21 @@ const controlsOnly=process.env.CVS_CONTROLS_ONLY==='1';
 const checkpoint=async(status,extra={})=>writeFile(`${out}/results.json`,JSON.stringify({sourceCommit:process.env.CVS_SOURCE_COMMIT,browser:browser.version(),scope:controlsOnly?'controls-only':'both-side-matches-and-controls',status,results,errors,...extra},null,2));
 const button=name=>page.getByRole('button',{name,exact:true});
 const running=()=>page.locator('.cvs-hud[data-phase="running"]').waitFor();
+// Keep precision held until the motion key is released. Releasing Shift first can
+// create a full-power render frame between asynchronous keyboard events.
+async function release(codes){for(const k of codes.filter(k=>k!=='Shift'))await page.keyboard.up(k);if(codes.includes('Shift'))await page.keyboard.up('Shift');}
 const read=()=>page.evaluate(()=>{
  const r=window.cvs.runner,d=r.sim.data;
  return {setup:r.setup,phase:r.phase,elapsed:r.elapsed,paused:r.paused,pose:r.robotPose(),arm:r.robots[0].ctrl.armAngle,
   score:r.live().score,spawnBags:r.bags,bagPositions:r.bags.map((b,i)=>({id:b.id,pos:Array.from(d.xpos.slice(3*r.sim.bagBodyIds[i][0],3*r.sim.bagBodyIds[i][0]+3))})),
   touching:r.referee.snapshot().filter(b=>b.touchingRobot).map(b=>b.id)};
 });
-async function keys(codes,seconds){const t=(await read()).elapsed;for(const k of codes)await page.keyboard.down(k);await page.waitForFunction(({t,seconds})=>window.cvs.runner.elapsed>=t+seconds,{t,seconds});for(const k of codes)await page.keyboard.up(k);}
+async function keys(codes,seconds){const t=(await read()).elapsed;for(const k of codes)await page.keyboard.down(k);await page.waitForFunction(({t,seconds})=>window.cvs.runner.elapsed>=t+seconds||window.cvs.runner.phase==='ended',{t,seconds});await release(codes);assert((await read()).elapsed>=t+seconds,'Match ended before the requested maneuver completed');}
 async function until(codes,kind,target,side=1,bagId){
  console.log('until',kind,target,side, (await read()).elapsed);
  for(const k of codes)await page.keyboard.down(k);
  await page.waitForFunction(({kind,target,side,bagId})=>{const r=window.cvs.runner,p=r.robotPose();if(kind==='pickup'){const i=r.bags.findIndex(b=>b.id===bagId);return side*(p.y-r.sim.data.xpos[3*r.sim.bagBodyIds[i][0]+1])<=target;}return kind==='arm'?r.robots[0].ctrl.armAngle>=target:kind==='x'?side*p.x>=target:kind==='forward'?side*p.y<=target:side*p.y>=target;},{kind,target,side,bagId});
- for(const k of codes)await page.keyboard.up(k);
+ await release(codes);
 }
 async function turn(deg,holding=false){
  console.log('turn',deg,(await read()).elapsed);
@@ -32,7 +35,7 @@ async function turn(deg,holding=false){
  const sign=Math.sign(wrap(target-(await read()).pose.heading));const codes=['Shift',sign>0?'a':'d',...(holding?['q']:[])];
  for(const k of codes)await page.keyboard.down(k);
  await page.waitForFunction(({target,sign})=>{const e=target-window.cvs.runner.robotPose().heading;return sign*Math.atan2(Math.sin(e),Math.cos(e))<=.015;},{target,sign});
- for(const k of codes)await page.keyboard.up(k);await keys(holding?['q']:[],.2);
+ await release(codes);await keys(holding?['q']:[],.2);
 }
 try{
  await page.goto(process.env.CVS_URL??'http://127.0.0.1:5191');
@@ -49,7 +52,7 @@ try{
   console.log('normal start',goal,initial.elapsed);await page.screenshot({path:`${out}/${goal}-normal-start.png`});
   await keys(['e'],1);await keys([],.5);await until(['Shift','w'],'forward',20*.0254,side);await keys([],.2);
   await turn(side===1?0:180);await until(['Shift','w'],'x',12*.0254,side);await keys([],.2);
-  await turn(-side*90);await until(['Shift','w','q'],'pickup',10.5*.0254,side,target);await keys(['q'],.5);
+  await turn(-side*90,true);await until(['Shift','w','q'],'pickup',10.5*.0254,side,target);await keys(['q'],.5);
   await until(['Shift','s','q'],'back',24*.0254,side);await until(['r','q'],'arm',.65);await keys(['q'],.3);
   const carried=await read();assert(carried.bagPositions.find(b=>b.id===target).pos[2]>.15);assert(carried.touching.includes(target));
   await page.screenshot({path:`${out}/${goal}-field-bag-carried.png`});
