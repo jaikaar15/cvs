@@ -50,3 +50,9 @@ No still-download retry, alternate proxy, image substitution or permission worka
 5. **Acceptance:** build synchronized render/collision geometry from those measurements, test the real mechanism/control sequence, then validate pickup and L3/L4 on both field sides and complete matches. Enable XG only after the normal menu → robot → pickup → scoring workflow works and has visual evidence.
 
 The smallest honest checkpoint remains this reference/measurement plan with the XG menu entry disabled. A movable research robot would currently require invented geometry and would not narrow the key uncertainties. Catapult and Six-bar remain separate unidentified builds; neither is treated as an XG variant. No new robot completion is claimed.
+
+## Checkpoint verification
+
+Research source/evidence commit: `eae7041a2f32665f8167f522839d8c24a3f838c7`. This changes only documentation and access evidence; app/test/native sources match the previous feature checkpoint. [macOS CI run 46580548774](https://github.com/jaikaar15/cvs/actions/runs/46580548774), job 142413700120, passed TypeScript, the existing downloader-installer build, and **271/271 functional tests across 27 files** (362.26 seconds). CI checked temporary test merge `f00abccbb2c092d3548359257e45a1c27aba2b57` into core `963f154`; no PR was merged. Selected lines are in `artifacts/xg/macos-functional.log`.
+
+This is a new complete functional-suite invocation, not a new Team/Skills browser demo or an XG mechanics test. Its parallel RoboHive diagnostic was 0.945 ms/step / 2.1×; strict >3× was not enforced by that CI invocation and remains a separate release gate. No XG button or prototype was enabled.
