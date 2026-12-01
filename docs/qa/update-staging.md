@@ -20,7 +20,19 @@ The 0.2.1 archive does not contain Strategy Board/Autonomous Lab, so the old-ori
 
 ## Remaining release gates
 
-- Complete L3 manual/STM keyboard and deterministic checks, and verify real A-brace dimensions/placement against official references.
-- Strict `npm test` performance threshold stays >3×. Baseline and first core checkpoint miss it on this Linux machine; a latest isolated result must be recorded, not hidden by a weaker threshold.
-- Linux cannot execute the macOS arm64 app, AppKit/Swift installer tooling, Sparkle native verification or signing Keychain. GitHub's macOS build/test workflow passed commit 964c330, but does not exercise installation, a real Sparkle upgrade, persistent WebKit plans, or USB controllers.
+- L3 manual/STM keyboard and deterministic checks pass at e182c6d. Real A-brace dimensions/placement still require official reference verification; a diagonal-leg contact remains an open physical-fidelity question.
+- Strict `npm test` performance threshold stays >3×. Final sequential isolated runs record main at 2.204761× and core e182c6d at 2.090904×. Both fail; the core sample is approximately 5% slower. Logs are retained in `artifacts/core-final/`.
+- Linux cannot execute the macOS arm64 app, AppKit/Swift installer tooling, Sparkle native verification or signing Keychain. GitHub's macOS build/test workflow passes final core e182c6d, but does not exercise installation, a real Sparkle upgrade, persistent WebKit plans, or USB controllers.
 - A signed packaged update and real supported-version native upgrade remain unverified. Do not publish while these gates are unresolved.
+
+## Prepared payload
+
+`.releases/staging/CVS-e182c6d-web-payload.zip` contains the built `site/` payload from e182c6d, including the Strategy Board and Autonomous Lab code. ZIP integrity and entry checks pass. It is 38,063,875 bytes, SHA-256 `3f43b04171dbe24288feafaecfc0f6b678d43690fc46aba95f6d5494d31c65da`. It is not a macOS app, installer or signed update. Manifest: `artifacts/update/staged-web-payload.json`.
+
+The existing CI job builds **the downloader installer**, not a new packaged CVS app. Its success therefore does not verify that new web features are present in a native app package. A full `native/build.sh` / release build and an actual supported-version native upgrade remain required on a Mac.
+
+## Reference-access handoff
+
+The user explicitly approved content.vexrobotics.com, instructions.online and builds.vex.com. The request was retried once after that new evidence. It is now `pending_confirmation`, with no settings change observed (revision 1, allowed_hosts empty). The tool says: “Wait for the parent Dot to confirm that the settings were saved before retrying.” No download retry or proxy bypass was attempted after that instruction.
+
+Pending card message ID: `9521f111cbd08196817873184d81787a~9521f111cbd08196817873184d81787a~CalpicoMessage~Sentinel_53dce35ce2488191a9fa10eae4e96685`. Expires 2026-12-02T03:04:17Z. This is an environment-save handoff, not a request for the user to approve the same hosts again.

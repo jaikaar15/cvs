@@ -18,9 +18,9 @@ Expanded `tests/robohive-match.test.ts` to include both A-frame and tube contact
 
 Exploratory complete-match probes also record aiming limits. At x=-40.5 in and an initial straight -90° heading, one shot settled on L2; centred x=-43 in passed. A larger -78° initial heading drifted off the lane and missed even from x=-43. These failures are preserved in the probe logs. Do not hide them or claim every arbitrary manual pose scores.
 
-## Pending at this checkpoint
+## Final follow-up verification
 
-Chromium production replay at 88a8808 passed STM and manual Shift-W/C/X input, both holding L3 for three additional simulated seconds; screenshots and `browser-l3.json` are preserved. The following manual-queue/STM-policy correction still needs the final combined regression/build and strict performance run. Do not publish until the release gates and actual supported-version native upgrade checks pass. Existing 0.2.1 distribution configuration is unchanged.
+Final production replay at e182c6d passes STM and manual Shift-W/C/X input (2/2), both holding L3 for three additional simulated seconds. The manual replay releases X during the queued state and verifies the later shot. The Autonomous Lab STM example also scores 12 new points. Screenshots and source-identified JSON are preserved. The isolated combined runtime passes 268/268 functional tests, and both builds pass. Strict performance is 2.090904× versus main's 2.204761×, missing the unchanged >3× gate. Full results and runnable commands are in `final-checkpoint.md`. Official brace dimensions, native upgrade and release checks remain open; 0.2.1 distribution configuration is unchanged.
 
 ## Tray readiness follow-up
 
@@ -30,4 +30,4 @@ The controller now requires 0.75 continuous seconds of low relative root velocit
 
 No goal override, bag teleport, spring-force change or new projectile velocity assignment was added. The existing main-branch clean-launch approximation is unchanged. New timing probes (20/30/60 FPS × 1.6/1.65/1.7 s pickup) pass 9/9; additional 20 FPS 1.5/1.55 s keyboard-window probes pass 2/2. All use physical floor pickup and six seconds after release. These cover a useful timing window, not arbitrary aim/range.
 
-The first expanded run had real manual tap/STM regressions and separate CPU-contention timeouts. These are not counted as passes. The subsequent correction keeps early manual taps queued instead of silently dropping them and restores STM timing. Isolated follow-up results are recorded separately.
+The first expanded run had real manual tap/STM regressions and separate CPU-contention timeouts. These are not counted as passes. The subsequent correction keeps early manual taps queued instead of silently dropping them and restores STM timing. The isolated final suite and browser checks above supersede those earlier runs.

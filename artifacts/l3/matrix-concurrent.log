@@ -113,7 +113,7 @@ Error: Test timed out in 15000ms.
 If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
  ❯ tests/robohive-match.test.ts:19:18
      17| };
-     18| 
+     18|
      19| it.each([4, 5, 6])('RoboHive auto-loads and scores L3 in Teamwork Solo…
        |                  ^
      20|   const r = new MatchRunner();
