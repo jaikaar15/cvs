@@ -1,0 +1,9 @@
+{
+  "checks": [
+    "Create/save/reload team",
+    "Practice with saved team, keyboard drive and Retry",
+    "Edit/save/reload robot and drill",
+    "Local 2P: independent W and I controls in shared field"
+  ],
+  "errors": []
+}

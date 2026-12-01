@@ -12,3 +12,15 @@ Inventory from `src/ui/menu.ts`, `src/ui/setupStore.ts`, `src/robots/registry.ts
 | Create Team → Practice | Small local team, saved robot/drill, easy restart | `src/ui/team.ts`: name/robot/drill profile, Save/Edit/Practice; existing practice runner and Retry. `tests/team.test.ts` verifies persistence, validation and failed-write reporting. | Production Chromium passes Create/save/reload → Practice → drive → Retry, plus saved robot/drill edit. `artifacts/team/results.json` and screenshots. |
 
 No league management, backend leaderboard, external accounts, notifications, release-feed edits or unrelated update publication are included.
+
+## Integrated overnight recheck, 2026-12-01
+
+Exact production main `9df158abdafbeb8218a32ed7e3acc6acc9740fa1` passes 271 functional tests and the production build. Fresh normal Chromium runs cover Teamwork 2P, Autonomous Coding Skills, and Create Team → Practice/save/reload/Retry, plus Strategy Board preservation and manual/STM L3. See [integrated-profile.md](integrated-profile.md) and its retained screenshots. These features are merged, **not yet shipped**: strict >3× and native upgrade/release gates remain open.
+
+| Remaining robot button | Current reviewable work | Acceptance still missing |
+| --- | --- | --- |
+| XG Bot | [Draft PR #5](https://github.com/jaikaar15/cvs/pull/5): disabled gear-only differential research; 9/9 deterministic checks; real built-page Chromium close/fire/rewind and floor pickup. Code `7266e09`, evidence `41a8594`. | Source geometry/selector validation, physical L3/L4 scoring and complete matches through the production entry point. Assumptions remain explicit. No blocked creator URL retry. |
+| Six-bar L4 bot | [Draft PR #7](https://github.com/jaikaar15/cvs/pull/7): real closed pin-loop linkage based on official VEX topology; 6/6 L4 preload placements across both goals and 30/60/120 FPS, and real keyboard L4-a browser placement. Code `14058c1`; dimensions/end effector are assumptions. | Two floor-pickup tests actively fail (8 pass/2 fail total). Repair intake, validate generic design or intended build, then normal app integration/full matches/collision/visual QA. Disabled; preload success is insufficient. |
+| Catapult bot | Separate entry remains unimplemented; no source-identified intended build in the repo. Not relabelled as XG or RoboHive. | Ground and implement a genuine catapult design with clearly marked simulator assumptions, then physical pickup/scoring, normal entry and full regression/visual checks. This is unfinished implementation work, not a claimed completed button. |
+
+Research drafts are not part of the focused update and have not been merged. The native seed/inspect and bundle-inspector tooling rechecks pass 10 Node + 7 Python cases in Cloud; that is tooling evidence, **not macOS/WKWebView/installer/signing verification**.

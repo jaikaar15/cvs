@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-01T07:35:43.874Z",
+  "host": "6173814e4c0b",
+  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "node": "v24.22.3",
+  "mainCommit": "9df158abdafbeb8218a32ed7e3acc6acc9740fa1",
+  "coreCommit": "9df158abdafbeb8218a32ed7e3acc6acc9740fa1",
+  "coreDiff": "",
+  "steps": 2000,
+  "repeats": 3,
+  "warmup": "one discarded full run per variant; 100 idle steps per measured world",
+  "order": "alternating forward/reverse; no parallel benchmark",
+  "diagnostic": "Old-brace variant changes only the twelve current frame geoms to the two main solid boxes. Never applied to application source.",
+  "summary": [
+    {
+      "variant": "core",
+      "msPerStep": 0.9774812910000005,
+      "realTimeFactor": 2.0460749667688516,
+      "controllerMsPerStep": 0.0590439170000127,
+      "physicsMsPerStep": 0.8840706399999962,
+      "collisionMsPerCall": 0.32570513100000065
+    }
+  ],
+  "samples": [
+    {
+      "variant": "core",
+      "iteration": 0,
+      "msPerStep": 0.9791629120000003,
+      "realTimeFactor": 2.0425610237982537,
+      "controllerMsPerStep": 0.0590439170000127,
+      "physicsMsPerStep": 0.9185670079999986,
+      "collisionMsPerCall": 0.3359337989999995,
+      "ngeom": 243,
+      "nbody": 124,
+      "nv": 226,
+      "ncon": 230
+    },
+    {
+      "variant": "core",
+      "iteration": 1,
+      "msPerStep": 0.9774812910000005,
+      "realTimeFactor": 2.0460749667688516,
+      "controllerMsPerStep": 0.09231761650000862,
+      "physicsMsPerStep": 0.8840706399999962,
+      "collisionMsPerCall": 0.3062559920000003,
+      "ngeom": 243,
+      "nbody": 124,
+      "nv": 226,
+      "ncon": 230
+    },
+    {
+      "variant": "core",
+      "iteration": 2,
+      "msPerStep": 0.9235627434999997,
+      "realTimeFactor": 2.16552693801902,
+      "controllerMsPerStep": 0.05221399250000104,
+      "physicsMsPerStep": 0.870217377500021,
+      "collisionMsPerCall": 0.32570513100000065,
+      "ngeom": 243,
+      "nbody": 124,
+      "nv": 226,
+      "ncon": 230
+    }
+  ]
+}
