@@ -1,0 +1,21 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+ RUN  v3.2.4 /workspace/scratch/cce14ba97dd9/cvs-overnight
+
+stdout | tests/robohive-match.test.ts > RoboHive auto-loads and scores L3 in Teamwork Solo from setup 4
+robohive match setup 4: fired with the rear 15.0 in off L1
+
+ ✓ tests/robohive-match.test.ts (24 tests | 23 skipped) 8815ms
+   ✓ RoboHive auto-loads and scores L3 in Teamwork Solo from setup 4  8813ms
+ ✓ tests/practice.test.ts (9 tests | 8 skipped) 12087ms
+   ✓ STM practice accepts precision keyboard pickup, reports progress and scores L3  12085ms
+stdout | tests/bags.test.ts > bean bag physics > a 38-bag pile dropped from 6 in settles without explosions, faster than real time
+  pile: worst |qvel| 11.1, final max speed 0.000 m/s, 1.5x real time
+
+ ✓ tests/bags.test.ts (7 tests | 6 skipped) 2962ms
+   ✓ bean bag physics > a 38-bag pile dropped from 6 in settles without explosions, faster than real time  2758ms
+
+ Test Files  3 passed (3)
+      Tests  3 passed | 37 skipped (40)
+   Start at  23:18:47
+   Duration  25.77s (transform 624ms, setup 0ms, collect 1.11s, tests 23.86s, environment 1ms, prepare 217ms)

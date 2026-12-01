@@ -1,0 +1,194 @@
+{
+  "codeCommit": "c2c18a5ee1da01a8006861da306d17ecf1708ad8",
+  "scope": "disabled full-field research diagnostics, not production entry or a scored match",
+  "productionSourceChanges": false,
+  "mechanismParameterChanges": false,
+  "launchTrials": [
+    {
+      "trace": "launch-probe.jsonl",
+      "side": 1,
+      "range": 22,
+      "high": 0.686833420938289,
+      "goalContacts": [
+        "L4-a"
+      ],
+      "score": {
+        "goal": null,
+        "points": 0
+      },
+      "liftSeconds": 0
+    },
+    {
+      "trace": "launch-probe.jsonl",
+      "side": 1,
+      "range": 24,
+      "high": 0.670073696804865,
+      "goalContacts": [
+        "L4-a"
+      ],
+      "score": {
+        "goal": null,
+        "points": 0
+      },
+      "liftSeconds": 0
+    },
+    {
+      "trace": "launch-probe.jsonl",
+      "side": 1,
+      "range": 26,
+      "high": 0.6965265772507369,
+      "goalContacts": [
+        "L4-a"
+      ],
+      "score": {
+        "goal": null,
+        "points": 0
+      },
+      "liftSeconds": 0
+    },
+    {
+      "trace": "launch-probe.jsonl",
+      "side": -1,
+      "range": 22,
+      "high": 0.6868334055542774,
+      "goalContacts": [
+        "L4-b"
+      ],
+      "score": {
+        "goal": null,
+        "points": 0
+      },
+      "liftSeconds": 0
+    },
+    {
+      "trace": "launch-probe.jsonl",
+      "side": -1,
+      "range": 24,
+      "high": 0.635694426525867,
+      "goalContacts": [
+        "L4-b"
+      ],
+      "score": {
+        "goal": null,
+        "points": 0
+      },
+      "liftSeconds": 0
+    },
+    {
+      "trace": "launch-probe.jsonl",
+      "side": -1,
+      "range": 26,
+      "high": 0.6975523255359302,
+      "goalContacts": [
+        "L4-b"
+      ],
+      "score": {
+        "goal": null,
+        "points": 0
+      },
+      "liftSeconds": 0
+    },
+    {
+      "trace": "raised-launch-probe.jsonl",
+      "side": 1,
+      "range": 22,
+      "high": 0.43222985021488275,
+      "goalContacts": [],
+      "score": {
+        "goal": null,
+        "points": 0
+      },
+      "liftSeconds": 0.15
+    },
+    {
+      "trace": "raised-launch-probe.jsonl",
+      "side": 1,
+      "range": 24,
+      "high": 0.40722352918737914,
+      "goalContacts": [],
+      "score": {
+        "goal": null,
+        "points": 0
+      },
+      "liftSeconds": 0.15
+    },
+    {
+      "trace": "raised-launch-probe.jsonl",
+      "side": 1,
+      "range": 26,
+      "high": 0.4347696740465419,
+      "goalContacts": [],
+      "score": {
+        "goal": null,
+        "points": 0
+      },
+      "liftSeconds": 0.15
+    },
+    {
+      "trace": "raised-launch-probe.jsonl",
+      "side": -1,
+      "range": 22,
+      "high": 0.4322298437058106,
+      "goalContacts": [],
+      "score": {
+        "goal": null,
+        "points": 0
+      },
+      "liftSeconds": 0.15
+    },
+    {
+      "trace": "raised-launch-probe.jsonl",
+      "side": -1,
+      "range": 24,
+      "high": 0.3881576749614026,
+      "goalContacts": [],
+      "score": {
+        "goal": null,
+        "points": 0
+      },
+      "liftSeconds": 0.15
+    },
+    {
+      "trace": "raised-launch-probe.jsonl",
+      "side": -1,
+      "range": 26,
+      "high": 0.4303350023614934,
+      "goalContacts": [],
+      "score": {
+        "goal": null,
+        "points": 0
+      },
+      "liftSeconds": 0.15
+    }
+  ],
+  "launchPlacements": 0,
+  "headlessTraceProvenance": "same mechanism/geometry/initial-pose code before final metadata additions to the probe; see README",
+  "browser": {
+    "sourceCommit": "c2c18a5ee1da01a8006861da306d17ecf1708ad8",
+    "checks": "passed",
+    "trials": 2,
+    "placements": 0,
+    "pageErrors": [],
+    "screenshotsInspected": [
+      "browser/L4-a-start.png",
+      "browser/L4-b-settled.png"
+    ]
+  },
+  "validation": {
+    "researchTests": {
+      "passed": 9,
+      "total": 9
+    },
+    "researchTypeScript": "passed",
+    "researchBuild": "passed",
+    "productionBuild": "passed"
+  },
+  "logs": "Trailing horizontal whitespace only normalized when retaining console logs. Raw traces and browser JSON unchanged.",
+  "promotion": "keep draft and disabled",
+  "limits": [
+    "All dimensions, gearing, spring and selector construction remain estimated",
+    "0/12 headless and 0/2 browser settled L4 placements",
+    "Normal picker, team/autonomous and complete scored match not verified",
+    "No release/performance/native acceptance implied"
+  ]
+}

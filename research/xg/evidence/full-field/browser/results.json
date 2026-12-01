@@ -1,0 +1,108 @@
+{
+  "sourceCommit": "c2c18a5ee1da01a8006861da306d17ecf1708ad8",
+  "browser": "156.0.8078.79",
+  "smokeChecks": "passed",
+  "l4Placements": 0,
+  "trials": [
+    {
+      "goal": "L4-a",
+      "start": {
+        "time": 0.5000000000000003,
+        "phase": "hold",
+        "shots": 0,
+        "arm": 0.0001614833860809544,
+        "claw": -1.4278447324456876e-7,
+        "bag": [
+          1.0018433894939371,
+          0.1522942054795487,
+          0.057198830477572175
+        ],
+        "fixture": "20 original field bags + research preload · non-match pose",
+        "bagCount": 21,
+        "goal": "L4-a",
+        "apex": 0.058861765201749114,
+        "goalContacts": [],
+        "score": {
+          "goal": null,
+          "points": 0
+        }
+      },
+      "end": {
+        "time": 6.399999999999517,
+        "phase": "hold",
+        "shots": 1,
+        "arm": 1.1357813642559902,
+        "claw": 0.01669125052936801,
+        "bag": [
+          0.09188053767212911,
+          0.09047276206297701,
+          0.030716470635628924
+        ],
+        "fixture": "20 original field bags + research preload · non-match pose",
+        "bagCount": 21,
+        "goal": "L4-a",
+        "apex": 0.6830164888732775,
+        "goalContacts": [
+          "L4-a"
+        ],
+        "score": {
+          "goal": null,
+          "points": 0
+        }
+      }
+    },
+    {
+      "goal": "L4-b",
+      "start": {
+        "time": 0.5000000000000003,
+        "phase": "hold",
+        "shots": 0,
+        "arm": 0.0001612472578215856,
+        "claw": -1.2974707177073084e-7,
+        "bag": [
+          -1.0034139359281278,
+          -0.15608674011997503,
+          0.05723966465766852
+        ],
+        "fixture": "20 original field bags + research preload · non-match pose",
+        "bagCount": 21,
+        "goal": "L4-b",
+        "apex": 0.05880643309494494,
+        "goalContacts": [],
+        "score": {
+          "goal": null,
+          "points": 0
+        }
+      },
+      "end": {
+        "time": 6.349999999999523,
+        "phase": "hold",
+        "shots": 1,
+        "arm": 1.1360102065140079,
+        "claw": 0.013512835888445136,
+        "bag": [
+          0.034209089406880236,
+          -0.3589755083681777,
+          0.01394805247714555
+        ],
+        "fixture": "20 original field bags + research preload · non-match pose",
+        "bagCount": 21,
+        "goal": "L4-b",
+        "apex": 0.676125212026851,
+        "goalContacts": [
+          "L4-b"
+        ],
+        "score": {
+          "goal": null,
+          "points": 0
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "limits": [
+    "Disabled research fixture, not normal picker or MatchRunner entry",
+    "Non-match launch poses with original 20 field bags plus a research preload",
+    "Geometry and selector remain assumptions; no fidelity or release acceptance"
+  ]
+}

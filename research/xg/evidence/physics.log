@@ -1,0 +1,32 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+ RUN  v3.2.4 /workspace/scratch/cce14ba97dd9/cvs-overnight
+
+stdout | tests/xg-research.test.ts > disabled XG differential research > physically opens, closes, fires and rewinds without writing bag state
+{"closed":0.4389081250997929,"phase":"hold","shots":1,"high":0.6758282525540464,"minX":-1.2003517410976066,"arm":1.135866469654255}
+
+stdout | tests/xg-research.test.ts > disabled XG differential research > picks up a floor bag at yaw 0 through ordinary drive/claw commands
+{
+  yaw: 0,
+  z: 0.20425547313544395,
+  x: 0.3287739726481608,
+  arm: 0.6076169592241204,
+  claw: 0.1727789695726526
+}
+
+stdout | tests/xg-research.test.ts > disabled XG differential research > picks up a floor bag at yaw 90 through ordinary drive/claw commands
+{
+  yaw: 90,
+  z: 0.2026052749183745,
+  x: 0.304727415645459,
+  arm: 0.6076261229462254,
+  claw: 0.08215099691302705
+}
+
+ ✓ tests/xg-research.test.ts (9 tests) 1680ms
+   ✓ disabled XG differential research > physically opens, closes, fires and rewinds without writing bag state  344ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  23:21:04
+   Duration  2.75s (transform 438ms, setup 0ms, collect 631ms, tests 1.68s, environment 0ms, prepare 99ms)

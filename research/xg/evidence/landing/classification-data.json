@@ -1,0 +1,604 @@
+{
+  "sourceCommit": "3985babee967706d2f3827d2c9104a662f45323b",
+  "physicsSourceUnchangedFrom": "c2c18a5ee1da01a8006861da306d17ecf1708ad8",
+  "sampling": "contacts and scorer inspected every 2 ms physics step; event transitions and 10 ms samples retained; root velocity finite-difference, not impulse/force",
+  "trials": [
+    {
+      "trace": "baseline.jsonl.gz",
+      "side": 1,
+      "rangeIn": 22,
+      "repeat": 1,
+      "route": "stationary",
+      "apexM": 0.686833420938289,
+      "maximumScore": 16,
+      "scoringSupportMs": 28.0,
+      "rawGoalContactMs": 28.0,
+      "finalScore": {
+        "goal": null,
+        "points": 0
+      },
+      "firstImpact": {
+        "time": 1.8800000000000014,
+        "goalOffsetIn": [
+          -1.7244019327480156,
+          -0.009168050683775325
+        ],
+        "velocityMps": [
+          -1.7743227657847915,
+          -0.00011513122950834731,
+          -0.6898470615228081
+        ],
+        "normals": [
+          [
+            0,
+            -8.329175545521699e-14,
+            1
+          ]
+        ],
+        "scorerGoalContacts": [
+          "L4-a"
+        ],
+        "touchingRobot": false
+      },
+      "maxVerticalVelocityAfterImpact": -0.11338477941380543,
+      "firstOtherBagRobotContact": 0.002,
+      "finalPositionM": [
+        -0.18120066885092925,
+        0.16171065101230397,
+        0.04187664416312721
+      ],
+      "finalContactBodies": [
+        "bag:yellow-2:0",
+        "bag:yellow-2:1",
+        "bag:yellow-2:2",
+        "field:barrier-A-base"
+      ]
+    },
+    {
+      "trace": "baseline.jsonl.gz",
+      "side": 1,
+      "rangeIn": 24,
+      "repeat": 1,
+      "route": "stationary",
+      "apexM": 0.670073696804865,
+      "maximumScore": 16,
+      "scoringSupportMs": 120.0,
+      "rawGoalContactMs": 146.0,
+      "finalScore": {
+        "goal": null,
+        "points": 0
+      },
+      "firstImpact": {
+        "time": 1.7260000000000013,
+        "goalOffsetIn": [
+          5.598941921558256,
+          -0.03016526569378585
+        ],
+        "velocityMps": [
+          -2.1752563743923368,
+          -0.0019804916784327276,
+          0.48773033095134144
+        ],
+        "normals": [
+          [
+            0.8643473266033828,
+            -0.0013860303237674535,
+            0.5028934061145829
+          ]
+        ],
+        "scorerGoalContacts": [],
+        "touchingRobot": false
+      },
+      "maxVerticalVelocityAfterImpact": 0.8520247555612315,
+      "firstOtherBagRobotContact": 0.002,
+      "finalPositionM": [
+        0.4354248583063017,
+        0.12729065679929555,
+        0.05274428906933312
+      ],
+      "finalContactBodies": [
+        "robot:xg-research:arm:0"
+      ]
+    },
+    {
+      "trace": "baseline.jsonl.gz",
+      "side": 1,
+      "rangeIn": 26,
+      "repeat": 1,
+      "route": "stationary",
+      "apexM": 0.6965265772507369,
+      "maximumScore": 16,
+      "scoringSupportMs": 62.0,
+      "rawGoalContactMs": 62.0,
+      "finalScore": {
+        "goal": null,
+        "points": 0
+      },
+      "firstImpact": {
+        "time": 1.8940000000000015,
+        "goalOffsetIn": [
+          1.348695144416394,
+          0.004135583086372529
+        ],
+        "velocityMps": [
+          -1.7847689990162785,
+          0.0012780551215951785,
+          -0.8001061374683371
+        ],
+        "normals": [
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "scorerGoalContacts": [
+          "L4-a"
+        ],
+        "touchingRobot": false
+      },
+      "maxVerticalVelocityAfterImpact": 0.3307415509898326,
+      "firstOtherBagRobotContact": 0.002,
+      "finalPositionM": [
+        -0.006311146656518804,
+        0.22667992354730557,
+        0.03026561071125447
+      ],
+      "finalContactBodies": [
+        "bag:blue-8:1",
+        "field:floor"
+      ]
+    },
+    {
+      "trace": "baseline.jsonl.gz",
+      "side": -1,
+      "rangeIn": 22,
+      "repeat": 1,
+      "route": "stationary",
+      "apexM": 0.6868334055542774,
+      "maximumScore": 16,
+      "scoringSupportMs": 28.0,
+      "rawGoalContactMs": 28.0,
+      "finalScore": {
+        "goal": null,
+        "points": 0
+      },
+      "firstImpact": {
+        "time": 1.8800000000000014,
+        "goalOffsetIn": [
+          -1.7244010820694962,
+          -0.009169955399447474
+        ],
+        "velocityMps": [
+          1.7743227633376102,
+          0.00011528530161064587,
+          -0.6898471306664988
+        ],
+        "normals": [
+          [
+            -1.6657041455410234e-13,
+            0,
+            1
+          ]
+        ],
+        "scorerGoalContacts": [
+          "L4-b"
+        ],
+        "touchingRobot": false
+      },
+      "maxVerticalVelocityAfterImpact": -0.1133854542527124,
+      "firstOtherBagRobotContact": 0.002,
+      "finalPositionM": [
+        0.18119783739062376,
+        -0.16171156419445673,
+        0.041876486600611613
+      ],
+      "finalContactBodies": [
+        "bag:yellow-3:0",
+        "bag:yellow-3:1",
+        "bag:yellow-3:2",
+        "field:barrier-B-base"
+      ]
+    },
+    {
+      "trace": "baseline.jsonl.gz",
+      "side": -1,
+      "rangeIn": 24,
+      "repeat": 1,
+      "route": "stationary",
+      "apexM": 0.635694426525867,
+      "maximumScore": 16,
+      "scoringSupportMs": 60.0,
+      "rawGoalContactMs": 114.0,
+      "finalScore": {
+        "goal": null,
+        "points": 0
+      },
+      "firstImpact": {
+        "time": 1.7320000000000013,
+        "goalOffsetIn": [
+          5.09993142724625,
+          0.10539397200165174
+        ],
+        "velocityMps": [
+          2.196130389034628,
+          0.03231910289602791,
+          0.36854848773026916
+        ],
+        "normals": [
+          [
+            -0.8970410687934113,
+            0.3650861842668932,
+            -0.24905701948633135
+          ]
+        ],
+        "scorerGoalContacts": [],
+        "touchingRobot": false
+      },
+      "maxVerticalVelocityAfterImpact": 0.36854848773026916,
+      "firstOtherBagRobotContact": 0.002,
+      "finalPositionM": [
+        -0.4254283369354817,
+        -0.4258639907128949,
+        0.013948052477145539
+      ],
+      "finalContactBodies": [
+        "field:floor"
+      ]
+    },
+    {
+      "trace": "baseline.jsonl.gz",
+      "side": -1,
+      "rangeIn": 26,
+      "repeat": 1,
+      "route": "stationary",
+      "apexM": 0.6975523255359302,
+      "maximumScore": 16,
+      "scoringSupportMs": 64.0,
+      "rawGoalContactMs": 64.0,
+      "finalScore": {
+        "goal": null,
+        "points": 0
+      },
+      "firstImpact": {
+        "time": 1.8980000000000015,
+        "goalOffsetIn": [
+          1.103369683469416,
+          0.00543886674322815
+        ],
+        "velocityMps": [
+          1.7829771741279532,
+          -0.0009851521885484438,
+          -0.8369243591510034
+        ],
+        "normals": [
+          [
+            0,
+            1.9619440819992574e-14,
+            1
+          ]
+        ],
+        "scorerGoalContacts": [
+          "L4-b"
+        ],
+        "touchingRobot": false
+      },
+      "maxVerticalVelocityAfterImpact": 0.22489679382275973,
+      "firstOtherBagRobotContact": 0.002,
+      "finalPositionM": [
+        -0.06567285881408425,
+        -0.11828030368707633,
+        0.03974554476098816
+      ],
+      "finalContactBodies": [
+        "bag:red-8:0",
+        "bag:red-8:1",
+        "bag:yellow-1:1"
+      ]
+    },
+    {
+      "trace": "moving.jsonl.gz",
+      "side": 1,
+      "rangeIn": 17,
+      "repeat": 1,
+      "route": "moving-shot",
+      "apexM": 0.6944597535199853,
+      "maximumScore": 0,
+      "scoringSupportMs": 0,
+      "rawGoalContactMs": 0,
+      "finalScore": {
+        "goal": null,
+        "points": 0
+      },
+      "firstImpact": null,
+      "maxVerticalVelocityAfterImpact": null,
+      "firstOtherBagRobotContact": 2.2979999999999685,
+      "finalPositionM": [
+        -0.05505082127969632,
+        0.17845583474058507,
+        0.032751920284611186
+      ],
+      "finalContactBodies": [
+        "bag:blue-8:0",
+        "bag:blue-8:1",
+        "field:floor"
+      ]
+    },
+    {
+      "trace": "moving.jsonl.gz",
+      "side": 1,
+      "rangeIn": 17,
+      "repeat": 2,
+      "route": "moving-shot",
+      "apexM": 0.6944597535199853,
+      "maximumScore": 0,
+      "scoringSupportMs": 0,
+      "rawGoalContactMs": 0,
+      "finalScore": {
+        "goal": null,
+        "points": 0
+      },
+      "firstImpact": null,
+      "maxVerticalVelocityAfterImpact": null,
+      "firstOtherBagRobotContact": 2.2979999999999685,
+      "finalPositionM": [
+        -0.05505082127969632,
+        0.17845583474058507,
+        0.032751920284611186
+      ],
+      "finalContactBodies": [
+        "bag:blue-8:0",
+        "bag:blue-8:1",
+        "field:floor"
+      ]
+    },
+    {
+      "trace": "moving.jsonl.gz",
+      "side": 1,
+      "rangeIn": 18,
+      "repeat": 1,
+      "route": "moving-shot",
+      "apexM": 0.6944597535199856,
+      "maximumScore": 16,
+      "scoringSupportMs": 10.0,
+      "rawGoalContactMs": 10.0,
+      "finalScore": {
+        "goal": null,
+        "points": 0
+      },
+      "firstImpact": {
+        "time": 1.8880000000000015,
+        "goalOffsetIn": [
+          -3.884558617018966,
+          -0.013709812925395616
+        ],
+        "velocityMps": [
+          -1.6640613968018358,
+          0.0012857850308634067,
+          -0.74667564214137
+        ],
+        "normals": [
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "scorerGoalContacts": [
+          "L4-a"
+        ],
+        "touchingRobot": false
+      },
+      "maxVerticalVelocityAfterImpact": -0.6101020145274361,
+      "firstOtherBagRobotContact": 2.293999999999969,
+      "finalPositionM": [
+        -0.2745352361202808,
+        0.09532312993617273,
+        0.07110430641105032
+      ],
+      "finalContactBodies": [
+        "field:barrier-A-base"
+      ]
+    },
+    {
+      "trace": "moving.jsonl.gz",
+      "side": 1,
+      "rangeIn": 18,
+      "repeat": 2,
+      "route": "moving-shot",
+      "apexM": 0.6944597535199856,
+      "maximumScore": 16,
+      "scoringSupportMs": 10.0,
+      "rawGoalContactMs": 10.0,
+      "finalScore": {
+        "goal": null,
+        "points": 0
+      },
+      "firstImpact": {
+        "time": 1.8880000000000015,
+        "goalOffsetIn": [
+          -3.884558617018966,
+          -0.013709812925395616
+        ],
+        "velocityMps": [
+          -1.6640613968018358,
+          0.0012857850308634067,
+          -0.74667564214137
+        ],
+        "normals": [
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "scorerGoalContacts": [
+          "L4-a"
+        ],
+        "touchingRobot": false
+      },
+      "maxVerticalVelocityAfterImpact": -0.6101020145274361,
+      "firstOtherBagRobotContact": 2.293999999999969,
+      "finalPositionM": [
+        -0.2745352361202808,
+        0.09532312993617273,
+        0.07110430641105032
+      ],
+      "finalContactBodies": [
+        "field:barrier-A-base"
+      ]
+    },
+    {
+      "trace": "moving.jsonl.gz",
+      "side": -1,
+      "rangeIn": 17,
+      "repeat": 1,
+      "route": "moving-shot",
+      "apexM": 0.694459753519984,
+      "maximumScore": 0,
+      "scoringSupportMs": 0,
+      "rawGoalContactMs": 0,
+      "finalScore": {
+        "goal": null,
+        "points": 0
+      },
+      "firstImpact": null,
+      "maxVerticalVelocityAfterImpact": null,
+      "firstOtherBagRobotContact": 2.2979999999999685,
+      "finalPositionM": [
+        0.055058720970512835,
+        -0.1784592290418315,
+        0.032748941214703925
+      ],
+      "finalContactBodies": [
+        "bag:red-8:0",
+        "bag:red-8:2",
+        "field:floor"
+      ]
+    },
+    {
+      "trace": "moving.jsonl.gz",
+      "side": -1,
+      "rangeIn": 17,
+      "repeat": 2,
+      "route": "moving-shot",
+      "apexM": 0.694459753519984,
+      "maximumScore": 0,
+      "scoringSupportMs": 0,
+      "rawGoalContactMs": 0,
+      "finalScore": {
+        "goal": null,
+        "points": 0
+      },
+      "firstImpact": null,
+      "maxVerticalVelocityAfterImpact": null,
+      "firstOtherBagRobotContact": 2.2979999999999685,
+      "finalPositionM": [
+        0.055058720970512835,
+        -0.1784592290418315,
+        0.032748941214703925
+      ],
+      "finalContactBodies": [
+        "bag:red-8:0",
+        "bag:red-8:2",
+        "field:floor"
+      ]
+    },
+    {
+      "trace": "moving.jsonl.gz",
+      "side": -1,
+      "rangeIn": 18,
+      "repeat": 1,
+      "route": "moving-shot",
+      "apexM": 0.6944597535199843,
+      "maximumScore": 16,
+      "scoringSupportMs": 10.0,
+      "rawGoalContactMs": 10.0,
+      "finalScore": {
+        "goal": null,
+        "points": 0
+      },
+      "firstImpact": {
+        "time": 1.8880000000000015,
+        "goalOffsetIn": [
+          -3.884558617018936,
+          -0.013709812925657873
+        ],
+        "velocityMps": [
+          1.6640613968018358,
+          -0.0012857850308634067,
+          -0.74667564214137
+        ],
+        "normals": [
+          [
+            7.993458861130399e-14,
+            -7.993458861130399e-14,
+            1
+          ]
+        ],
+        "scorerGoalContacts": [
+          "L4-b"
+        ],
+        "touchingRobot": false
+      },
+      "maxVerticalVelocityAfterImpact": -0.6101020145273806,
+      "firstOtherBagRobotContact": 2.293999999999969,
+      "finalPositionM": [
+        0.27492252665792527,
+        -0.09540246426277675,
+        0.07110405946469167
+      ],
+      "finalContactBodies": [
+        "field:barrier-B-base"
+      ]
+    },
+    {
+      "trace": "moving.jsonl.gz",
+      "side": -1,
+      "rangeIn": 18,
+      "repeat": 2,
+      "route": "moving-shot",
+      "apexM": 0.6944597535199843,
+      "maximumScore": 16,
+      "scoringSupportMs": 10.0,
+      "rawGoalContactMs": 10.0,
+      "finalScore": {
+        "goal": null,
+        "points": 0
+      },
+      "firstImpact": {
+        "time": 1.8880000000000015,
+        "goalOffsetIn": [
+          -3.884558617018936,
+          -0.013709812925657873
+        ],
+        "velocityMps": [
+          1.6640613968018358,
+          -0.0012857850308634067,
+          -0.74667564214137
+        ],
+        "normals": [
+          [
+            7.993458861130399e-14,
+            -7.993458861130399e-14,
+            1
+          ]
+        ],
+        "scorerGoalContacts": [
+          "L4-b"
+        ],
+        "touchingRobot": false
+      },
+      "maxVerticalVelocityAfterImpact": -0.6101020145273806,
+      "firstOtherBagRobotContact": 2.293999999999969,
+      "finalPositionM": [
+        0.27492252665792527,
+        -0.09540246426277675,
+        0.07110405946469167
+      ],
+      "finalContactBodies": [
+        "field:barrier-B-base"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "codeCommit": "3985babee967706d2f3827d2c9104a662f45323b",
+  "productionAndMechanismChanges": false,
+  "baselineTrials": 6,
+  "baselineTransientScore16": 6,
+  "baselineSettledScores": 0,
+  "clearStartControlTrials": 8,
+  "clearStartControlSettledScores": 0,
+  "browser": {
+    "checksPassed": 4,
+    "settledScores": 0,
+    "errors": [],
+    "sourceCommit": "3985babee967706d2f3827d2c9104a662f45323b",
+    "screenshotsInspected": [
+      "L4-a-18-start.png",
+      "L4-b-18-settled.png"
+    ]
+  },
+  "researchTypeScript": "passed",
+  "researchBuild": "passed",
+  "priorMechanismTests": {
+    "passed": 9,
+    "rerun": false,
+    "reason": "Mechanism and production source unchanged"
+  },
+  "contactModel": "unaltered production articulated three-segment bag, actual MuJoCo contacts and LiveReferee/scoreBags",
+  "traces": "Losslessly gzipped original JSONL; contacts/scorer inspected every 2 ms, transitions and 10 ms trajectory retained",
+  "promotion": "keep disabled draft; source fidelity and settled placement unresolved"
+}

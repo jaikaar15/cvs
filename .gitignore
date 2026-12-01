@@ -17,3 +17,6 @@ public/level-up-intro.mp4
 __pycache__/
 *.pyc
 /CVS-Installer.zip
+
+# Opt-in mechanism research build (never shipped)
+research-dist/
