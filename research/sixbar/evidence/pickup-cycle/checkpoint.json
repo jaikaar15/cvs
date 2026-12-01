@@ -1,0 +1,94 @@
+{
+  "testedCodeCommit": "9f59c21e58c8edb49b3445180ddf0cb553fc290e",
+  "productionBase": "9df158abdafbeb8218a32ed7e3acc6acc9740fa1",
+  "productionSourceUnchanged": true,
+  "tests": {
+    "command": "npx vitest run tests/sixbar-research.test.ts tests/sixbar-cycle.test.ts --maxWorkers=1 --minWorkers=1",
+    "passed": 46,
+    "failed": 0,
+    "unhandledErrors": 0,
+    "matrix": {
+      "cycles": 36,
+      "goals": [
+        "L4-a",
+        "L4-b"
+      ],
+      "fps": [
+        30,
+        60,
+        120
+      ],
+      "relativeBagYawDegrees": [
+        0,
+        90
+      ],
+      "lateralOffsetInches": [
+        -0.5,
+        0,
+        0.5
+      ],
+      "carryRequiredHeightMeters": 0.15,
+      "carryRequiresRobotContact": true,
+      "placementPointsEach": 16,
+      "extraHoldSeconds": 3
+    },
+    "originalPickupAssertions": {
+      "passed": 2,
+      "requiredHeightMeters": 0.1,
+      "observedHeightMeters": [
+        0.49026644958139626,
+        0.49411548083627216
+      ]
+    },
+    "preloadPlacements": 6,
+    "linkageAndDisabledChecks": 2,
+    "perCycleTimeoutMs": 20000
+  },
+  "builds": {
+    "production": "pass",
+    "researchTypeScript": "pass",
+    "researchBundle": "pass"
+  },
+  "browser": {
+    "version": "156.0.8078.79",
+    "realKeyboard": true,
+    "cycleGoals": [
+      "L4-a",
+      "L4-b"
+    ],
+    "pointsEach": 16,
+    "heldThroughSimulationSeconds": 60.05,
+    "ordinaryPreloadAndFloorRegression": "pass",
+    "pageErrors": 0,
+    "fixtureBagCount": 21,
+    "normalProductionPicker": false,
+    "productionMatchRunner": false
+  },
+  "inspectedScreenshots": [
+    "browser-cycle/a-carry.png",
+    "browser-cycle/a-scored.png",
+    "browser-cycle/b-scored.png",
+    "browser-basic/floor-result.png"
+  ],
+  "earlierResults": {
+    "originalFloorPickup": "2 actual assertion failures, before-pickup.log",
+    "narrowIntermediateIntake": "24/36 pass; 12 real carry/placement assertion failures, narrow-intake-failures.log",
+    "firstCenteredCycle": "12 assertions pass, but one Vitest worker RPC reporting timeout; diagnostics/first-cycle-worker-error.log",
+    "reportingFix": "Yield event loop between tests; no simulation, assertion, or deadline changes",
+    "sideGuideExperiment": "Rejected because it trapped ejected bags; interrupted incomplete run, not included in pass counts"
+  },
+  "limits": [
+    "Generic assumed robot dimensions and intake, not a source-measured competition design",
+    "Only specified straight approaches and half-inch lateral offsets covered",
+    "Research full-field fixture adds one target bag to the ordinary 20; not a regulation match",
+    "Normal menu/team/autonomous integration and complete MatchRunner match remain untested/unimplemented",
+    "Existing robot self-collision exclusion, compliant scoop and field proxy approximations remain",
+    "No Mac, WKWebView, USB, signing, native upgrade or release testing in this checkpoint",
+    "No performance rerun or threshold change; existing integrated main >3x gate remains failed"
+  ],
+  "release": {
+    "published": false,
+    "merged": false,
+    "registryAvailable": false
+  }
+}

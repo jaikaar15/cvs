@@ -1,0 +1,702 @@
+{
+  "sourceCommit": "9f59c21e58c8edb49b3445180ddf0cb553fc290e",
+  "browser": "156.0.8078.79",
+  "results": [
+    {
+      "goal": "a",
+      "carried": {
+        "time": 7.049999999999446,
+        "fixture": "cycle-a",
+        "bagCount": 21,
+        "touchingRobot": true,
+        "score": {
+          "total": 0,
+          "byKind": {
+            "floor": 0,
+            "L1": 0,
+            "L2": 0,
+            "L3": 0,
+            "L4": 0
+          },
+          "perBag": {
+            "blue-1": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-2": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-3": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-4": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-5": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-6": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-7": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-8": {
+              "goal": null,
+              "points": 0
+            },
+            "red-1": {
+              "goal": null,
+              "points": 0
+            },
+            "red-2": {
+              "goal": null,
+              "points": 0
+            },
+            "red-3": {
+              "goal": null,
+              "points": 0
+            },
+            "red-4": {
+              "goal": null,
+              "points": 0
+            },
+            "red-5": {
+              "goal": null,
+              "points": 0
+            },
+            "red-6": {
+              "goal": null,
+              "points": 0
+            },
+            "red-7": {
+              "goal": null,
+              "points": 0
+            },
+            "red-8": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-1": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-2": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-3": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-4": {
+              "goal": null,
+              "points": 0
+            },
+            "research": {
+              "goal": null,
+              "points": 0
+            }
+          }
+        },
+        "pose": [
+          0.29975118762318764,
+          0.6368725151564215,
+          -0.0000630397821075837
+        ],
+        "arm": 0.6708681574906167,
+        "carrierUp": 0.9999999239464322,
+        "bag": [
+          0.29158023168913344,
+          0.3062009560872997,
+          0.35568545022106096
+        ]
+      },
+      "scored": {
+        "time": 17.400000000001235,
+        "fixture": "cycle-a",
+        "bagCount": 21,
+        "touchingRobot": false,
+        "score": {
+          "total": 16,
+          "byKind": {
+            "floor": 0,
+            "L1": 0,
+            "L2": 0,
+            "L3": 0,
+            "L4": 16
+          },
+          "perBag": {
+            "blue-1": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-2": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-3": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-4": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-5": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-6": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-7": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-8": {
+              "goal": null,
+              "points": 0
+            },
+            "red-1": {
+              "goal": null,
+              "points": 0
+            },
+            "red-2": {
+              "goal": null,
+              "points": 0
+            },
+            "red-3": {
+              "goal": null,
+              "points": 0
+            },
+            "red-4": {
+              "goal": null,
+              "points": 0
+            },
+            "red-5": {
+              "goal": null,
+              "points": 0
+            },
+            "red-6": {
+              "goal": null,
+              "points": 0
+            },
+            "red-7": {
+              "goal": null,
+              "points": 0
+            },
+            "red-8": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-1": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-2": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-3": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-4": {
+              "goal": null,
+              "points": 0
+            },
+            "research": {
+              "goal": "L4-a",
+              "points": 16
+            }
+          }
+        },
+        "pose": [
+          0.30617314765083886,
+          0.46432375149335653,
+          -0.00008552269172468462
+        ],
+        "arm": 1.4122018813576829,
+        "carrierUp": 0.9999999497827579,
+        "bag": [
+          0.29974140953324646,
+          0.10382381253317297,
+          0.6235388277752566
+        ]
+      },
+      "held": {
+        "time": 60.050000000027424,
+        "fixture": "cycle-a",
+        "bagCount": 21,
+        "touchingRobot": false,
+        "score": {
+          "total": 16,
+          "byKind": {
+            "floor": 0,
+            "L1": 0,
+            "L2": 0,
+            "L3": 0,
+            "L4": 16
+          },
+          "perBag": {
+            "blue-1": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-2": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-3": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-4": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-5": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-6": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-7": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-8": {
+              "goal": null,
+              "points": 0
+            },
+            "red-1": {
+              "goal": null,
+              "points": 0
+            },
+            "red-2": {
+              "goal": null,
+              "points": 0
+            },
+            "red-3": {
+              "goal": null,
+              "points": 0
+            },
+            "red-4": {
+              "goal": null,
+              "points": 0
+            },
+            "red-5": {
+              "goal": null,
+              "points": 0
+            },
+            "red-6": {
+              "goal": null,
+              "points": 0
+            },
+            "red-7": {
+              "goal": null,
+              "points": 0
+            },
+            "red-8": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-1": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-2": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-3": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-4": {
+              "goal": null,
+              "points": 0
+            },
+            "research": {
+              "goal": "L4-a",
+              "points": 16
+            }
+          }
+        },
+        "pose": [
+          0.30617314765051457,
+          0.4643237514957151,
+          -0.00008552269225892436
+        ],
+        "arm": 1.4122018813572714,
+        "carrierUp": 0.9999999497827576,
+        "bag": [
+          0.29974218044967965,
+          0.10382602156667252,
+          0.6235388277579933
+        ]
+      }
+    },
+    {
+      "goal": "b",
+      "carried": {
+        "time": 6.999999999999451,
+        "fixture": "cycle-b",
+        "bagCount": 21,
+        "touchingRobot": true,
+        "score": {
+          "total": 0,
+          "byKind": {
+            "floor": 0,
+            "L1": 0,
+            "L2": 0,
+            "L3": 0,
+            "L4": 0
+          },
+          "perBag": {
+            "blue-1": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-2": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-3": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-4": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-5": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-6": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-7": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-8": {
+              "goal": null,
+              "points": 0
+            },
+            "red-1": {
+              "goal": null,
+              "points": 0
+            },
+            "red-2": {
+              "goal": null,
+              "points": 0
+            },
+            "red-3": {
+              "goal": null,
+              "points": 0
+            },
+            "red-4": {
+              "goal": null,
+              "points": 0
+            },
+            "red-5": {
+              "goal": null,
+              "points": 0
+            },
+            "red-6": {
+              "goal": null,
+              "points": 0
+            },
+            "red-7": {
+              "goal": null,
+              "points": 0
+            },
+            "red-8": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-1": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-2": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-3": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-4": {
+              "goal": null,
+              "points": 0
+            },
+            "research": {
+              "goal": null,
+              "points": 0
+            }
+          }
+        },
+        "pose": [
+          -0.31425940029194865,
+          -0.6333981314317217,
+          -0.00006303828196130028
+        ],
+        "arm": 0.6708199584668085,
+        "carrierUp": 0.9999999225473031,
+        "bag": [
+          -0.3252782879022314,
+          -0.3029051343723255,
+          0.3557563628064449
+        ]
+      },
+      "scored": {
+        "time": 17.400000000001235,
+        "fixture": "cycle-b",
+        "bagCount": 21,
+        "touchingRobot": false,
+        "score": {
+          "total": 16,
+          "byKind": {
+            "floor": 0,
+            "L1": 0,
+            "L2": 0,
+            "L3": 0,
+            "L4": 16
+          },
+          "perBag": {
+            "blue-1": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-2": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-3": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-4": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-5": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-6": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-7": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-8": {
+              "goal": null,
+              "points": 0
+            },
+            "red-1": {
+              "goal": null,
+              "points": 0
+            },
+            "red-2": {
+              "goal": null,
+              "points": 0
+            },
+            "red-3": {
+              "goal": null,
+              "points": 0
+            },
+            "red-4": {
+              "goal": null,
+              "points": 0
+            },
+            "red-5": {
+              "goal": null,
+              "points": 0
+            },
+            "red-6": {
+              "goal": null,
+              "points": 0
+            },
+            "red-7": {
+              "goal": null,
+              "points": 0
+            },
+            "red-8": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-1": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-2": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-3": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-4": {
+              "goal": null,
+              "points": 0
+            },
+            "research": {
+              "goal": "L4-b",
+              "points": 16
+            }
+          }
+        },
+        "pose": [
+          -0.3287254746746062,
+          -0.4805781697109875,
+          -0.00008552188605367521
+        ],
+        "arm": 1.4121808972659426,
+        "carrierUp": 0.999999949769572,
+        "bag": [
+          -0.33749317647337057,
+          -0.12013826534496415,
+          0.6235380660567363
+        ]
+      },
+      "held": {
+        "time": 60.050000000027424,
+        "fixture": "cycle-b",
+        "bagCount": 21,
+        "touchingRobot": false,
+        "score": {
+          "total": 16,
+          "byKind": {
+            "floor": 0,
+            "L1": 0,
+            "L2": 0,
+            "L3": 0,
+            "L4": 16
+          },
+          "perBag": {
+            "blue-1": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-2": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-3": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-4": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-5": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-6": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-7": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-8": {
+              "goal": null,
+              "points": 0
+            },
+            "red-1": {
+              "goal": null,
+              "points": 0
+            },
+            "red-2": {
+              "goal": null,
+              "points": 0
+            },
+            "red-3": {
+              "goal": null,
+              "points": 0
+            },
+            "red-4": {
+              "goal": null,
+              "points": 0
+            },
+            "red-5": {
+              "goal": null,
+              "points": 0
+            },
+            "red-6": {
+              "goal": null,
+              "points": 0
+            },
+            "red-7": {
+              "goal": null,
+              "points": 0
+            },
+            "red-8": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-1": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-2": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-3": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-4": {
+              "goal": null,
+              "points": 0
+            },
+            "research": {
+              "goal": "L4-b",
+              "points": 16
+            }
+          }
+        },
+        "pose": [
+          -0.32872547467454377,
+          -0.4805781697122077,
+          -0.00008552188685424471
+        ],
+        "arm": 1.4121808972643666,
+        "carrierUp": 0.9999999497695742,
+        "bag": [
+          -0.3374934207274762,
+          -0.12013685718674932,
+          0.6235380660558845
+        ]
+      }
+    }
+  ],
+  "errors": [],
+  "limits": [
+    "Real keyboard through disabled research page; production picker remains unavailable",
+    "60-second full-field physics session, not a production MatchRunner match",
+    "Generic assumed intake geometry; official source confirms linkage topology only"
+  ]
+}
