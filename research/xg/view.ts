@@ -27,10 +27,18 @@ async function restart(floor=false){
    case 3:geo=new THREE.CapsuleGeometry(x,2*y,5,12);geo.rotateX(Math.PI/2);break;
    case 4:geo=new THREE.SphereGeometry(1,16,10);geo.scale(x,y,z);break;
    case 5:geo=new THREE.CylinderGeometry(x,x,2*y,20);geo.rotateX(Math.PI/2);break;
+   case 7:{
+    const id=m.geom_dataid[g],v=m.mesh_vertadr[id],n=m.mesh_vertnum[id],f=m.mesh_faceadr[id],nf=m.mesh_facenum[id];
+    geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(m.mesh_vert.slice(3*v,3*(v+n))),3));
+    geo.setIndex(new THREE.BufferAttribute(new Uint32Array(m.mesh_face.slice(3*f,3*(f+nf))),1));
+    geo.computeVertexNormals();break;
+   }
    default:geo=new THREE.BoxGeometry(x*2,y*2,z*2);
   }
   const name=mj.mj_id2name(m,mj.mjtObj.mjOBJ_GEOM.value,g)??'';
-  const color=name.includes('claw')?0xe56c8c:name.startsWith('robot:')?0x79aff8:name.startsWith('bag:')?0xf4cb51:name.includes('floor')?0x85909e:0xd3dbe5;
+  const rgba=m.geom_rgba;
+  const color=name.includes('claw')?new THREE.Color(0xe56c8c):name.startsWith('robot:')?new THREE.Color(0x79aff8):name.startsWith('bag:')?new THREE.Color(0xf4cb51):new THREE.Color(rgba[4*g],rgba[4*g+1],rgba[4*g+2]);
   const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color,roughness:.7}));scene.add(mesh);meshes.push(mesh);
  }
  ready=true;

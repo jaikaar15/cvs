@@ -39,7 +39,20 @@ npm run dev -- --port 5181
 
 Nine deterministic checks pass: disabled registry, bounded input/power balance, physical close/fire/wind, floor pickup at bag yaw 0/90°, blocked-claw interlock, and keyboard close/fire/wind at 30/60/120 FPS. The release cycle reaches a 0.676 m bag apex in the isolated floor fixture; this is **not an L3/L4 score**. Floor pickup lifts the two test bags to 0.204/0.203 m. Tests do not establish broad reliability, real hardware fidelity, UI rendering quality or complete-match behavior.
 
-The separate visual build and TypeScript pass. A visual run was blocked in this environment: the Chromium executable is a dangling launcher; the pinned browser download returned HTTP 403; Cloud Browser could not reach the locally served app. No visual pass or screenshot is claimed. The full merged application regression run had three timeouts under parallel load, all passing when rerun alone with original limits unchanged. See `evidence.json` and retained logs.
+The separate visual build, production build and TypeScript pass. In the restored Cloud workspace, real Chromium now works. The **built research bundle** passes close/fire/rewind and floor pickup with real Q/X/Z and Shift-W/Q/R keyboard events. Its observed release apex is recorded in `evidence/browser/results.json`; bag position is observed, never set. Screenshots were opened and inspected. This closes the previous environment-only visual blocker, but **does not prove production menu integration, scoring or source fidelity**.
+
+The first development-server attempt failed because a shared node_modules symlink resolved the WASM file outside Vite's root. Serving the ordinary built research bundle resolved that local provisioning issue without broadening Vite access or changing production configuration. The visual harness now supports compiled mesh geoms as well as primitives and uses native field colors for inspection. Current field geoms are primitives; the mesh addition is not a field-physics fix.
+
+Reproduce the browser check separately from the app build:
+
+```sh
+npx vite build --config research/xg/vite.config.ts
+npx vite preview --outDir research-dist --host 127.0.0.1 --port 5189
+# separate terminal
+node scripts/browser-xg-research.mjs
+```
+
+The integrated production runtime remains separately blocked by >3× and native upgrade checks. See PR #6 / `docs/qa/integrated-profile.md` on branch `perf/integrated-physics` for a fresh 271/271 run and all five production Chromium workflows. GitHub Actions provisioning failure is not a failed assertion.
 
 ## Before enabling the button
 
