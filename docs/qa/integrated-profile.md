@@ -54,7 +54,7 @@ CVS_VARIANTS=core,core-floor-body,core-static-bodies,core-floor-plane \
   CVS_REPEATS=5 CVS_PROFILE_OUT=/tmp/layouts.json npx vite-node scripts/profile-integrated-physics.ts
 CVS_VARIANTS=core,core-no-midphase CVS_REPEATS=5 \
   CVS_PROFILE_OUT=/tmp/midphase.json npx vite-node scripts/profile-integrated-physics.ts
-npm run preview -- --port 5187
+npx vite preview --host 127.0.0.1 --port 5187 --strictPort
 # In another terminal, for each regression/l3/autonomous-stm/team/skills:
 CVS_URL=http://127.0.0.1:5187 CVS_SOURCE_COMMIT=9df158abdafbeb8218a32ed7e3acc6acc9740fa1 \
   node scripts/browser-regression.mjs
