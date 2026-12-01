@@ -1,0 +1,2 @@
+{"lane":30,"pose":{"x":-0.14069017276638998,"y":0.7625782211400092,"heading":0.00006930562421499962,"speed":0.00009190539383771337,"spin":0.00034103510203943946},"contacts":[["field:barrier-A-tube / robot:robohive-red:chassis:9",1183]]}
+{"lane":31,"pose":{"x":-0.13338397424048415,"y":0.7650433084026441,"heading":-0.22004159376890076,"speed":0.0015693010956216345,"spin":0.0013281232583384778},"contacts":[["field:wall-structure-A-right / robot:robohive-red:chassis:0",702],["field:barrier-A-tube / robot:robohive-red:chassis:9",530]]}
