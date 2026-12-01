@@ -2,28 +2,26 @@
 
 **Blocked; no release-ready candidate SHA.** Reviewed runtime: `3b827e946748d96c664db219e1b971d2b6567dfc`. Its >3× gate fails, and official brace geometry remains unverified. Once those gates pass, replace this SHA with the exact reviewed core commit; exclude the separate feature/robot branch.
 
-1. **Prepare the existing publishing Mac.** Use Apple Silicon/macOS 13+, Node 24, Xcode Command Line Tools, authenticated `gh`, and the existing `cvs-simulator` Keychain identity. Record OS/CPU/Node, source SHA and clean Git status. Restore missing media with `native/restore-media.sh /absolute/path/to/current/CVS.app`. Preserve canonical `.releases/CVS-0.2.1.zip`, SHA-256 `35668c7e42f19c80b7406557420a09a15128523e14818f87721da52b511cca9b`.
+1. **Run the key-free gate on the existing publishing Mac.** Use Apple Silicon/macOS 13+, Node 24 and a quiet machine. The standalone [native QA tooling](../../native/qa/README.md) adds an isolated seed/inspect workflow and a bounded gate runner; it does not change production code or relax acceptance. Record OS/CPU/Node, exact source SHA and clean Git status. Restore missing media with `native/restore-media.sh /absolute/path/to/current/CVS.app`. Preserve canonical `.releases/CVS-0.2.1.zip`, SHA-256 `35668c7e42f19c80b7406557420a09a15128523e14818f87721da52b511cca9b`.
 
    ```sh
    git switch --detach REVIEWED_SHA
-   npm ci
-   npm test
-   npm run build
+   native/qa/check-mac-gate.sh "$HOME/cvs-qa-evidence/unique-run-name"
    ```
 
-   Save full logs. Do not substitute functional-only tests for `npm test`, weaken >3×, or skip the wall-side brace, both-side STM/manual L3 and L4 checks.
+   The new output directory receives full logs for `npm ci`, tooling tests, unchanged `npm test` and the production build, plus a PASS/FAIL stage result. This canonical test/performance gate needs **no signing key, native signing, installation or publication**. Do not substitute functional-only tests, weaken >3×, or skip the wall-side brace, both-side STM/manual L3 and L4 checks. A passing gate alone does not establish native upgrade readiness.
 
-2. **Stage through the established release command.** Read the live feed and choose the next unused version; the script derives the build number. Write focused release notes, then run:
+2. **Stage through the established release command only once the gates are green.** This later step requires Xcode Command Line Tools, authenticated `gh` and the existing `cvs-simulator` Keychain identity, even without `--publish`. Read the live feed and choose the next unused version; the script derives the build number. Write focused release notes, then run:
 
    ```sh
    python3 native/release.py NEW_VERSION /absolute/path/to/release-notes.txt
    ```
 
-   Omit `--publish`. Require its local preparation/signature checks to pass. Record archive/delta/installer sizes and hashes. Inspect the staged app's version/build, unchanged public key, bundle ID and production feed URL; run `codesign --verify --deep .releases/build/CVS.app`. Confirm `native/updates.json` and the public feed remain unchanged. See [existing release procedure](../updates.md); ad-hoc code integrity and archive signatures do not establish notarization/Gatekeeper acceptance.
+   Omit `--publish`. Require its local preparation/signature checks to pass. Record archive/delta/installer sizes and hashes. Inspect the staged app's version/build, unchanged public key, bundle ID and production feed URL; run `codesign --verify --deep .releases/build/CVS.app` and `python3 native/qa/check-production-bundle.py .releases/build/CVS.app`. The latter rejects QA-only files, plist flags and binary/site markers. Confirm `native/updates.json` and the public feed remain unchanged. See [existing release procedure](../updates.md); ad-hoc code integrity and archive signatures do not establish notarization/Gatekeeper acceptance.
 
 3. **Test the packaged app through its UI.** In a disposable macOS account, launch through Finder/Open. Verify Strategy Board and Autonomous Lab, bounds blocking, real keyboard L3 scoring and restart. Capture screenshots/results. `--verify-match` uses nonpersistent WebKit storage and cannot prove migration.
 
-4. **Test persistent native plans.** Install/open canonical 0.2.1/build 3. Seed the three entries from `scripts/browser-upgrade.mjs` in its normal WKWebView store, replace with the staged native app, save a fourth plan, quit/relaunch, recover all four, repair the legacy plan, Generate and Test. Version 0.2.1 has no strategy editor; record that data was seeded. **Missing prerequisite:** an isolated persistent-store native seeding/inspection harness or verified debugger method. Chromium/Safari storage does not seed WKWebView. Never overwrite a real user's library.
+4. **Test persistent native plans.** Follow the exact commands in [native/qa/README.md](../../native/qa/README.md) in a fresh standard `cvs-qa-*` account. Initialize before first CVS launch, then install/open/quit canonical 0.2.1/build 3. The separate helper seeds three entries in the default persistent WKWebView store; a separate inspect process proves disk persistence. Require those same entries to appear in the normal candidate app UI, save the fourth valid plan, quit/relaunch and recover all four before repairing the legacy plan, Generate and Test. Compare the initial/final inspect reports; retain UI evidence too. Version 0.2.1 has no strategy editor, so record that data was seeded. **Still unverified until run on the Mac:** helper/app namespace sharing, packaged UI execution and actual native upgrade preservation. Chromium/Safari or the helper alone cannot establish this result. No real user's library is seeded or cleared.
 
 5. **Test actual Sparkle installation separately.** Restore an unmodified canonical old app for a signed full-archive and delta test; changing its Info.plist invalidates the delta baseline. Use an isolated test-feed copy containing unchanged signed archive/delta bytes. [Sparkle CLI](https://sparkle-project.org/documentation/sparkle-cli/) supports a per-invocation feed override:
 

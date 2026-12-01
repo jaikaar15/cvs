@@ -13,6 +13,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx tsc --noEmit
+      # A separate QA bundle; compile/guard tests never open a WebKit data store.
+      - name: Check isolated native storage QA tooling
+        run: |
+          node --test native/qa/check-storage.mjs native/qa/check-server.mjs
+          python3 native/qa/check-bundle-checker.py
+          native/qa/build-storage-qa.sh "$RUNNER_TEMP/CVS Storage QA.app"
       - run: native/build-installer.sh "$RUNNER_TEMP/CVS Installer.app"
       # Shared runner CPU speed varies. The release command runs the strict
       # performance thresholds on the publishing Mac before every upload.
