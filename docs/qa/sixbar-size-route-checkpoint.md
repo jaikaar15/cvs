@@ -1,3 +1,5 @@
+> Historical size/route checkpoint. The [new SG6 investigation](sixbar-sg6-checkpoint.md) retains this exact production runtime and demonstrates clean earlier-turn routes on both normal sides, with timestamped evidence explaining the old warnings.
+
 # Six-bar size and normal-route checkpoint
 
 Review branch `feat/sixbar-app-prototype`, draft [PR #9](https://github.com/jaikaar15/cvs/pull/9). Final code under test **14bcdd2e4dcc41b3ecad69befab5d743a96b9e6d** (runtime geometry introduced at `80f08b514959c50a11f79d469c856fd3a593ffd1`). This supersedes the size/route status in [the earlier app checkpoint](sixbar-app-checkpoint.md); historical failure evidence is retained. Main and the focused updater are separate.
