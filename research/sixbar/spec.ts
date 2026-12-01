@@ -5,7 +5,7 @@
 import { IN } from '../../src/types';
 import type { BoxDef, RobotPhysicsSpec, V3 } from '../../src/robots/types';
 export const SIXBAR = { halfLink: 9.75*IN, spacing: 2*IN, pitch: 30,
-  pivot: [-7*IN,0,10.8*IN] as V3, side: 2.6*IN };
+  pivot: [-7*IN,0,10.8*IN] as V3, side: 3*IN };
 const {halfLink:L,spacing:D,pitch:B,pivot}=SIXBAR;
 const rad=B*Math.PI/180;
 const box=(pos:V3,half:V3,pitch=0):BoxDef=>({pos,half,pitch});
@@ -30,11 +30,15 @@ export const SIXBAR_RESEARCH:RobotPhysicsSpec={
   {name:'carrier',parent:'upper',pos:[L,0,0],pitch:-B,mass:.1,surface:'plastic',
    joint:{type:'hinge',range:[-110,5],damping:.003},boxes:[
     ...[-1,1].map(s=>box([0,s*SIXBAR.side,-D/2],[.19*IN,.19*IN,D/2])),
-    box([.7*IN,0,-D-.1*IN],[1.7*IN,2.3*IN,.05*IN],12),
-    box([-1*IN,0,-D+.4*IN],[.1*IN,2.3*IN,.5*IN])]},
+    // Continuous scoop: the former 16 mm leading edge struck the bag below the intake.
+    // This assumed 18-degree plate reaches the floor; the existing compliant scoop material applies.
+    box([1.25*IN,0,-D-.3*IN],[2.25*IN,2.8*IN,.05*IN],18),
+    box([-1*IN,0,-D+.85*IN],[.1*IN,2.8*IN,1.0*IN])]},
  ],
- rollers:[{name:'intake',on:'carrier',pos:[.65*IN,0,-D+1.8*IN],radius:.8*IN,length:4*IN,
+ couplings:[{joint:'roller:nose',to:'roller:intake',ratio:1}],
+ rollers:[{name:'nose',on:'carrier',pos:[2.0*IN,0,-D+1.25*IN],radius:.8*IN,length:5.2*IN,mass:.03,soft:true},
+  {name:'intake',on:'carrier',pos:[.65*IN,0,-D+1.8*IN],radius:.8*IN,length:5.2*IN,
    mass:.03,motor:{freeRpm:120,stallTorque:.414}}],
 };
 export const SIXBAR_PRELOAD={id:'research',color:'yellow' as const,
- x:pivot[0]+2*L*Math.cos(rad)+.45*IN,y:0,z:pivot[2]-2*L*Math.sin(rad)+.6*IN};
+ x:pivot[0]+2*L*Math.cos(rad)+1.15*IN,y:0,z:pivot[2]-2*L*Math.sin(rad)+.6*IN};
