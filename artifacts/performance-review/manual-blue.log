@@ -1,0 +1,18 @@
+
+ RUN  v3.2.4 /workspace/cvs
+
+ ✓ tests/manual-blue-l3.test.ts (3 tests) 42097ms
+   ✓ manual catapult picks up and holds blue L3 at 30 FPS  12899ms
+   ✓ manual catapult picks up and holds blue L3 at 60 FPS  13580ms
+   ✓ manual catapult picks up and holds blue L3 at 120 FPS  15617ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  04:33:59
+   Duration  43.04s (transform 469ms, setup 0ms, collect 659ms, tests 42.10s, environment 0ms, prepare 97ms)
+
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

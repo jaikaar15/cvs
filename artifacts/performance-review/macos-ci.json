@@ -1,0 +1,17 @@
+{
+  "commit": "3b827e946748d96c664db219e1b971d2b6567dfc",
+  "run": 46575892956,
+  "url": "https://github.com/jaikaar15/cvs/actions/runs/46575892956",
+  "conclusion": "success",
+  "checks": [
+    "npm ci",
+    "TypeScript",
+    "downloader installer build",
+    "functional tests"
+  ],
+  "limits": [
+    "Not a new packaged CVS app",
+    "Not installation/Sparkle/WebKit persistence/USB verification",
+    "Strict performance still enforced separately by release command"
+  ]
+}
