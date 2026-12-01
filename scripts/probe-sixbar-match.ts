@@ -16,7 +16,7 @@ try{
  until(()=>side*pose().y<=20*IN,['ShiftLeft','KeyW']);step(.2);
  turn(side===1?0:180);until(()=>side*pose().x>=12*IN,['ShiftLeft','KeyW']);step(.2);
  turn(-side*90);until(()=>side*(pose().y-bag()[1])<=10.5*IN,['ShiftLeft','KeyW','KeyQ']);step(.5,['KeyQ']);log('acquire');
- until(()=>side*pose().y>=24*IN,['ShiftLeft','KeyS','KeyQ']);
+ until(()=>side*pose().y>=22*IN,['ShiftLeft','KeyS','KeyQ']);
  until(()=>runner.robots[0].ctrl.armAngle>=.65,['KeyR','KeyQ']);step(.3,['KeyQ']);log('carry');
  turn(side===1?0:180,true);until(()=>side*pose().x>=18*IN,['ShiftLeft','KeyW','KeyQ']);step(.2,['KeyQ']);
  turn(-side*90,true);until(()=>runner.robots[0].ctrl.armAngle>=1.37,['KeyR','KeyQ']);step(.3,['KeyQ']);

@@ -11,7 +11,13 @@ import {memoryStorage} from '../src/ui/storage';
 const IN=.0254;
 afterEach(()=>new Promise<void>(resolve=>setTimeout(resolve,0)));
 
-it.each([30,60,120].flatMap(fps=>[1,-1].map(side=>({fps,side}))))('normal match floor bag → L4, finish and reset: side $side / $fps FPS',async({fps,side})=>{
+const routes=[
+ ...[30,60,120].flatMap(fps=>[1,-1].map(side=>({fps,side,retreat:22,plows:false}))),
+ ...[21.5,22.5].flatMap(retreat=>[1,-1].map(side=>({fps:60,side,retreat,plows:false}))),
+ // Positive rule control: the old 24-inch route transports blue-5 while carrying yellow-1.
+ {fps:60,side:-1,retreat:24,plows:true},
+];
+it.each(routes)('normal match floor bag → L4, finish/reset: side $side / $fps FPS / retreat $retreat / SG6 $plows',async({fps,side,retreat,plows})=>{
  const r=new MatchRunner(),setup=defaultSetup(side===1?'driving-skills':'teamwork-solo');setup.robots[0].robot='sixbar';setup.loader='manual';
  const target=side===1?'skills-yellow-4':'yellow-1',goal=side===1?'L4-a':'L4-b';let result:MatchResult|undefined;r.onEnd=value=>{result=value;};
  const step=(seconds:number,codes:string[]=[])=>{for(let i=0;i<Math.round(seconds*fps);i++)r.frame(1/fps,[mapKeys(new Set(codes),PLAYER1_KEYS)]);};
@@ -26,7 +32,7 @@ it.each([30,60,120].flatMap(fps=>[1,-1].map(side=>({fps,side}))))('normal match 
   step(1,['KeyE']);step(.5);until(()=>side*pose().y<=20*IN,['ShiftLeft','KeyW']);step(.2);
   turn(side===1?0:180);until(()=>side*pose().x>=12*IN,['ShiftLeft','KeyW']);step(.2);
   turn(-side*90);until(()=>side*(pose().y-bagY())<=10.5*IN,['ShiftLeft','KeyW','KeyQ']);step(.5,['KeyQ']);
-  until(()=>side*pose().y>=24*IN,['ShiftLeft','KeyS','KeyQ']);until(()=>r.robots[0].ctrl.armAngle>=.65,['KeyR','KeyQ']);step(.3,['KeyQ']);
+  until(()=>side*pose().y>=retreat*IN,['ShiftLeft','KeyS','KeyQ']);until(()=>r.robots[0].ctrl.armAngle>=.65,['KeyR','KeyQ']);step(.3,['KeyQ']);
   expect(bagZ()).toBeGreaterThan(.15);expect(r.referee.snapshot().find(b=>b.id===target)?.touchingRobot).toBe(true);
   turn(side===1?0:180,true);until(()=>side*pose().x>=18*IN,['ShiftLeft','KeyW','KeyQ']);step(.2,['KeyQ']);
   turn(-side*90,true);until(()=>r.robots[0].ctrl.armAngle>=1.37,['KeyR','KeyQ']);step(.3,['KeyQ']);
@@ -35,7 +41,9 @@ it.each([30,60,120].flatMap(fps=>[1,-1].map(side=>({fps,side}))))('normal match 
   for(let t=0;t<65&&r.phase!=='ended';t+=1/fps)step(1/fps);
   expect(r.phase).toBe('ended');expect(result?.score.perBag[target]).toEqual({goal,points:16});expect(r.elapsed).toBeGreaterThanOrEqual(60);
   step(3);expect(bagZ()).toBeGreaterThan(.61);expect(r.live().score.perBag[target].points).toBe(16);
-  console.log({fps,side,target,goal,score:result?.score.perBag[target],elapsed:r.elapsed,warnings:result?.warnings});
+  if(plows)expect(result?.warnings.some(w=>w.code==='SG6')).toBe(true);
+  else expect(result?.warnings).toEqual([]);
+  console.log({fps,side,retreat,plows,target,goal,score:result?.score.perBag[target],elapsed:r.elapsed,warnings:result?.warnings});
   await r.start(setup);step(3.2);expect(r.elapsed).toBeLessThan(.3);expect(r.live().score.perBag[target].points).toBe(0);expect(bagZ()).toBeLessThan(.03);expect(r.robots[0].slot.robot).toBe('sixbar');
  }finally{r.sim.dispose();}
 },120000);

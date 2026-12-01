@@ -6,11 +6,12 @@ const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['-
 const page=await browser.newPage({viewport:{width:900,height:700}});page.setDefaultTimeout(180000);
 // Graphics only. No saved setup, team, plan, routine, robot pose, bag or match state is seeded.
 await page.addInitScript(()=>localStorage.setItem('cvs.settings.v1',JSON.stringify({graphics:'low',sound:false,camera:'overview'})));
+const retreatIn=Number(process.env.CVS_RETREAT_IN??22);assert(Number.isFinite(retreatIn));
 const errors=[],results=[];page.on('pageerror',e=>errors.push(e.message));
 // Keep independent control checks runnable even when a complete-match route fails.
 // This never turns a partial run into a passing both-side match result.
 const controlsOnly=process.env.CVS_CONTROLS_ONLY==='1';
-const checkpoint=async(status,extra={})=>writeFile(`${out}/results.json`,JSON.stringify({sourceCommit:process.env.CVS_SOURCE_COMMIT,browser:browser.version(),scope:controlsOnly?'controls-only':'both-side-matches-and-controls',status,results,errors,...extra},null,2));
+const checkpoint=async(status,extra={})=>writeFile(`${out}/results.json`,JSON.stringify({sourceCommit:process.env.CVS_SOURCE_COMMIT,browser:browser.version(),route:{retreatIn},scope:controlsOnly?'controls-only':'both-side-matches-and-controls',status,results,errors,...extra},null,2));
 const button=name=>page.getByRole('button',{name,exact:true});
 const running=()=>page.locator('.cvs-hud[data-phase="running"]').waitFor();
 // Keep precision held until the motion key is released. Releasing Shift first can
@@ -19,7 +20,7 @@ async function release(codes){for(const k of codes.filter(k=>k!=='Shift'))await 
 const read=()=>page.evaluate(()=>{
  const r=window.cvs.runner,d=r.sim.data;
  return {setup:r.setup,phase:r.phase,elapsed:r.elapsed,paused:r.paused,pose:r.robotPose(),arm:r.robots[0].ctrl.armAngle,
-  score:r.live().score,spawnBags:r.bags,bagPositions:r.bags.map((b,i)=>({id:b.id,pos:Array.from(d.xpos.slice(3*r.sim.bagBodyIds[i][0],3*r.sim.bagBodyIds[i][0]+3))})),
+  score:r.live().score,warnings:Array.from(r.warnings.values()),spawnBags:r.bags,bagPositions:r.bags.map((b,i)=>({id:b.id,pos:Array.from(d.xpos.slice(3*r.sim.bagBodyIds[i][0],3*r.sim.bagBodyIds[i][0]+3))})),
   touching:r.referee.snapshot().filter(b=>b.touchingRobot).map(b=>b.id)};
 });
 async function keys(codes,seconds){const t=(await read()).elapsed;for(const k of codes)await page.keyboard.down(k);await page.waitForFunction(({t,seconds})=>window.cvs.runner.elapsed>=t+seconds||window.cvs.runner.phase==='ended',{t,seconds});await release(codes);assert((await read()).elapsed>=t+seconds,'Match ended before the requested maneuver completed');}
@@ -53,7 +54,7 @@ try{
   await keys(['e'],1);await keys([],.5);await until(['Shift','w'],'forward',20*.0254,side);await keys([],.2);
   await turn(side===1?0:180);await until(['Shift','w'],'x',12*.0254,side);await keys([],.2);
   await turn(-side*90,true);await until(['Shift','w','q'],'pickup',10.5*.0254,side,target);await keys(['q'],.5);
-  await until(['Shift','s','q'],'back',24*.0254,side);await until(['r','q'],'arm',.65);await keys(['q'],.3);
+  await until(['Shift','s','q'],'back',retreatIn*.0254,side);await until(['r','q'],'arm',.65);await keys(['q'],.3);
   const carried=await read();assert(carried.bagPositions.find(b=>b.id===target).pos[2]>.15);assert(carried.touching.includes(target));
   await page.screenshot({path:`${out}/${goal}-field-bag-carried.png`});
   await turn(side===1?0:180,true);await until(['Shift','w','q'],'x',18*.0254,side);await keys(['q'],.2);
@@ -63,11 +64,11 @@ try{
   const scored=await read();assert.equal(scored.score.perBag[target].goal,`L4-${goal}`);assert.equal(scored.score.perBag[target].points,16);assert(!scored.touching.includes(target));
   await page.screenshot({path:`${out}/${goal}-scored.png`});
   await page.getByRole('dialog',{name:'Match results',exact:true}).waitFor();const ended=await read();
-  assert.equal(ended.phase,'ended');assert(ended.elapsed>=60);assert.equal(ended.score.perBag[target].points,16);
+  assert.equal(ended.phase,'ended');assert(ended.elapsed>=60);assert.equal(ended.score.perBag[target].points,16);assert.deepEqual(ended.warnings,[],'A clean normal route must finish without rule warnings');
   await page.screenshot({path:`${out}/${goal}-complete-match.png`});
   await button(side===1?'Run again':'Retry').click();await running();const reset=await read();
   assert.equal(reset.score.perBag[target].points,0);assert(Math.abs(reset.pose.x)<.01);assert(Math.abs(reset.pose.y-side*26*.0254)<.015);
-  results.push({goal,target,initial,carried,scored,ended,reset});console.log(JSON.stringify({goal,target,points:ended.score.perBag[target].points,elapsed:ended.elapsed,reset:reset.score.perBag[target].points}));
+  results.push({goal,target,initial,carried,scored,ended,reset});console.log(JSON.stringify({goal,target,points:ended.score.perBag[target].points,elapsed:ended.elapsed,warnings:ended.warnings,reset:reset.score.perBag[target].points}));
   await checkpoint('in-progress');
   await button('Menu').click();
  }
