@@ -413,8 +413,7 @@ export class RobotController {
         const q = this.data.qpos[w.qadr];
         if (manual >= WINCH.deadband || (q >= w.hi - 1e-3 && w.stop >= w.hi - 1e-3)) this.rearm = false; // the driver took over, or wound back
         const auto = this.autoIntake && (this.autoLoad || this.rearm) && this.releaseDwell === 0 && Math.abs(manual) < WINCH.deadband;
-        // A held fire request waits for a bag entering the tray to settle. Empty dry-fire remains possible.
-        const v = manual < -WINCH.deadband && this.trayBag && !this.trayReady && q >= w.hi - .002 ? 0 : auto ? 1 : manual;
+        const v = auto ? 1 : manual;
         if (this.spec.cleanLaunch) this.launchStep(w, q);
         if (v >= WINCH.deadband) {
           // reel in at the motor's speed for the present string tension (the band spring's pull)

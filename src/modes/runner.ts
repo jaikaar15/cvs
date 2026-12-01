@@ -89,6 +89,7 @@ export class MatchRunner {
   private armTargets: (number | null)[] = [];
   private stm = new Map<number, { sign: number; started: number; reversing: boolean; lastLoaded: number; firedAt?: number }>();
   private stmPressed: boolean[] = [];
+  private pendingManualFire = new Set<number>();
   private stmManual: RobotCommand[] = [];
   private stmFeedback = new Map<number, { text: string; until: number }>();
 
@@ -171,6 +172,7 @@ export class MatchRunner {
 
   async start(setup: MatchSetup, autonomous?: Scenario, variation?: number) {
     this.execution = undefined;
+    this.pendingManualFire.clear();
     this.paused = false;
     this.resumeIn = 0;
     this.parked.clear();
@@ -341,6 +343,14 @@ export class MatchRunner {
         const a = presetCommand(target, r.ctrl.armAngle, r.spec.arm);
         if (a === null) this.armTargets[i] = null; else cmd = { ...cmd, arm: a };
       }
+      // A manual tap requests one shot. Wait for a flexible bag entering the tray;
+      // STM owns its moving release and settles the load during its reverse approach.
+      if (!running || this.stm.has(i) || (cmd.aux ?? 0) > .05 || !r.ctrl.loadedSlingshot) this.pendingManualFire.delete(i);
+      if (running && !this.stm.has(i) && (cmd.aux ?? 0) < -.05 && r.ctrl.loadedSlingshot && !r.ctrl.readySlingshot) this.pendingManualFire.add(i);
+      if (this.pendingManualFire.has(i)) {
+        cmd = { ...cmd, aux: r.ctrl.readySlingshot ? -1 : 0 };
+        if (r.ctrl.readySlingshot) this.pendingManualFire.delete(i);
+      }
       r.ctrl.autoIntake = running; // always-on intakes (RoboHive's conveyor) only run during the match
       r.ctrl.setCommand(cmd);
     });
@@ -414,8 +424,8 @@ export class MatchRunner {
       return ZERO;
     }
     if (!run.reversing) {
-      if (!r.ctrl.readySlingshot || r.ctrl.armAngle < 50 * Math.PI / 180) {
-        this.stmMessage(i, loaded ? (r.ctrl.readySlingshot ? 'Raising arm' : 'Waiting for the bag to settle') : 'Waiting for the bag and slingshot');
+      if (!loaded || r.ctrl.armAngle < 50 * Math.PI / 180) {
+        this.stmMessage(i, loaded ? 'Raising arm' : 'Waiting for the bag and slingshot');
         return ZERO;
       }
       run.reversing = true;
@@ -639,11 +649,11 @@ export class MatchRunner {
       paused: this.paused,
       resumeIn: this.resumeIn,
       held: this.robots.map((_, i) => !!this.heldFlags[i]),
-      mechanisms: this.robots.map(r => ({
+      mechanisms: this.robots.map((r, i) => ({
         armAngleRad: r.spec.arm ? r.ctrl.armAngle : undefined,
         armRangeRad: r.spec.arm ? [r.spec.arm.range[0] * Math.PI / 180, r.spec.arm.range[1] * Math.PI / 180] : undefined,
         intake: this.phase === 'running' ? r.ctrl.intakeCommand : 0,
-        slingshot: r.ctrl.slingshotState,
+        slingshot: this.pendingManualFire.has(i) ? 'queued' : r.ctrl.slingshotState,
       })),
       stm: this.robots.map((_, i) => {
         const message = this.stmFeedback.get(i);

@@ -66,7 +66,7 @@ export interface RobotLiveState {
   armAngleRad?: number;
   armRangeRad?: [number, number];
   intake: number;
-  slingshot: 'ready' | 'settling' | 'winding' | 'released' | 'empty' | 'unavailable';
+  slingshot: 'ready' | 'settling' | 'queued' | 'winding' | 'released' | 'empty' | 'unavailable';
 }
 
 export interface MatchLiveState {

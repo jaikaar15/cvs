@@ -1,0 +1,22 @@
+
+ RUN  v3.2.4 /workspace/cvs
+
+ ✓ tests/robohive-match.test.ts (24 tests | 22 skipped) 17745ms
+   ✓ the slingshot lands on L3 with the bag at 0° in the tray, and re-arms itself  9030ms
+   ✓ the slingshot lands on L3 with the bag at 90° in the tray, and re-arms itself  8713ms
+ ✓ tests/autonomous.test.ts (8 tests | 7 skipped) 9585ms
+   ✓ scores the real bag in the stm scenario  9583ms
+ ✓ tests/practice.test.ts (9 tests | 7 skipped) 24265ms
+   ✓ manual fire waits for the flexible bag to settle at 60 FPS after 1.6 s pickup  12722ms
+   ✓ manual fire waits for the flexible bag to settle at 20 FPS after 1.65 s pickup  11542ms
+
+ Test Files  3 passed (3)
+      Tests  5 passed | 36 skipped (41)
+   Start at  03:49:25
+   Duration  53.56s (transform 496ms, setup 0ms, collect 1.01s, tests 51.60s, environment 1ms, prepare 291ms)
+
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

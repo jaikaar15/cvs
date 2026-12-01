@@ -116,7 +116,8 @@ it.each([{ fps: 60, pickup: 1.6 }, { fps: 20, pickup: 1.65 }])('manual fire wait
     expect(ctrl.slingshotState).toBe('settling');
     r.frame(1 / 60, [mapKeys(new Set(['KeyX']), PLAYER1_KEYS)]);
     expect(ctrl.shots).toBe(0);
-    for (let i = 0; i < 240 && !ctrl.shots; i++) r.frame(1 / 60, [mapKeys(new Set(['KeyX']), PLAYER1_KEYS)]);
+    expect(r.live().mechanisms?.[0].slingshot).toBe('queued');
+    for (let i = 0; i < 240 && !ctrl.shots; i++) r.frame(1 / 60, [idle]);
     expect(ctrl.shots).toBe(1);
     advance(r, 6);
     expect(r.live().score.perBag['red-1']).toEqual({ goal: 'red-L3', points: 12 });
