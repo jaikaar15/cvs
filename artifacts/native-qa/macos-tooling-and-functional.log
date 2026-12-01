@@ -1,0 +1,17 @@
+# Selected verbatim GitHub Actions log lines; full run linked in evidence record.
+2026-12-01T05:09:54.1288950Z macOS
+2026-12-01T05:09:54.1289280Z 15.8.2
+2026-12-01T05:09:54.1290690Z Image: macos-15-arm64
+2026-12-01T05:09:56.2282330Z [command]/opt/homebrew/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +1bce9104c1aca756fce0df6f879b99f62aef0500:refs/remotes/pull/4/merge
+2026-12-01T05:09:57.2345570Z HEAD is now at 1bce910 Merge c5195d3466b51ea69bc5183fea5a3532f6bebbf1 into 963f154e9271d4b3103e07448d126675faeb19f0
+2026-12-01T05:09:57.2629600Z [command]/opt/homebrew/bin/git log -1 --format=%H
+2026-12-01T05:10:06.4796500Z ℹ tests 10
+2026-12-01T05:10:06.4999400Z ℹ pass 10
+2026-12-01T05:10:06.7917660Z Ran 7 tests in 0.028s
+2026-12-01T05:10:20.0394200Z PASS: native QA identity/session guards (7 cases); no WebKit store opened
+2026-12-01T05:10:20.0569290Z QA refused/failed: Use a fresh disposable cvs-qa-* macOS login, with --disposable-account matching that login. Root, sudo and HOME overrides are not allowed.
+2026-12-01T05:10:43.6583510Z robohive performance: 0.690 ms/step (nbody 124, nv 226, ncon 230) = 2.9x real time
+2026-12-01T05:14:46.3364830Z  Test Files  23 passed (23)
+2026-12-01T05:14:46.3365770Z       Tests  264 passed (264)
+2026-12-01T05:14:46.3367720Z    Duration  258.29s (transform 849ms, setup 0ms, collect 2.73s, tests 475.48s, environment 3ms, prepare 1.14s)
+

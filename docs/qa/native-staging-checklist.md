@@ -2,6 +2,8 @@
 
 **Blocked; no release-ready candidate SHA.** Reviewed runtime: `3b827e946748d96c664db219e1b971d2b6567dfc`. Its >3× gate fails, and official brace geometry remains unverified. Once those gates pass, replace this SHA with the exact reviewed core commit; exclude the separate feature/robot branch.
 
+The exact tested tooling checkout and copyable worktree/gate commands are in [native-qa-evidence.md](native-qa-evidence.md): `c5195d3466b51ea69bc5183fea5a3532f6bebbf1`. This is a validation-tooling checkpoint, not a release candidate.
+
 1. **Run the key-free gate on the existing publishing Mac.** Use Apple Silicon/macOS 13+, Node 24 and a quiet machine. The standalone [native QA tooling](../../native/qa/README.md) adds an isolated seed/inspect workflow and a bounded gate runner; it does not change production code or relax acceptance. Record OS/CPU/Node, exact source SHA and clean Git status. Restore missing media with `native/restore-media.sh /absolute/path/to/current/CVS.app`. Preserve canonical `.releases/CVS-0.2.1.zip`, SHA-256 `35668c7e42f19c80b7406557420a09a15128523e14818f87721da52b511cca9b`.
 
    ```sh
