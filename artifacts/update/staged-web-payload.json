@@ -1,0 +1,18 @@
+{
+  "artifact": ".releases/staging/CVS-e182c6d-web-payload.zip",
+  "commit": "e182c6d7444006704233fc7b1762112c6738887d",
+  "bytes": 38063875,
+  "sha256": "3f43b04171dbe24288feafaecfc0f6b678d43690fc46aba95f6d5494d31c65da",
+  "contents": [
+    "Production site bundle",
+    "Strategy Board",
+    "Autonomous Lab"
+  ],
+  "status": "Unreleased web payload only; not a macOS app or installer",
+  "nativeVersionUnchanged": "0.2.1 build 3",
+  "remaining": [
+    "L3 official brace geometry review",
+    "strict performance gate",
+    "macOS package/signature/install/Sparkle/WebKit upgrade verification"
+  ]
+}

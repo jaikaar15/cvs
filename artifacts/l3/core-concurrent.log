@@ -306,7 +306,7 @@ Error: Test timed out in 5000ms.
 If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
  ❯ tests/bags.test.ts:124:3
     122|   });
-    123| 
+    123|
     124|   it('a 38-bag pile dropped from 6 in settles without explosions, fast…
        |   ^
     125|     const bags: BagSpawn[] = Array.from({ length: 38 }, (_, k) => {
