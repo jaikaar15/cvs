@@ -13,6 +13,7 @@ import { openSettings } from './settingsPanel';
 import { playCue } from './sound';
 import { MODE_IDS, loadLastSetup, mergeRobots, saveLastSetup, setupForMode, type MenuRobot } from './setupStore';
 import { PRACTICE_DRILLS } from '../modes/practice';
+import { teamPanel } from './team';
 import { resetSession, summary as skillsSummary } from './skillsRecord';
 
 export type { MenuRobot } from './setupStore';
@@ -251,6 +252,7 @@ export function showMainMenu(opts: MainMenuOptions): void {
           h('button', { class: 'cvs-btn cvs-btn-sm', type: 'button', text: 'Watch intro', onclick: watchIntro }),
           h('button', { class: 'cvs-btn cvs-btn-sm cvs-settings-btn', type: 'button', onclick: () => { playCue('click'); openSettings(); } },
             h('span', { class: 'cvs-gear', 'aria-hidden': 'true', text: '⚙' }), 'Settings'))),
+      teamPanel(robots, chosen => { saveLastSetup(chosen); hideMainMenu(); opts.onStart(chosen, false); }),
       h('section', { class: 'cvs-section' }, h('div', { class: 'cvs-section-title', text: 'Mode' }), modeGrid),
       h('div', { class: 'cvs-menu-cols' },
         h('section', { class: 'cvs-panel cvs-setup' }, h('div', { class: 'cvs-panel-title', text: 'Setup' }), options, record),

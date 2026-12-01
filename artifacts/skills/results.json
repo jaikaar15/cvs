@@ -1,0 +1,25 @@
+{
+  "checks": [
+    "Menu opens real Skills editor",
+    "Code apply, save and reload",
+    "Run, pause/resume, RSC5 robot reset and Stop Time",
+    "Finished attempt saved once and shown on menu"
+  ],
+  "record": {
+    "v": 1,
+    "session": 1796096243662,
+    "attempts": [
+      {
+        "kind": "auto",
+        "score": 0,
+        "stopTime": 58,
+        "counted": true,
+        "n": 1,
+        "at": 1796096265256,
+        "robot": "flop",
+        "session": 1796096243662
+      }
+    ]
+  },
+  "errors": []
+}

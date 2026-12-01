@@ -1,4 +1,7 @@
 import './autonomous.css';
+import { compileCode, formatCode } from '../autonomous/code';
+import type { MatchSetup, MatchResult, LoaderMode } from '../modes/setup';
+import { addAttempt, summary as skillsSummary } from './skillsRecord';
 import { FIELD, IN } from '../types';
 import { MatchRunner, scenarioBags, startPose } from '../modes/runner';
 import { drawMap, mapPoint, routeFeedback } from '../autonomous/fieldMap';
@@ -92,6 +95,10 @@ export class AutonomousWorkspace {
   private plan = structuredClone(blankPlan);
   private routine = exampleRoutine('basic');
   private routineDirty = false;
+  private codeDraft?: string;
+  private skillsResult?: MatchResult;
+  private skillsStopTime = false;
+  private skillsLoader: LoaderMode = 'realistic';
   private tab: 'plan' | 'routine' = 'plan';
   private selected = -1;
   private past: Plan[] = [];
@@ -117,7 +124,7 @@ export class AutonomousWorkspace {
   private readonly cleanup: () => void;
 
   constructor(onExit: () => void,
-    private readonly preview: (runner: MatchRunner | undefined, canvas: HTMLCanvasElement) => boolean) {
+    private readonly preview: (runner: MatchRunner | undefined, canvas: HTMLCanvasElement) => boolean, skillsSetup?: MatchSetup) {
     this.cleanup = onExit;
     isolateKeys(this.root);
     const legend = h('div', { class: 'auto-legend' },
@@ -142,12 +149,18 @@ export class AutonomousWorkspace {
     document.addEventListener('visibilitychange', this.onVisibility);
     document.body.append(this.root);
     this.restore();
+    if (skillsSetup) {
+      this.tab = 'routine';
+      this.routine = { ...exampleRoutine('skills'), robot: skillsSetup.robots[0].robot as Robot };
+      this.skillsStopTime = !!skillsSetup.stopTimeOptIn;
+      this.skillsLoader = skillsSetup.loader;
+    }
     this.refresh();
     this.heading.tabIndex = -1;
     this.heading.focus();
   }
 
-  private onVisibility = () => { if (document.hidden && !this.batch) this.runner?.execution?.pause(); };
+  private onVisibility = () => { if (document.hidden && !this.batch) { this.runner?.pause(); this.refreshTransport(); } };
 
   private close() {
     this.closed = true;
@@ -169,6 +182,7 @@ export class AutonomousWorkspace {
     this.preparation?.abort();
     this.preparation = undefined;
     this.busy = false;
+    this.skillsResult = undefined;
     this.batch = undefined;
     this.runner?.stopRoutine();
     this.runner?.sim.dispose();
@@ -199,6 +213,7 @@ export class AutonomousWorkspace {
       this.routineFromPlan = undefined;
     }
     this.routine = routine;
+    this.codeDraft = undefined;
     this.routineDirty = !preserveRoute;
     this.refresh();
   }
@@ -229,7 +244,7 @@ export class AutonomousWorkspace {
   private setTab(tab: 'plan' | 'routine') {
     if (this.tab === tab) return;
     if (this.batch || this.busy) this.reset();
-    else this.runner?.execution?.pause();
+    else this.runner?.pause();
     this.tab = tab;
     this.showReplay = false;
     this.message('');
@@ -279,6 +294,7 @@ export class AutonomousWorkspace {
 
   private save(copy = false) {
     this.guard(() => {
+      if (this.tab === 'routine' && this.unappliedCode()) throw new Error('Apply your code before saving.');
       let project = this.project();
       if (copy) project = { ...structuredClone(project), name: this.copyName(project) };
       this.store(project);
@@ -291,6 +307,7 @@ export class AutonomousWorkspace {
 
   private exportProject() {
     this.guard(() => {
+      if (this.tab === 'routine' && this.unappliedCode()) throw new Error('Apply your code before exporting.');
       const project = parseEditableProject(JSON.stringify(this.project()));
       const blob = new Blob([JSON.stringify(project, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -354,7 +371,7 @@ export class AutonomousWorkspace {
   private refreshInspector() {
     const project = this.project();
     const scenarios: Partial<Record<Scenario, string>> = project.robot === 'robohive' ? SCENARIOS : {
-      basic: SCENARIOS.basic, pickup: SCENARIOS.pickup,
+      skills: SCENARIOS.skills, basic: SCENARIOS.basic, pickup: SCENARIOS.pickup,
     };
     const chosenRobot = (robot: Robot) => this.editMetadata({
       robot, scenario: robot === 'flop' && ['stm', 'l4'].includes(project.scenario) ? 'basic' : project.scenario,
@@ -364,6 +381,12 @@ export class AutonomousWorkspace {
       field('Robot', select(ROBOTS, project.robot, chosenRobot)),
       field('Starting scenario', select(scenarios, project.scenario, scenario => this.editMetadata({ scenario }))),
       field('Success condition', select(OUTCOMES, project.outcome, outcome => this.editMetadata({ outcome }))));
+    if (project.scenario === 'skills') {
+      const stopTime = h('input', { type: 'checkbox', checked: this.skillsStopTime, disabled: !!this.runner, onchange: () => { this.skillsStopTime = stopTime.checked; } });
+      controls.append(h('label', null, stopTime, ' Record a Stop Time'),
+        field('Skills loader', select({ realistic: 'Realistic', instant: 'Instant', manual: 'Manual' }, this.skillsLoader, value => { this.skillsLoader = value; this.reset(); })),
+        h('p', { class: 'auto-muted' }, '60 seconds on the Skills field. Commands own the robot; after commands finish the clock and physics continue. Stop ends the attempt. The first three attempts count in your local event record.'));
+    }
     fill(this.inspector, controls, this.tab === 'plan' ? this.planEditor() : this.routineEditor());
   }
 
@@ -552,7 +575,21 @@ export class AutonomousWorkspace {
           this.message(`Loaded example “${this.routine.name}”.`);
         })),
       this.commandList(this.routine.commands, commands => this.updateRoutine({ ...this.routine, commands }), false),
-      this.batchEditor());
+      this.codeEditor(), this.routine.scenario !== 'skills' && this.batchEditor());
+  }
+
+  private unappliedCode() { return this.codeDraft !== undefined && this.codeDraft !== formatCode(this.routine.commands); }
+
+  private codeEditor() {
+    const editor = h('textarea', { 'aria-label': 'Routine code', rows: 10, spellcheck: false,
+      value: this.codeDraft ?? formatCode(this.routine.commands) });
+    editor.oninput = () => { this.codeDraft = editor.value; this.refreshTransport(); };
+    return h('details', { class: 'auto-card', open: this.codeDraft !== undefined }, h('summary', null, 'Edit code'),
+      h('p', { class: 'auto-muted' }, 'One call per line: drive_for(inches), turn_to(degrees), set_speed(0.2–1), intake(-1/0/1), arm_to("L3"), wait(seconds), wait_for_bag(), wind(), fire(), stm(). Optional second timeout for drive/turn/arm; optional timeout for bag/wind/fire/stm. Use # comments. This is a command language, not Python or JavaScript.'),
+      editor, btn('Apply code', () => this.guard(() => {
+        const routine = compileCode(editor.value, this.routine);
+        this.updateRoutine(routine); this.message('Code applied. Ready to run or save.');
+      })));
   }
 
   private batchEditor() {
@@ -579,6 +616,7 @@ export class AutonomousWorkspace {
   }
 
   private validateRoutine() {
+    if (this.unappliedCode()) throw new Error('Apply your code before running.');
     const routine = parseProject(JSON.stringify(this.routine)) as Routine;
     if (!routine.commands.length) throw new Error('Add at least one command before running.');
     return routine;
@@ -590,22 +628,32 @@ export class AutonomousWorkspace {
       return;
     }
     const exec = this.runner?.execution;
-    const run = btn(exec?.state === 'paused' ? 'Resume' : 'Run', () => this.run(false), undefined, true);
-    const pause = btn('Pause', () => { exec?.pause(); this.refreshTransport(); this.paint(false); });
+    const skills = this.routine.scenario === 'skills';
+    const activeSkills = !!this.runner?.codingSkills && this.runner.phase !== 'ended' && (!!this.runner.elapsed || exec?.state === 'running');
+    const run = btn(exec?.state === 'paused' || this.runner?.paused ? 'Resume' : 'Run', () => this.run(false), undefined, true);
+    const pause = btn('Pause', () => { this.runner?.pause(); this.refreshTransport(); this.paint(false); });
     const stop = btn(this.batch ? 'Cancel batch' : 'Stop', () => {
       if (this.batch) {
         const done = this.batch.results;
         this.reset(false);
         setText(this.result, `Batch cancelled after ${done.length} completed runs.`);
-      } else this.runner?.stopRoutine();
+      } else if (skills) this.runner?.endEarly();
+      else this.runner?.stopRoutine();
       this.refreshTransport();
       this.paint();
     });
     const reset = btn('Reset scenario', () => this.guard(() => void this.launch(this.validateRoutine(), 'ready')));
     const step = btn('Execute next command', () => this.run(true), 'Finish the current command or run the next one, then freeze physics.');
     run.disabled = step.disabled = this.busy || !!this.batch || exec?.state === 'running';
-    pause.disabled = exec?.state !== 'running' || !!this.batch;
+    if (this.unappliedCode()) run.disabled = step.disabled = true;
+    if (skills) {
+      step.disabled = true;
+      if (this.runner?.paused) run.disabled = this.busy || this.unappliedCode();
+      if (activeSkills && !this.runner?.paused && exec?.state !== 'paused') run.disabled = true;
+    }
+    pause.disabled = (skills ? !activeSkills || !!this.runner?.paused : exec?.state !== 'running') || !!this.batch;
     stop.disabled = !this.batch && (this.busy || !exec || exec.terminal);
+    if (skills) stop.disabled = !activeSkills || this.runner?.phase !== 'running';
     reset.disabled = this.busy || !!this.batch;
     const replay = btn(this.showReplay ? 'Show route map' : 'Show 3D field', () => {
       this.showReplay = !this.showReplay;
@@ -614,12 +662,19 @@ export class AutonomousWorkspace {
       this.paint();
     });
     replay.disabled = !this.runner;
-    fill(this.transport, run, pause, stop, reset, step, replay);
+    const handReset = btn('Reset robot (RSC5)', () => {
+      if (this.runner?.resetSkillsRobot()) this.message('Robot reset; possessed bags removed. The match clock continues and code restarts.');
+    });
+    handReset.disabled = !activeSkills || this.runner?.phase !== 'running';
+    const load = btn('Load red zone', () => this.runner?.requestLoad('red'));
+    load.disabled = !activeSkills || this.runner?.phase !== 'running';
+    fill(this.transport, run, pause, stop, reset, !skills && step, replay, skills && handReset, skills && load);
   }
 
   private run(single: boolean) {
     this.guard(() => {
       const exec = this.runner?.execution;
+      if (this.runner?.codingSkills && this.runner.paused) { this.runner.resume(false); this.refreshTransport(); return; }
       if (exec && !exec.terminal) {
         exec.run(single);
         this.refreshTransport();
@@ -634,6 +689,7 @@ export class AutonomousWorkspace {
     this.preview(undefined, this.replay);
     this.replayReady = false;
     this.resultShown = false;
+    this.skillsResult = undefined;
     if (!this.batch) setText(this.result, '');
     const preparation = new AbortController();
     this.preparation = preparation;
@@ -641,9 +697,13 @@ export class AutonomousWorkspace {
     this.refreshTransport();
     const runner = new MatchRunner();
     try {
-      await runner.startRoutine(routine, seed, preparation.signal);
+      await runner.startRoutine(routine, seed, preparation.signal, this.skillsLoader);
       if (this.closed || this.preparation !== preparation) { runner.sim.dispose(); return; }
       this.runner = runner;
+      if (runner.codingSkills) {
+        runner.setup.stopTimeOptIn = this.skillsStopTime;
+        runner.onEnd = result => { this.skillsResult = result; addAttempt(result); this.refreshTransport(); };
+      }
       this.loadedRoutine = routine;
       this.originalScore = this.score(routine, runner);
       if (mode !== 'ready') runner.execution!.run(mode === 'step');
@@ -671,6 +731,13 @@ export class AutonomousWorkspace {
 
   private finish() {
     if (this.resultShown || !this.runner || !this.loadedRoutine) return;
+    if (this.runner.codingSkills) {
+      if (!this.skillsResult) return;
+      this.resultShown = true;
+      const record = skillsSummary();
+      setText(this.result, `Skills result · Score ${this.skillsResult.score.total} · Stop Time ${this.skillsResult.stopTime} s · ${record.attemptsLeft.auto} of 3 counted attempts left. Run again or return to the menu to view your record.`);
+      return;
+    }
     this.resultShown = true;
     const exec = this.runner.execution!;
     const routeLength = exec.path.slice(1).reduce((sum, p, i) => sum + Math.hypot(p.x - exec.path[i].x, p.y - exec.path[i].y), 0);
@@ -705,8 +772,8 @@ export class AutonomousWorkspace {
 
   frame(dt: number, now: number) {
     const exec = this.runner?.execution;
-    if (exec?.state === 'running') this.runner?.frame(dt, []);
-    if (exec?.terminal) this.finish();
+    if (exec?.state === 'running' || (this.runner?.codingSkills && exec?.terminal)) this.runner?.frame(dt, []);
+    if (exec?.terminal || this.runner?.phase === 'ended') this.finish();
     if (this.showReplay && this.runner && now >= this.nextReplay) {
       const started = performance.now();
       const ready = this.preview(this.runner, this.replay);
@@ -761,7 +828,7 @@ export class AutonomousWorkspace {
     const active = exec?.routine.commands[exec.index];
     const arm = live?.mechanisms?.[0];
     setText(this.telemetry, this.busy ? 'Loading scenario…' : exec ?
-      `${label} · ${exec.elapsed.toFixed(2)} s simulation · ${active && !exec.terminal ? `${exec.index + 1}. ${COMMANDS[active.kind]} · ` : ''}${!exec.terminal ? exec.progress : ''}\n` +
+      `${runner?.codingSkills ? `Skills · ${runner.timeRemaining.toFixed(1)} s left · ` : ''}${label} · ${exec.elapsed.toFixed(2)} s simulation · ${active && !exec.terminal ? `${exec.index + 1}. ${COMMANDS[active.kind]} · ` : ''}${!exec.terminal ? exec.progress : ''}\n` +
       `Pose ${formatIn(current!.x)}, ${formatIn(current!.y)} in · ${(current!.heading / DEG).toFixed(1)}° · ${formatIn(current!.speed)} in/s · Score ${live!.score.total}\n` +
       `Arm ${((arm?.armAngleRad ?? 0) / DEG).toFixed(0)}° · Intake ${arm?.intake ?? 0} · Bag ${runner?.routineHasBag() ? 'held' : 'clear'} · Slingshot ${arm?.slingshot ?? 'unavailable'}\nRoutine owns the robot. Manual controls are disabled in the workspace.` : '');
     if (warn) {

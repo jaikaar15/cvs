@@ -1,0 +1,20 @@
+{
+  "reviewDate": "2026-12-01",
+  "kind": "source-access-evidence-not-geometry",
+  "creatorPage": {
+    "url": "https://lemonvex.com/",
+    "readable": true,
+    "verified": ["XG Bot V2 label", "gear-only differential PTO sharing motors between claw and catapult", "no pneumatics", "link to EtRlHJUkInQ.webp"]
+  },
+  "newSources": [
+    {"url":"https://lemonvex.com/yt/EtRlHJUkInQ.webp","revision":"creator-labeled V2","webOpen":"image pixels not returned","directDownloadStatus":403,"directDownloadAttempts":1,"pixelsViewed":false},
+    {"url":"https://www.youtube.com/watch?v=8KnXB_VAYQs","revision":"V2 companion supplied by user","webOpen":"Online fetch throttled","framesViewed":false},
+    {"url":"https://www.youtube.com/watch?v=_jAgc1rxhoM","revision":"later refined-claw tutorial supplied by user","webOpen":"Online fetch throttled","framesViewed":false}
+  ],
+  "dimensionsVerified": [],
+  "ratiosVerified": [],
+  "mechanismMotionObserved": false,
+  "prototypeEnabled": false,
+  "originalSourcesKeptSeparate": ["EtRlHJUkInQ", "2vPfvIlPwq0", "A7_5pg-sAOI", "Hx_1WIWP8GE"],
+  "vexReferenceDownloadsRetried": false
+}

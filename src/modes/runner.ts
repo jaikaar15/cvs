@@ -19,7 +19,7 @@ import { Execution, NEUTRAL, type RobotPose } from '../autonomous/execution';
 import { scenarioSetup, validateRoutine, type Routine, type Scenario } from '../autonomous/model';
 import { ROBOHIVE } from '../robots/robohiveSpec';
 import { practiceDrill } from './practice';
-import { AI_PARTNER_ROBOT, defaultSetup, MODE_INFO, type MatchLiveState, type MatchResult, type MatchSetup, type RobotSlot, type Team } from './setup';
+import { AI_PARTNER_ROBOT, defaultSetup, MODE_INFO, type MatchLiveState, type MatchResult, type MatchSetup, type LoaderMode, type RobotSlot, type Team } from './setup';
 
 export const MATCH_SECONDS = 60, COUNTDOWN_SECONDS = 3, SETTLE_MAX = 4;
 const ZERO: RobotCommand = { left: 0, right: 0, arm: 0, intake: 0 };
@@ -100,6 +100,8 @@ export class MatchRunner {
   get practice() { return this.setup?.mode === 'practice'; }
 
   execution?: Execution;
+  private skillsStarted = false;
+  get codingSkills() { return this.setup?.mode === 'auto-skills' && !!this.execution; }
   private bagRoots = new Map<number, number>();
   routineHasBag(): boolean {
     const { data } = this.sim;
@@ -127,9 +129,11 @@ export class MatchRunner {
     };
   }
 
-  async startRoutine(routine: Routine, variation?: number, signal?: AbortSignal) {
+  async startRoutine(routine: Routine, variation?: number, signal?: AbortSignal, skillsLoader: LoaderMode = 'realistic') {
     routine = validateRoutine(routine);
-    await this.start(scenarioSetup(routine), routine.scenario, variation);
+    const setup = scenarioSetup(routine);
+    if (routine.scenario === 'skills') setup.loader = skillsLoader;
+    await this.start(setup, routine.scenario, variation);
     // Settle the scenario before starting the command clock at a fixed physics tick.
     for (let i = 0; i < 60; i++) {
       if (signal && i % 6 === 0) {
@@ -173,6 +177,7 @@ export class MatchRunner {
   async start(setup: MatchSetup, autonomous?: Scenario, variation?: number) {
     this.execution = undefined;
     this.pendingManualFire.clear();
+    this.skillsStarted = false;
     this.paused = false;
     this.resumeIn = 0;
     this.parked.clear();
@@ -258,7 +263,7 @@ export class MatchRunner {
       this.robots.forEach((r, i) => {
         // A shot must not wait for the next rendered frame. Run STM at the physics
         // cadence so low FPS cannot carry the robot past its firing/braking window.
-        if (this.execution && i === 0) {
+        if (this.execution && i === 0 && this.phase === 'running') {
           const command = this.execution.tick({
             time: data.time, pose: this.robotPose(), arm: r.ctrl.armAngle,
             shots: r.ctrl.shots, loaded: () => r.ctrl.readySlingshot, held: () => this.routineHasBag(),
@@ -277,6 +282,8 @@ export class MatchRunner {
           }, model.opt.timestep);
           if (this.execution.terminal) this.stopRoutine();
           else r.ctrl.setCommand(command);
+        } else if (this.execution) {
+          r.ctrl.setCommand(NEUTRAL);
         } else if (this.phase === 'running' && this.stm.has(i)) {
           r.ctrl.setCommand(this.applyArmTarget(i, this.stmCommand(i, false, this.stmManual[i] ?? ZERO)));
         }
@@ -297,7 +304,8 @@ export class MatchRunner {
 
   /** Pause the match (physics frozen). */
   pause() {
-    if (this.execution) this.execution.pause();
+    if (this.codingSkills) this.paused = true;
+    else if (this.execution) this.execution.pause();
     else if (this.phase === 'countdown' || this.phase === 'running') this.paused = true;
   }
   /** Resume, optionally after a 3-2-1 countdown during which nothing moves. */
@@ -313,6 +321,7 @@ export class MatchRunner {
    * AI / remote drivers pass their commands in `commands` instead.
    */
   frame(dt: number, inputs: (DriverInput | undefined)[], commands: (RobotCommand | undefined)[] = []): MatchLiveState {
+    if (this.codingSkills) return this.skillsFrame(dt);
     if (this.execution) {
       const execution = this.execution;
       if (execution.state === 'running') {
@@ -375,6 +384,53 @@ export class MatchRunner {
     }
     if (this.phase !== 'ended') this.lastScore = this.judge();
     return this.live();
+  }
+
+  private skillsFrame(dt: number): MatchLiveState {
+    const execution = this.execution!;
+    if (execution.state === 'running') this.skillsStarted = true;
+    if (!this.skillsStarted || execution.state === 'paused' || this.paused || this.phase === 'ended') return this.live();
+    const start = this.sim.data.time;
+    this.sim.advance(this.phase === 'running' ? Math.min(dt, this.timeRemaining) : dt);
+    const elapsed = this.sim.data.time - start;
+    if (this.phase === 'running') {
+      this.elapsed = Math.min(MATCH_SECONDS, this.elapsed + elapsed);
+      for (const id of this.loader.update(elapsed)) this.parked.delete(id);
+      this.monitor(elapsed);
+      if (this.elapsed >= MATCH_SECONDS - 1e-8) { this.stopRoutine(); this.beginSettling(); }
+    } else if (this.phase === 'settling') {
+      this.settle += elapsed;
+      if ((this.settle > .5 && this.atRest()) || this.settle >= SETTLE_MAX) this.finish();
+    }
+    this.lastScore = this.judge();
+    return this.live();
+  }
+
+  /** RSC5: put the robot back at its starting pose and remove any possessed bag; the clock keeps running. */
+  resetSkillsRobot(): boolean {
+    if (!this.codingSkills || this.phase !== 'running' || !this.skillsStarted) return false;
+    const { model, data, mj } = this.sim, body = this.robots[0].ctrl.bodies.chassis;
+    for (const bag of this.referee.snapshot().filter(bag => bag.touchingRobot)) {
+      this.loader.place(bag.id, { x: 3, y: 0, z: .02, yawDeg: 0 });
+      this.outOfField.add(bag.id);
+    }
+    const pose = startPose(this.setup, this.setup.robots[0].team), address = model.jnt_qposadr[model.body_jntadr[body]];
+    data.qpos.set([pose.x, pose.y, 0, Math.cos(pose.yawDeg * Math.PI / 360), 0, 0, Math.sin(pose.yawDeg * Math.PI / 360)], address);
+    for (let b = 1; b < model.nbody; b++) {
+      let ancestor = b;
+      while (ancestor && ancestor !== body) ancestor = model.body_parentid[ancestor];
+      if (ancestor !== body) continue;
+      for (let j = model.body_jntadr[b]; j < model.body_jntadr[b] + model.body_jntnum[b]; j++) {
+        const from = model.jnt_dofadr[j], to = j + 1 < model.njnt ? model.jnt_dofadr[j + 1] : model.nv;
+        data.qvel.fill(0, from, to);
+      }
+    }
+    const routine = this.execution!.routine;
+    this.stopRoutine();
+    this.execution = new Execution(routine, this.robots[0].spec);
+    this.execution.run();
+    mj.mj_forward(model, data);
+    return true;
   }
 
   private applyArmTarget(i: number, command: RobotCommand) {
@@ -484,7 +540,8 @@ export class MatchRunner {
   /** Skills: stop early (RSC8). Records the Stop Time only if the team opted in before the match. */
   endEarly() {
     if (this.phase !== 'running') return;
-    if (this.execution) { this.stopRoutine(); return; }
+    if (this.execution && !this.codingSkills) { this.stopRoutine(); return; }
+    if (this.codingSkills) { this.stopRoutine(); this.paused = false; }
     if (this.setup.stopTimeOptIn) this.stopTime = Math.floor(this.timeRemaining); // whole seconds of time left
     this.beginSettling();
   }
@@ -500,7 +557,7 @@ export class MatchRunner {
     return true;
   }
 
-  requestLoad(team: Team) { return !this.execution && this.phase === 'running' && this.loader.request(team); }
+  requestLoad(team: Team) { return (!this.execution || this.codingSkills) && this.phase === 'running' && this.loader.request(team); }
 
   private beginSettling() { this.phase = 'settling'; this.settle = 0; }
 

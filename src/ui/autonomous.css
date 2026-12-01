@@ -84,3 +84,4 @@
 }
 .auto-field canvas[hidden] { display: none; }
 .auto-field canvas { aspect-ratio: 4 / 3; }
+.auto-editor textarea { box-sizing: border-box; width: 100%; min-height: 12rem; padding: .75rem; color: inherit; background: #101824; border: 1px solid #526076; border-radius: .4rem; font: .9rem/1.5 ui-monospace, monospace; }

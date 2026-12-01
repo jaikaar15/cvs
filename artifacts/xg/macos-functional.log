@@ -1,0 +1,12 @@
+# Selected verbatim GitHub Actions log lines; full run linked in evidence record.
+2026-12-01T05:06:37.2197220Z macOS
+2026-12-01T05:06:37.2197620Z 15.8.2
+2026-12-01T05:06:37.2199060Z Image: macos-15-arm64
+2026-12-01T05:06:39.2214570Z [command]/opt/homebrew/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +f00abccbb2c092d3548359257e45a1c27aba2b57:refs/remotes/pull/3/merge
+2026-12-01T05:06:40.7997840Z HEAD is now at f00abcc Merge eae7041a2f32665f8167f522839d8c24a3f838c7 into 963f154e9271d4b3103e07448d126675faeb19f0
+2026-12-01T05:06:40.8145790Z [command]/opt/homebrew/bin/git log -1 --format=%H
+2026-12-01T05:07:29.1262000Z robohive performance: 0.945 ms/step (nbody 124, nv 226, ncon 230) = 2.1x real time
+2026-12-01T05:13:10.1832150Z  Test Files  27 passed (27)
+2026-12-01T05:13:10.1832970Z       Tests  271 passed (271)
+2026-12-01T05:13:10.1834560Z    Duration  362.26s (transform 1.23s, setup 0ms, collect 4.72s, tests 699.98s, environment 4ms, prepare 1.95s)
+
