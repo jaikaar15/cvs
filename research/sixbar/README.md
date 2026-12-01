@@ -1,3 +1,5 @@
+> Historical research evidence at `53d14f47fea060716d0fcb222db3193b80356da6` / PR #7. On `feat/sixbar-app-prototype`, the same mechanism is integrated into the normal app as an explicitly labeled prototype; see [the app checkpoint](../../docs/qa/sixbar-app-checkpoint.md). The disabled-registry and production-unchanged statements below describe the earlier research checkpoint, not this review branch. Main retains its research gate.
+
 # Disabled six-bar linkage research
 
 This is a **disabled research checkpoint**, not a completed Coming Soon button or an identified competition robot. `src/robots/registry.ts` remains unchanged. Nothing under `research/` is imported by the production application or its native packager. The separate visual entry labels the dimensions and end effector as assumptions.

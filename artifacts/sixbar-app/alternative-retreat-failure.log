@@ -1,0 +1,26 @@
+{"phase":"start","time":0.2833333333333333,"pose":{"x":-4.2034637872586256e-8,"y":-0.6600546915144679,"heading":1.5707940620386582,"speed":0.000006779798522171767,"spin":6.409105959465616e-8},"arm":-0.00038087586840543705,"bag":[-0.15240000033286985,-0.15239999999999998,0.013948052477145532],"held":[true],"score":{"goal":null,"points":0}}
+{"phase":"preload-out","time":1.7833333333333319,"pose":{"x":5.907907374314407e-7,"y":-0.6653665539494393,"heading":1.5707751114733102,"speed":0.0005289582155667869,"spin":-0.00006387760224183481},"arm":-0.0001575145845259924,"bag":[-0.15240000053065014,-0.15239999999999998,0.013948052477145532],"held":[true],"score":{"goal":null,"points":0}}
+{"phase":"turn 180","time":10.166666666666751,"pose":{"x":-0.13168450241480295,"y":-0.7065173093517698,"heading":-3.13851197425369,"speed":0.000056805726724459984,"spin":-0.0000908814854355959},"arm":-0.00003801468613994825,"bag":[-0.17261802846311522,-0.1986153245543642,0.013948052504194956],"held":[false],"score":{"goal":null,"points":0}}
+{"phase":"turn 90","time":15.50000000000035,"pose":{"x":-0.15741043026356347,"y":-0.5598568793212224,"heading":1.5297651629464812,"speed":0.0036713905707845586,"spin":-0.024544064837174747},"arm":-0.000013020551030832873,"bag":[-0.12617274349537164,-0.16412895131736016,0.013948099934576803],"held":[false],"score":{"goal":null,"points":0}}
+{"phase":"acquire","time":16.933333333333653,"pose":{"x":-0.1526993001116794,"y":-0.4492121844532745,"heading":1.5290876802926927,"speed":0.000018426530068086388,"spin":-0.00007291569124501959},"arm":-0.00009422632771216307,"bag":[-0.12247045064794436,-0.16118146038898348,0.029001557609737837],"held":[false],"score":{"goal":null,"points":0}}
+{"phase":"carry","time":18.483333333333565,"pose":{"x":-0.15549962200635797,"y":-0.5182460853783081,"heading":1.5285654525316248,"speed":0.0005586872106002795,"spin":0.000003816899954485088},"arm":0.6502119371501134,"bag":[-0.1264434691643409,-0.1695834970774636,0.3397579937179827],"held":[true],"score":{"goal":null,"points":0}}
+{"phase":"turn 180","time":25.69999999999982,"pose":{"x":-0.17215045636028756,"y":-0.5358310621016372,"heading":1.6846313903127779,"speed":0.00023804813872328265,"spin":5.682896169178554e-7},"arm":0.653624835787253,"bag":[-0.2075316818214751,-0.19510929453917464,0.3436722570856548],"held":[true],"score":{"goal":null,"points":0}}
+/workspace/cvs-sixbar-app/scripts/.probe-sixbar-clearance.ts:35
+  if (!test()) throw new Error("drive/lift target not reached");
+                     ^
+
+Error: drive/lift target not reached
+    at until (/workspace/cvs-sixbar-app/scripts/.probe-sixbar-clearance.ts:13:126)
+    at /workspace/cvs-sixbar-app/scripts/.probe-sixbar-clearance.ts:21:28
+    at ViteNodeRunner.runModule (file:///workspace/cvs-perf/node_modules/vite-node/dist/client.mjs:397:4)
+    at ViteNodeRunner.directRequest (file:///workspace/cvs-perf/node_modules/vite-node/dist/client.mjs:375:3)
+    at ViteNodeRunner.cachedRequest (file:///workspace/cvs-perf/node_modules/vite-node/dist/client.mjs:189:11)
+    at ViteNodeRunner.executeFile (file:///workspace/cvs-perf/node_modules/vite-node/dist/client.mjs:162:10)
+    at CAC.run (file:///workspace/cvs-perf/node_modules/vite-node/dist/cli.mjs:102:28)
+
+Node.js v24.22.3
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

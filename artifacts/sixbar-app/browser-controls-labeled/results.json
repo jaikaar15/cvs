@@ -1,0 +1,13 @@
+{
+  "sourceCommit": "9b5921120db8ccb755a644a87c2e977a3e6c409b",
+  "browser": "156.0.8078.79",
+  "scope": "controls-only",
+  "status": "passed",
+  "results": [],
+  "errors": [],
+  "checks": [
+    "Team save/reload, cancel edit, Practice and Retry",
+    "Lift preset cancelled by manual input; pause freezes match",
+    "Normal Coding Skills six-bar entry, run/pause/resume/stop"
+  ]
+}

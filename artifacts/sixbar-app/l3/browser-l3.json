@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "sourceCommit": "ec69d1e68f517cd3de8037b19d6ed90147168a4d",
+  "url": "http://127.0.0.1:5191",
+  "browser": "156.0.8078.79",
+  "checks": [
+    "STM: real Shift-W pickup and C trigger; holds L3 for three further simulated seconds",
+    "Manual: real Shift-W pickup and early X tap queues one shot, then holds L3 for three further simulated seconds"
+  ],
+  "limitations": [
+    "Linux software-rendered Chromium at 900x700, low graphics; read-only runner telemetry used for timing input"
+  ],
+  "errors": []
+}
