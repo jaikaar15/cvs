@@ -1,0 +1,7 @@
+{"lane":30,"pose":{"x":-0.14069017276638998,"y":0.7625782211400092,"heading":0.00006930562421499962,"speed":0.00009190539383771337,"spin":0.00034103510203943946},"contacts":[["field:barrier-A-tube / robot:robohive-red:chassis:9",1183]]}
+{"lane":31,"pose":{"x":-0.13270336050316772,"y":0.760016527765547,"heading":-0.27977377316157404,"speed":0.0007603042206292329,"spin":0.0016424079625971474},"contacts":[["field:wall-structure-A / robot:robohive-red:chassis:0",1035],["field:barrier-A-tube / robot:robohive-red:chassis:9",515],["field:wall-structure-A / robot:robohive-red:chassis:18",77]]}
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

@@ -1,0 +1,12 @@
+{"c":{"gap":4,"heading":-84,"fps":60},"loaded":true,"launchPose":{"x":-1.0135799724080614,"y":-0.14701146453108058,"heading":-1.410831795172947,"speed":0.000018401925845271477,"spin":9.162647853578212e-7},"shots":1,"score":{"goal":"red-L3","points":12},"contacts":[]}
+{"c":{"gap":5,"heading":-84,"fps":60},"loaded":true,"launchPose":{"x":-1.0074661737523452,"y":-0.18263653513238295,"heading":-1.4823088155809554,"speed":0.00008911843819742787,"spin":-0.000009785164414124354},"shots":1,"score":{"goal":"red-L3","points":12},"contacts":[]}
+{"c":{"gap":6,"heading":-84,"fps":60},"loaded":true,"launchPose":{"x":-1.0074715958420593,"y":-0.2080212973683384,"heading":-1.482221395699182,"speed":0.00008933043739075651,"spin":-0.000009832858173824709},"shots":1,"score":{"goal":"red-L3","points":12},"contacts":[]}
+{"c":{"gap":5,"heading":-90,"fps":60},"loaded":true,"launchPose":{"x":-1.0291148431325021,"y":-0.18382389371958321,"heading":-1.5717831444666404,"speed":0.00001302967403383675,"spin":-1.2881069561167353e-8},"shots":1,"score":{"goal":"red-L2","points":6},"contacts":[]}
+{"c":{"gap":5,"heading":-78,"fps":60},"loaded":true,"launchPose":{"x":-1.0138898498036897,"y":-0.18465976147793725,"heading":-1.406305594923876,"speed":0.000014754968158190761,"spin":-0.000002644837185740823},"shots":1,"score":{"goal":"red-L3","points":12},"contacts":[]}
+{"c":{"gap":5,"heading":-84,"fps":30},"loaded":true,"launchPose":{"x":-1.007465591775727,"y":-0.18265324222872237,"heading":-1.4822367207018878,"speed":0.00008911312544955,"spin":-0.000009785260751175514},"shots":1,"score":{"goal":"red-L3","points":12},"contacts":[]}
+{"c":{"gap":5,"heading":-84,"fps":120},"loaded":true,"launchPose":{"x":-1.007466218304674,"y":-0.18263768829013535,"heading":-1.4823019865737446,"speed":0.000089127482992538,"spin":-0.0000097860360290816},"shots":1,"score":{"goal":"red-L3","points":12},"contacts":[]}
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

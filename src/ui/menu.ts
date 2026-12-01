@@ -166,7 +166,7 @@ export function showMainMenu(opts: MainMenuOptions): void {
     });
 
     if (isPractice(setup.mode) && setup.robots[0].robot === 'robohive') {
-      parts.push(radioGroup('Practice start', ['free', 'stm', 'l4'] as const, setup.drill ?? 'free',
+      parts.push(radioGroup('Practice start', ['free', 'stm', 'manual-l3', 'l4'] as const, setup.drill ?? 'free',
         v => v === 'free' ? { name: 'Free drive', line: 'Standard field start with unlimited loads.' }
           : { name: PRACTICE_DRILLS[v].name, line: PRACTICE_DRILLS[v].description },
         v => { setup.drill = v === 'free' ? undefined : v; renderOptions(); refreshFooter(); remember(); }));

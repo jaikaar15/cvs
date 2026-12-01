@@ -15,7 +15,7 @@ export type ModeId =
 export type Team = 'red' | 'blue';         // Team 1 uses the red driver station, Team 2 the blue one (GG1)
 export type DriverKind = 'player1' | 'player2' | 'ai' | 'remote';
 export type LoaderMode = 'realistic' | 'instant' | 'manual';
-export type PracticeDrill = 'stm' | 'l4';
+export type PracticeDrill = 'stm' | 'manual-l3' | 'l4';
 export const AI_PARTNER_ROBOT = 'flop';
 export type AiDifficulty = 'rookie' | 'regular' | 'world';
 

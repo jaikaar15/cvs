@@ -151,3 +151,35 @@ describe('fieldMjcf', () => {
     model.delete();
   });
 });
+
+it('leaves A-frame openings clear but retains real beam and hub contacts on both walls', async () => {
+  const mj = await loadMujoco();
+  const model = mj.MjModel.from_xml_string(`<mujoco><worldbody>${fieldMjcf()}
+    <body name="probe"><freejoint/><geom name="probe" type="sphere" size="${.1 * IN}" mass=".01"/></body>
+    </worldbody></mujoco>`);
+  const data = new mj.MjData(model);
+  try {
+    for (const sign of [1, -1]) {
+      const contactAt = (x: number, z: number) => {
+        data.qpos.set([sign * (-12 + x) * IN, sign * 35.5 * IN, z * IN, 1, 0, 0, 0]);
+        mj.mj_forward(model, data);
+        const names: string[] = [], list = data.contact;
+        for (let i = 0; i < list.size(); i++) {
+          const c = list.get(i)!;
+          for (const id of [c.geom1, c.geom2]) {
+            const name = mj.mj_id2name(model, mj.mjtObj.mjOBJ_GEOM.value, id) ?? '';
+            if (name.includes('wall-structure')) names.push(name);
+          }
+          c.delete?.();
+        }
+        list.delete?.();
+        return names;
+      };
+      expect(contactAt(2.8, 4), 'outside the sloping leg').toEqual([]);
+      expect(contactAt(.8, 3), 'open space between leg and centre brace').toEqual([]);
+      expect(contactAt(1.625, 3.25), 'diagonal leg').not.toEqual([]);
+      expect(contactAt(0, 3), 'centre brace').not.toEqual([]);
+      expect(contactAt(.4, 6.25), 'rail hub').not.toEqual([]);
+    }
+  } finally { data.delete(); model.delete(); }
+});

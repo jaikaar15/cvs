@@ -17,6 +17,7 @@ import type { RobotPhysicsSpec, RobotCommand } from '../robots/types';
 import { armPresetAngles, presetCommand, type ArmPreset } from './assist';
 import { Execution, NEUTRAL, type RobotPose } from '../autonomous/execution';
 import { scenarioSetup, validateRoutine, type Routine, type Scenario } from '../autonomous/model';
+import { ROBOHIVE } from '../robots/robohiveSpec';
 import { practiceDrill } from './practice';
 import { AI_PARTNER_ROBOT, defaultSetup, MODE_INFO, type MatchLiveState, type MatchResult, type MatchSetup, type RobotSlot, type Team } from './setup';
 
@@ -36,6 +37,7 @@ type Pose = { x: number; y: number; yawDeg: number };
 export function startPose(setup: MatchSetup, team: Team, scenario?: Scenario): Pose {
   const drill = scenario === 'pickup' ? 'stm' : practiceDrill(setup);
   if (drill === 'stm') return { x: 25 * IN, y: 29 * IN, yawDeg: 0 };
+  if (drill === 'manual-l3') return { x: -43 * IN, y: 4.2 * IN, yawDeg: -90 };
   if (drill === 'l4') return { x: 12 * IN, y: 20.5 * IN, yawDeg: -90 };
   if (!MODE_INFO[setup.mode].teamwork) return Field.SKILLS_ROBOT_START; // by the red pyramid (RSC3)
   return Field.ROBOT_STARTS[team]; // red = Team 1 (wall shared with the blue pyramid), blue = Team 2 (SG1)
@@ -46,6 +48,10 @@ export function scenarioBags(setup: MatchSetup, scenario?: Scenario): BagSpawn[]
   const bags: BagSpawn[] = source.map(bag => ({ ...bag }));
   if (scenario === 'pickup' || practiceDrill(setup) === 'stm') {
     Object.assign(bags.find(bag => bag.id === 'red-1')!, { x: 42 * IN, y: 29 * IN, z: 0.015, yawDeg: 90 });
+  }
+  if (practiceDrill(setup) === 'manual-l3') {
+    Object.assign(bags.find(bag => bag.id === 'red-1')!, { x: -43 * IN,
+      y: (4.2 - ROBOHIVE.ramp.foot[0][0] - 5) * IN, z: .015, yawDeg: 0 });
   }
   return bags;
 }
@@ -218,7 +224,7 @@ export class MatchRunner {
       }
       robotXmls.push(robotXml(spec, pose, i));
       actXmls.push(robotActuatorsXml(spec));
-      if (entry.preload && drill !== 'stm') {
+      if (entry.preload && drill !== 'stm' && drill !== 'manual-l3') {
         const t = (pose.yawDeg * Math.PI) / 180, [px, py, pz] = entry.preload.pos;
         preloads.push({ id: `preload-${slot.team}`, color: 'yellow', x: pose.x + px * Math.cos(t) - py * Math.sin(t), y: pose.y + px * Math.sin(t) + py * Math.cos(t), z: pz, yawDeg: pose.yawDeg + entry.preload.yawDeg });
       }
@@ -280,7 +286,7 @@ export class MatchRunner {
     this.phase = 'countdown';
     this.countdown = COUNTDOWN_SECONDS;
     this.elapsed = 0;
-    if (drill === 'stm' && !autonomous) this.setArmPreset(0, 'L3');
+    if ((drill === 'stm' || drill === 'manual-l3') && !autonomous) this.setArmPreset(0, 'L3');
     if (autonomous) this.robots[0].ctrl.autoIntake = false;
     this.lastScore = this.judge();
   }

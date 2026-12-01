@@ -188,11 +188,13 @@ export function createHud(): Hud {
     const drill = practiceDrill(s.setup), settings = getSettings();
     const hotkey = (key: 'preset4' | 'stow') => keyLabel(DEFAULT_HOTKEYS[key]);
     const stmKeys = effectiveKeymap(0, settings.keys).buttons.fUp?.map(keyLabel).join(' / ') || 'STM';
+    const fireKeys = effectiveKeymap(0, settings.keys).buttons.eDown?.map(keyLabel).join(' / ') || 'Fire';
     setText(drillTitle, drill ? PRACTICE_DRILLS[drill].name : 'Free practice');
-    const target = drill === 'stm' ? 'red-1' : 'preload-red';
-    const success = !!drill && s.score.perBag[target]?.goal === (drill === 'stm' ? 'red-L3' : 'L4-a');
+    const target = drill === 'stm' || drill === 'manual-l3' ? 'red-1' : 'preload-red';
+    const success = !!drill && s.score.perBag[target]?.goal === (drill === 'stm' || drill === 'manual-l3' ? 'red-L3' : 'L4-a');
     setText(drillHint, success ? 'Scored! Retry to repeat the drill.' : drill === 'stm'
       ? `Hold Shift for a gentle pickup. Release drive, then tap ${stmKeys} at the load zone.`
+      : drill === 'manual-l3' ? `Hold Shift for a gentle pickup, then stop. Wait for Ready and tap ${fireKeys} to fire. Keep the rear aimed at the middle of L3.`
       : drill === 'l4' ? `Hold Shift to approach the post, stop, then ${hotkey('preset4')} to throw. ${hotkey('stow')} lowers the arm to release the bag.`
       : 'Retry restores your starting field.');
     const message = s.stm?.[onlineTeam === 'blue' ? 1 : 0] ?? '';

@@ -85,3 +85,22 @@ it('STM explains an invalid start, waits for a bag, cancels on manual input and 
     expect(data.xpos[3 * ctrl.bodies.chassis] / IN).toBeGreaterThan(30);
   } finally { r.sim.dispose(); }
 }, 20000);
+
+it.each([30, 60, 120, 60])('manual L3 practice picks up, fires with X and holds L3 at %i FPS', async fps => {
+  const r = await drill('manual-l3');
+  const step = (seconds: number, keys: string[] = []) => {
+    for (let i = 0; i < Math.ceil(seconds * fps); i++) r.frame(1 / fps, [mapKeys(new Set(keys), PLAYER1_KEYS)]);
+  };
+  try {
+    step(2);
+    step(1.6, ['ShiftLeft', 'KeyW']);
+    step(1.8);
+    expect(r.robots[0].ctrl.loadedSlingshot).toBe(true);
+    step(.04, ['KeyX']);
+    step(3);
+    expect(r.robots[0].ctrl.shots).toBe(1);
+    expect(r.live().score.perBag['red-1']).toEqual({ goal: 'red-L3', points: 12 });
+    step(3);
+    expect(r.live().score.perBag['red-1']).toEqual({ goal: 'red-L3', points: 12 });
+  } finally { r.sim.dispose(); }
+}, 30000);
