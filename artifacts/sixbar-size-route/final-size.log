@@ -1,0 +1,7 @@
+{"time":0,"arm":0,"min":[-0.18542000000000003,-0.11049000000000002,0],"max":[0.31985771398355667,0.11049,0.2794],"span":[0.5052777139835567,0.22098,0.2794],"count":24,"extremes":[{"min":"robot:sixbar-red:chassis:2","max":"robot:sixbar-red:carrier:2"},{"min":"robot:sixbar-red:wheel:right-0","max":"robot:sixbar-red:wheel:left-1"},{"min":"robot:sixbar-red:wheel:left-0","max":"robot:sixbar-red:chassis:2"}],"inches":[19.892823385179398,8.700000000000001,11],"warnings":[]}
+{"time":0.2833333333333333,"arm":-0.0003829293483085234,"min":[-0.18572756113231295,-0.11048999999999999,-0.0001678414736315248],"max":[0.31975554844584625,0.11049000016330855,0.2792124296461875],"span":[0.5054831095781592,0.22098000016330854,0.279380271119819],"count":24,"extremes":[{"min":"robot:sixbar-red:chassis:2","max":"robot:sixbar-red:carrier:2"},{"min":"robot:sixbar-red:wheel:right-0","max":"robot:sixbar-red:wheel:left-1"},{"min":"robot:sixbar-red:wheel:left-0","max":"robot:sixbar-red:chassis:2"}],"inches":[19.900909825911782,8.700000006429471,10.99922327243382],"warnings":[]}
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

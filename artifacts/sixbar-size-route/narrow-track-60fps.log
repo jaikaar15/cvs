@@ -1,0 +1,219 @@
+
+ RUN  v3.2.4 /workspace/cvs-sixbar-app
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw +0, offset -0.5 in
+carry {
+  fps: 60,
+  goal: 'a',
+  yaw: 0,
+  carried: [ 0.29071171840693066, 0.3235271000792347, 0.3426330774946263 ]
+}
+floor-to-L4 {
+  fps: 60,
+  goal: 'a',
+  yaw: 0,
+  bag: [ 0.28937286701384995, 0.12232909641785673, 0.6235380572826468 ],
+  score: { goal: 'L4-a', points: 16 },
+  time: 14.982000000001673
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw +0, offset +0 in
+carry {
+  fps: 60,
+  goal: 'a',
+  yaw: 0,
+  carried: [ 0.30483004636102545, 0.3235837908415116, 0.34263424632355116 ]
+}
+floor-to-L4 {
+  fps: 60,
+  goal: 'a',
+  yaw: 0,
+  bag: [ 0.30469583681941276, 0.11944054017225252, 0.6235381923176357 ],
+  score: { goal: 'L4-a', points: 16 },
+  time: 15.016000000001684
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw +0, offset 0.5 in
+carry {
+  fps: 60,
+  goal: 'a',
+  yaw: 0,
+  carried: [ 0.3188950448515592, 0.32346096858728496, 0.34263706433615954 ]
+}
+floor-to-L4 {
+  fps: 60,
+  goal: 'a',
+  yaw: 0,
+  bag: [ 0.3218899799431363, 0.12270069436810253, 0.6235380576348922 ],
+  score: { goal: 'L4-a', points: 16 },
+  time: 14.982000000001673
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw 90, offset -0.5 in
+carry {
+  fps: 60,
+  goal: 'a',
+  yaw: 90,
+  carried: [ 0.2920401723314571, 0.33321523869683534, 0.3465540132862846 ]
+}
+floor-to-L4 {
+  fps: 60,
+  goal: 'a',
+  yaw: 90,
+  bag: [ 0.29210563929248073, 0.1257197258956589, 0.6235380548639252 ],
+  score: { goal: 'L4-a', points: 16 },
+  time: 15.000000000001679
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw 90, offset +0 in
+carry {
+  fps: 60,
+  goal: 'a',
+  yaw: 90,
+  carried: [ 0.30480077713427084, 0.3331627451126606, 0.3465513149535535 ]
+}
+floor-to-L4 {
+  fps: 60,
+  goal: 'a',
+  yaw: 90,
+  bag: [ 0.3047126980517091, 0.12499220056961861, 0.6235380548639254 ],
+  score: { goal: 'L4-a', points: 16 },
+  time: 15.016000000001684
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw 90, offset 0.5 in
+carry {
+  fps: 60,
+  goal: 'a',
+  yaw: 90,
+  carried: [ 0.317510666508269, 0.33318032830647293, 0.3465530203582351 ]
+}
+floor-to-L4 {
+  fps: 60,
+  goal: 'a',
+  yaw: 90,
+  bag: [ 0.31791598044322045, 0.12535897902220097, 0.623538054863925 ],
+  score: { goal: 'L4-a', points: 16 },
+  time: 15.000000000001679
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw +0, offset -0.5 in
+carry {
+  fps: 60,
+  goal: 'b',
+  yaw: 0,
+  carried: [ -0.31878109832459744, -0.3234728233865745, 0.34263688483293164 ]
+}
+floor-to-L4 {
+  fps: 60,
+  goal: 'b',
+  yaw: 0,
+  bag: [ -0.32112605675692396, -0.12220200830493104, 0.6235380576237262 ],
+  score: { goal: 'L4-b', points: 16 },
+  time: 14.982000000001673
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw +0, offset +0 in
+carry {
+  fps: 60,
+  goal: 'b',
+  yaw: 0,
+  carried: [ -0.30485175837011996, -0.3234841801755183, 0.34262909086269155 ]
+}
+floor-to-L4 {
+  fps: 60,
+  goal: 'b',
+  yaw: 0,
+  bag: [ -0.30523822636759773, -0.11956533699303945, 0.6235365725116909 ],
+  score: { goal: 'L4-b', points: 16 },
+  time: 15.03200000000169
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw +0, offset 0.5 in
+carry {
+  fps: 60,
+  goal: 'b',
+  yaw: 0,
+  carried: [ -0.29081990821243353, -0.3235212760785376, 0.3426338026761233 ]
+}
+floor-to-L4 {
+  fps: 60,
+  goal: 'b',
+  yaw: 0,
+  bag: [ -0.2885173630182676, -0.12292576194627165, 0.6235380571986243 ],
+  score: { goal: 'L4-b', points: 16 },
+  time: 14.982000000001673
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw 90, offset -0.5 in
+carry {
+  fps: 60,
+  goal: 'b',
+  yaw: 90,
+  carried: [ -0.31751068209268957, -0.33318032760674493, 0.3465530203578469 ]
+}
+floor-to-L4 {
+  fps: 60,
+  goal: 'b',
+  yaw: 90,
+  bag: [ -0.31764711844489757, -0.12551671792660402, 0.6235380548639252 ],
+  score: { goal: 'L4-b', points: 16 },
+  time: 15.000000000001679
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw 90, offset +0 in
+carry {
+  fps: 60,
+  goal: 'b',
+  yaw: 90,
+  carried: [ -0.3047992237525248, -0.33316274495353043, 0.3465513149533575 ]
+}
+floor-to-L4 {
+  fps: 60,
+  goal: 'b',
+  yaw: 90,
+  bag: [ -0.3047743259954786, -0.12531224872240965, 0.6235380548639252 ],
+  score: { goal: 'L4-b', points: 16 },
+  time: 15.016000000001684
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw 90, offset 0.5 in
+carry {
+  fps: 60,
+  goal: 'b',
+  yaw: 90,
+  carried: [ -0.29204017791778675, -0.3332152384542678, 0.3465540132888945 ]
+}
+floor-to-L4 {
+  fps: 60,
+  goal: 'b',
+  yaw: 90,
+  bag: [ -0.2921822022755906, -0.12566310356456717, 0.6235380548639254 ],
+  score: { goal: 'L4-b', points: 16 },
+  time: 15.000000000001679
+}
+
+ ✓ tests/sixbar-cycle.test.ts (36 tests | 24 skipped) 77122ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw +0, offset -0.5 in  7166ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw +0, offset +0 in  6573ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw +0, offset 0.5 in  6313ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw 90, offset -0.5 in  6863ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw 90, offset +0 in  6338ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw 90, offset 0.5 in  6438ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw +0, offset -0.5 in  6121ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw +0, offset +0 in  6320ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw +0, offset 0.5 in  6095ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw 90, offset -0.5 in  6339ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw 90, offset +0 in  6319ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw 90, offset 0.5 in  6235ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed | 24 skipped (36)
+   Start at  10:28:21
+   Duration  78.07s (transform 354ms, setup 0ms, collect 549ms, tests 77.12s, environment 0ms, prepare 135ms)
+
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

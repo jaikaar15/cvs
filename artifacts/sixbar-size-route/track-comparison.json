@@ -1,0 +1,32 @@
+{
+  "wide": {
+    "firstObstacleContact": {
+      "phase": "approach",
+      "t": 0.5000000000000003,
+      "arm": -0.0006886756232542049,
+      "robot": [
+        0.30553345601200893,
+        0.6853181919070966,
+        -6.71751616182145e-05
+      ],
+      "bag": [
+        0.29209999999999997,
+        0.30479999999999996,
+        0.013948052476877542
+      ],
+      "contacts": [
+        [
+          "robot:sixbar-research:wheel:left-0",
+          "bag:red-7:1"
+        ]
+      ]
+    },
+    "lastBagHeightM": 0.038252096480475166,
+    "maxChassisLateralDisplacementIn": 1.6249516038877578
+  },
+  "narrow": {
+    "firstObstacleContact": null,
+    "lastBagHeightM": 0.3408875491226582,
+    "maxChassisLateralDisplacementIn": 0.019243427347660255
+  }
+}

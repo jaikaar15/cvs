@@ -1,0 +1,208 @@
+{
+  "branch": "feat/sixbar-app-prototype",
+  "pullRequest": "https://github.com/jaikaar15/cvs/pull/9",
+  "reviewState": "draft; not merged or released",
+  "testedCommit": "14bcdd2e4dcc41b3ecad69befab5d743a96b9e6d",
+  "geometryCommit": "80f08b514959c50a11f79d469c856fd3a593ffd1",
+  "mainObserved": "9df158abdafbeb8218a32ed7e3acc6acc9740fa1",
+  "geometry": {
+    "status": "passes exact 20 x 11 x 15 inch start limits on both sides at spawn and after settling",
+    "oldLengthIn": 20.992823385179403,
+    "spawnInches": [
+      19.892823385179398,
+      8.700000000000001,
+      11
+    ],
+    "settledSoloInches": [
+      19.900909825911782,
+      8.700000006429471,
+      10.99922327243382
+    ],
+    "settledSkillsInches": [
+      19.90090987493042,
+      8.700000002642321,
+      10.999222873512188
+    ],
+    "collisionShapes": 24,
+    "oversizedCounterexampleIn": 20.1,
+    "unchangedWarningCheck": true,
+    "physicalBuildMeasurements": false
+  },
+  "functionalSuite": {
+    "command": "npx vitest run --maxWorkers=1 --minWorkers=1",
+    "testsPassed": 328,
+    "testsTotal": 328,
+    "filesPassed": 31,
+    "filesTotal": 31,
+    "durationSeconds": 1569.12,
+    "workerErrors": 0,
+    "log": "full-suite.log",
+    "strictPerformanceAssertionsEnabled": false
+  },
+  "normalHeadlessMatches": {
+    "passed": 6,
+    "sides": [
+      "a",
+      "b"
+    ],
+    "fps": [
+      30,
+      60,
+      120
+    ],
+    "ruleWarnings": "SG6 retained in all six normal matches"
+  },
+  "researchApproaches": {
+    "passed": 36,
+    "sides": [
+      "a",
+      "b"
+    ],
+    "fps": [
+      30,
+      60,
+      120
+    ],
+    "bagYawDegrees": [
+      0,
+      90
+    ],
+    "lateralOffsetsIn": [
+      -0.5,
+      0,
+      0.5
+    ]
+  },
+  "browserRuns": [
+    {
+      "artifactDirectory": "browser-precision",
+      "status": "passed",
+      "browser": "156.0.8078.79",
+      "pageErrors": [],
+      "matches": [
+        {
+          "side": "a",
+          "target": "skills-yellow-4",
+          "initialBags": 29,
+          "carryHeightM": 0.3513620567447937,
+          "carryContact": true,
+          "score": {
+            "goal": "L4-a",
+            "points": 16
+          },
+          "scoredAtSeconds": 51.099999999999234,
+          "endSeconds": 60.049999999998725,
+          "restartPoints": 0
+        },
+        {
+          "side": "b",
+          "target": "yellow-1",
+          "initialBags": 38,
+          "carryHeightM": 0.3511920182966378,
+          "carryContact": true,
+          "score": {
+            "goal": "L4-b",
+            "points": 16
+          },
+          "scoredAtSeconds": 51.6499999999992,
+          "endSeconds": 60.049999999998725,
+          "restartPoints": 0
+        }
+      ],
+      "checks": [
+        "Normal unseeded match layouts, real field bags and real keyboard only",
+        "Both goals retain score through full match and reset on results Retry",
+        "Team save/reload, cancel edit, Practice and Retry",
+        "Lift preset cancelled by manual input; pause freezes match",
+        "Normal Coding Skills six-bar entry, run/pause/resume/stop"
+      ]
+    },
+    {
+      "artifactDirectory": "browser-repeat",
+      "status": "passed",
+      "browser": "156.0.8078.79",
+      "pageErrors": [],
+      "matches": [
+        {
+          "side": "a",
+          "target": "skills-yellow-4",
+          "initialBags": 29,
+          "carryHeightM": 0.35120587932850594,
+          "carryContact": true,
+          "score": {
+            "goal": "L4-a",
+            "points": 16
+          },
+          "scoredAtSeconds": 42.299999999999734,
+          "endSeconds": 60.049999999998725,
+          "restartPoints": 0
+        },
+        {
+          "side": "b",
+          "target": "yellow-1",
+          "initialBags": 38,
+          "carryHeightM": 0.3511920182966378,
+          "carryContact": true,
+          "score": {
+            "goal": "L4-b",
+            "points": 16
+          },
+          "scoredAtSeconds": 51.6499999999992,
+          "endSeconds": 60.049999999998725,
+          "restartPoints": 0
+        }
+      ],
+      "checks": [
+        "Normal unseeded match layouts, real field bags and real keyboard only",
+        "Both goals retain score through full match and reset on results Retry",
+        "Team save/reload, cancel edit, Practice and Retry",
+        "Lift preset cancelled by manual input; pause freezes match",
+        "Normal Coding Skills six-bar entry, run/pause/resume/stop"
+      ]
+    }
+  ],
+  "completeKeyboardMatchesPassed": 4,
+  "completeKeyboardMatchesAttemptedWithFinalHarness": 4,
+  "savedPlanBrowser": {
+    "checksPassed": 5,
+    "errors": [],
+    "artifact": "saved-plans/browser-results.json"
+  },
+  "builds": {
+    "production": "passed on tested commit; final-build.log",
+    "researchTypescript": "passed; research-typescript.log",
+    "webBundleManifest": "web-build-manifest.json",
+    "nativePackage": "not built or signed"
+  },
+  "visualInspection": [
+    "browser-precision/a-field-bag-carried.png",
+    "browser-precision/a-scored.png",
+    "browser-precision/a-complete-match.png",
+    "browser-precision/b-field-bag-carried.png",
+    "browser-precision/b-scored.png",
+    "browser-precision/b-complete-match.png",
+    "browser-precision/team-controls.png",
+    "browser-precision/autonomous-stop.png",
+    "browser-repeat/b-scored.png"
+  ],
+  "contactEvidence": {
+    "counterfactual": "track-comparison.json",
+    "caveat": "WIDE_TRACK restores only wheel/rail width on compact intake; not the complete old commit. Old B-side retry passed once, so historical stall is intermittent and its sole cause is not proven."
+  },
+  "retainedFailures": [
+    "browser-candidate/results.json: first compact candidate ran out of match time before harness modifier fix",
+    "rejected-steeper-regressions.log: rejected geometry",
+    "rejected-short-scoop-regressions.log: rejected geometry",
+    "wide-track-regressions.log: rejected wider-track compact geometry",
+    "../sixbar-app/normal-browser-partial.log: prior old-build B-side stall"
+  ],
+  "limits": [
+    "Generic prototype with assumed dimensions, motor budget and intake; not a measured competition build.",
+    "Normal match result screens retain SG6 two-bag possession/plowing warnings; physical scoring is not a clean competition claim.",
+    "Bounded keyboard route passes do not establish universal approach reliability.",
+    "Last strict performance gate failed at 1.842x against unchanged >3x; not rerun here. Functional-suite incidental samples: Flop 0.747 ms/step (2.7x), RoboHive 1.028 ms/step (1.9x); not isolated benchmarks or release passes.",
+    "Official diagonal A-brace clearance remains unresolved; no blocked source fetch was retried.",
+    "Native macOS/WKWebView, USB hardware, packaged storage upgrade, signing and Sparkle updater remain unverified; offline Mac not retried."
+  ],
+  "releaseChanges": []
+}

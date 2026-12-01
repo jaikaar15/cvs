@@ -1,0 +1,805 @@
+
+ RUN  v3.2.4 /workspace/cvs-sixbar-app
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 30 FPS, bag yaw +0, offset -0.5 in
+carry {
+  fps: 30,
+  goal: 'a',
+  yaw: 0,
+  carried: [ 0.305137563308281, 0.29516856955753695, 0.01394805247714556 ]
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 30 FPS, bag yaw +0, offset +0 in
+carry {
+  fps: 30,
+  goal: 'a',
+  yaw: 0,
+  carried: [ 0.32030519247675826, 0.29134891726628825, 0.013948052477145544 ]
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 30 FPS, bag yaw +0, offset 0.5 in
+carry {
+  fps: 30,
+  goal: 'a',
+  yaw: 0,
+  carried: [ 0.3328101707810412, 0.2898006353216134, 0.013948052477145534 ]
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 30 FPS, bag yaw 90, offset -0.5 in
+carry {
+  fps: 30,
+  goal: 'a',
+  yaw: 90,
+  carried: [ 0.28055926525062624, 0.3131859289870116, 0.013948052477145536 ]
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 30 FPS, bag yaw 90, offset +0 in
+carry {
+  fps: 30,
+  goal: 'a',
+  yaw: 90,
+  carried: [ 0.302722146896278, 0.35273711446052103, 0.013948052477145517 ]
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 30 FPS, bag yaw 90, offset 0.5 in
+carry {
+  fps: 30,
+  goal: 'a',
+  yaw: 90,
+  carried: [ 0.31692918752946836, 0.30691855772547466, 0.013948052477145546 ]
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 30 FPS, bag yaw +0, offset -0.5 in
+carry {
+  fps: 30,
+  goal: 'b',
+  yaw: 0,
+  carried: [ -0.33238273317048467, -0.28966919228758625, 0.013948052477145536 ]
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 30 FPS, bag yaw +0, offset +0 in
+carry {
+  fps: 30,
+  goal: 'b',
+  yaw: 0,
+  carried: [ -0.32105451801885926, -0.29044148315041773, 0.013948052477145503 ]
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 30 FPS, bag yaw +0, offset 0.5 in
+carry {
+  fps: 30,
+  goal: 'b',
+  yaw: 0,
+  carried: [ -0.3059969506151908, -0.29427451091848983, 0.013948052477145534 ]
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 30 FPS, bag yaw 90, offset -0.5 in
+carry {
+  fps: 30,
+  goal: 'b',
+  yaw: 90,
+  carried: [ -0.3164165025282227, -0.3075029965182944, 0.013948052477145487 ]
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 30 FPS, bag yaw 90, offset +0 in
+carry {
+  fps: 30,
+  goal: 'b',
+  yaw: 90,
+  carried: [ -0.39597482741997664, -0.25966913753801263, 0.013948052477145555 ]
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 30 FPS, bag yaw 90, offset 0.5 in
+carry {
+  fps: 30,
+  goal: 'b',
+  yaw: 90,
+  carried: [ -0.2804190838664355, -0.31393511060479573, 0.0139480524771455 ]
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw +0, offset -0.5 in
+carry {
+  fps: 60,
+  goal: 'a',
+  yaw: 0,
+  carried: [ 0.305137563308281, 0.29516856955753695, 0.01394805247714556 ]
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw +0, offset +0 in
+carry {
+  fps: 60,
+  goal: 'a',
+  yaw: 0,
+  carried: [ 0.32030519247675826, 0.29134891726628825, 0.013948052477145544 ]
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw +0, offset 0.5 in
+carry {
+  fps: 60,
+  goal: 'a',
+  yaw: 0,
+  carried: [ 0.3328101707810412, 0.2898006353216134, 0.013948052477145534 ]
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw 90, offset -0.5 in
+carry {
+  fps: 60,
+  goal: 'a',
+  yaw: 90,
+  carried: [ 0.28055926525062624, 0.3131859289870116, 0.013948052477145536 ]
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw 90, offset +0 in
+carry {
+  fps: 60,
+  goal: 'a',
+  yaw: 90,
+  carried: [ 0.302722146896278, 0.35273711446052103, 0.013948052477145517 ]
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw 90, offset 0.5 in
+carry {
+  fps: 60,
+  goal: 'a',
+  yaw: 90,
+  carried: [ 0.31692918752946836, 0.30691855772547466, 0.013948052477145546 ]
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw +0, offset -0.5 in
+carry {
+  fps: 60,
+  goal: 'b',
+  yaw: 0,
+  carried: [ -0.33238273317048467, -0.28966919228758625, 0.013948052477145536 ]
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw +0, offset +0 in
+carry {
+  fps: 60,
+  goal: 'b',
+  yaw: 0,
+  carried: [ -0.32105451801885926, -0.29044148315041773, 0.013948052477145503 ]
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw +0, offset 0.5 in
+carry {
+  fps: 60,
+  goal: 'b',
+  yaw: 0,
+  carried: [ -0.3059969506151908, -0.29427451091848983, 0.013948052477145534 ]
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw 90, offset -0.5 in
+carry {
+  fps: 60,
+  goal: 'b',
+  yaw: 90,
+  carried: [ -0.3164165025282227, -0.3075029965182944, 0.013948052477145487 ]
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw 90, offset +0 in
+carry {
+  fps: 60,
+  goal: 'b',
+  yaw: 90,
+  carried: [ -0.39597482742189677, -0.25966913753684934, 0.013948052477145553 ]
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw 90, offset 0.5 in
+carry {
+  fps: 60,
+  goal: 'b',
+  yaw: 90,
+  carried: [ -0.2804190838664355, -0.31393511060479573, 0.0139480524771455 ]
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 120 FPS, bag yaw +0, offset -0.5 in
+carry {
+  fps: 120,
+  goal: 'a',
+  yaw: 0,
+  carried: [ 0.305137563308281, 0.29516856955753695, 0.01394805247714556 ]
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 120 FPS, bag yaw +0, offset +0 in
+carry {
+  fps: 120,
+  goal: 'a',
+  yaw: 0,
+  carried: [ 0.32030519247675826, 0.29134891726628825, 0.013948052477145544 ]
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 120 FPS, bag yaw +0, offset 0.5 in
+carry {
+  fps: 120,
+  goal: 'a',
+  yaw: 0,
+  carried: [ 0.3328101707810412, 0.2898006353216134, 0.013948052477145534 ]
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 120 FPS, bag yaw 90, offset -0.5 in
+carry {
+  fps: 120,
+  goal: 'a',
+  yaw: 90,
+  carried: [ 0.28055926525062624, 0.3131859289870116, 0.013948052477145536 ]
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 120 FPS, bag yaw 90, offset +0 in
+carry {
+  fps: 120,
+  goal: 'a',
+  yaw: 90,
+  carried: [ 0.302722146896278, 0.35273711446052103, 0.013948052477145517 ]
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 120 FPS, bag yaw 90, offset 0.5 in
+carry {
+  fps: 120,
+  goal: 'a',
+  yaw: 90,
+  carried: [ 0.31692918752946836, 0.30691855772547466, 0.013948052477145546 ]
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 120 FPS, bag yaw +0, offset -0.5 in
+carry {
+  fps: 120,
+  goal: 'b',
+  yaw: 0,
+  carried: [ -0.33238273317048467, -0.28966919228758625, 0.013948052477145536 ]
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 120 FPS, bag yaw +0, offset +0 in
+carry {
+  fps: 120,
+  goal: 'b',
+  yaw: 0,
+  carried: [ -0.32105451801885926, -0.29044148315041773, 0.013948052477145503 ]
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 120 FPS, bag yaw +0, offset 0.5 in
+carry {
+  fps: 120,
+  goal: 'b',
+  yaw: 0,
+  carried: [ -0.3059969506151908, -0.29427451091848983, 0.013948052477145534 ]
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 120 FPS, bag yaw 90, offset -0.5 in
+carry {
+  fps: 120,
+  goal: 'b',
+  yaw: 90,
+  carried: [ -0.3164165025282227, -0.3075029965182944, 0.013948052477145487 ]
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 120 FPS, bag yaw 90, offset +0 in
+carry {
+  fps: 120,
+  goal: 'b',
+  yaw: 90,
+  carried: [ -0.39597482742279944, -0.259669137536302, 0.013948052477145548 ]
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 120 FPS, bag yaw 90, offset 0.5 in
+carry {
+  fps: 120,
+  goal: 'b',
+  yaw: 90,
+  carried: [ -0.2804190838664355, -0.31393511060479573, 0.0139480524771455 ]
+}
+
+ ❯ tests/sixbar-cycle.test.ts (36 tests | 36 failed) 87379ms
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 30 FPS, bag yaw +0, offset -0.5 in 3279ms
+     → expected 0.01394805247714556 to be greater than 0.15
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 30 FPS, bag yaw +0, offset +0 in 2210ms
+     → expected 0.013948052477145544 to be greater than 0.15
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 30 FPS, bag yaw +0, offset 0.5 in 2246ms
+     → expected 0.013948052477145534 to be greater than 0.15
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 30 FPS, bag yaw 90, offset -0.5 in 2111ms
+     → expected 0.013948052477145536 to be greater than 0.15
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 30 FPS, bag yaw 90, offset +0 in 2120ms
+     → expected 0.013948052477145517 to be greater than 0.15
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 30 FPS, bag yaw 90, offset 0.5 in 2268ms
+     → expected 0.013948052477145546 to be greater than 0.15
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 30 FPS, bag yaw +0, offset -0.5 in 2615ms
+     → expected 0.013948052477145536 to be greater than 0.15
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 30 FPS, bag yaw +0, offset +0 in 2758ms
+     → expected 0.013948052477145503 to be greater than 0.15
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 30 FPS, bag yaw +0, offset 0.5 in 2611ms
+     → expected 0.013948052477145534 to be greater than 0.15
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 30 FPS, bag yaw 90, offset -0.5 in 2350ms
+     → expected 0.013948052477145487 to be greater than 0.15
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 30 FPS, bag yaw 90, offset +0 in 2951ms
+     → expected 0.013948052477145555 to be greater than 0.15
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 30 FPS, bag yaw 90, offset 0.5 in 2424ms
+     → expected 0.0139480524771455 to be greater than 0.15
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw +0, offset -0.5 in 2616ms
+     → expected 0.01394805247714556 to be greater than 0.15
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw +0, offset +0 in 2365ms
+     → expected 0.013948052477145544 to be greater than 0.15
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw +0, offset 0.5 in 2214ms
+     → expected 0.013948052477145534 to be greater than 0.15
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw 90, offset -0.5 in 2084ms
+     → expected 0.013948052477145536 to be greater than 0.15
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw 90, offset +0 in 2403ms
+     → expected 0.013948052477145517 to be greater than 0.15
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw 90, offset 0.5 in 2274ms
+     → expected 0.013948052477145546 to be greater than 0.15
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw +0, offset -0.5 in 2391ms
+     → expected 0.013948052477145536 to be greater than 0.15
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw +0, offset +0 in 2344ms
+     → expected 0.013948052477145503 to be greater than 0.15
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw +0, offset 0.5 in 2308ms
+     → expected 0.013948052477145534 to be greater than 0.15
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw 90, offset -0.5 in 2376ms
+     → expected 0.013948052477145487 to be greater than 0.15
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw 90, offset +0 in 2443ms
+     → expected 0.013948052477145553 to be greater than 0.15
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw 90, offset 0.5 in 2544ms
+     → expected 0.0139480524771455 to be greater than 0.15
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 120 FPS, bag yaw +0, offset -0.5 in 2471ms
+     → expected 0.01394805247714556 to be greater than 0.15
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 120 FPS, bag yaw +0, offset +0 in 2622ms
+     → expected 0.013948052477145544 to be greater than 0.15
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 120 FPS, bag yaw +0, offset 0.5 in 2402ms
+     → expected 0.013948052477145534 to be greater than 0.15
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 120 FPS, bag yaw 90, offset -0.5 in 2482ms
+     → expected 0.013948052477145536 to be greater than 0.15
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 120 FPS, bag yaw 90, offset +0 in 3010ms
+     → expected 0.013948052477145517 to be greater than 0.15
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 120 FPS, bag yaw 90, offset 0.5 in 3055ms
+     → expected 0.013948052477145546 to be greater than 0.15
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 120 FPS, bag yaw +0, offset -0.5 in 2802ms
+     → expected 0.013948052477145536 to be greater than 0.15
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 120 FPS, bag yaw +0, offset +0 in 2514ms
+     → expected 0.013948052477145503 to be greater than 0.15
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 120 FPS, bag yaw +0, offset 0.5 in 1943ms
+     → expected 0.013948052477145534 to be greater than 0.15
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 120 FPS, bag yaw 90, offset -0.5 in 2024ms
+     → expected 0.013948052477145487 to be greater than 0.15
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 120 FPS, bag yaw 90, offset +0 in 1861ms
+     → expected 0.013948052477145548 to be greater than 0.15
+   × six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 120 FPS, bag yaw 90, offset 0.5 in 1888ms
+     → expected 0.0139480524771455 to be greater than 0.15
+stdout | tests/sixbar-research.test.ts > disabled six-bar research > lifts a real bag with two closed pin loops and a level carrier
+{
+  start: 0.02536522232583867,
+  z: 0.013948052477145567,
+  up: 0.9999997470065695,
+  arm: 1.324126840444929,
+  joints: [
+    1.3240926745382378,
+    -1.3240992232916087,
+    1.32402273477735,
+    -1.3246095440115389
+  ]
+}
+
+stdout | tests/sixbar-research.test.ts > physically places and holds L4-'a' at 30 FPS
+L4 placement {
+  fps: 30,
+  goal: 'a',
+  pose: [ 0.30321648785413735, 0.42283854737268545, -0.00008527671366210835 ],
+  arm: 1.3906018119116244,
+  bag: [ 0.2823031109457254, 0.29899094740522975, 0.013948052477145544 ],
+  points: 0,
+  contacts: [
+    [ 'field:floor', 'bag:research:0' ],
+    [ 'field:floor', 'bag:research:0' ],
+    [ 'field:floor', 'bag:research:0' ],
+    [ 'field:floor', 'bag:research:0' ],
+    [ 'field:floor', 'bag:research:1' ],
+    [ 'field:floor', 'bag:research:1' ],
+    [ 'field:floor', 'bag:research:1' ],
+    [ 'field:floor', 'bag:research:1' ],
+    [ 'field:floor', 'bag:research:2' ],
+    [ 'field:floor', 'bag:research:2' ],
+    [ 'field:floor', 'bag:research:2' ],
+    [ 'field:floor', 'bag:research:2' ]
+  ]
+}
+
+stdout | tests/sixbar-research.test.ts > physically places and holds L4-'b' at 30 FPS
+L4 placement {
+  fps: 30,
+  goal: 'b',
+  pose: [ -0.3093721247169814, -0.4297048985623249, -0.00008520816471997184 ],
+  arm: 1.3887935206447386,
+  bag: [ -0.4089740848415355, -0.21454188714465156, 0.01394805247678131 ],
+  points: 0,
+  contacts: [
+    [ 'field:floor', 'bag:research:0' ],
+    [ 'field:floor', 'bag:research:0' ],
+    [ 'field:floor', 'bag:research:0' ],
+    [ 'field:floor', 'bag:research:0' ],
+    [ 'field:L4-b-base', 'bag:research:0' ],
+    [ 'field:floor', 'bag:research:1' ],
+    [ 'field:floor', 'bag:research:1' ],
+    [ 'field:floor', 'bag:research:1' ],
+    [ 'field:floor', 'bag:research:1' ],
+    [ 'field:floor', 'bag:research:2' ],
+    [ 'field:floor', 'bag:research:2' ],
+    [ 'field:floor', 'bag:research:2' ],
+    [ 'field:floor', 'bag:research:2' ]
+  ]
+}
+
+stdout | tests/sixbar-research.test.ts > physically places and holds L4-'a' at 60 FPS
+L4 placement {
+  fps: 60,
+  goal: 'a',
+  pose: [ 0.3033122858926795, 0.42352736190031204, -0.00008454182048212414 ],
+  arm: 1.3711144491532252,
+  bag: [ 0.2817102694484387, 0.2996956867282508, 0.013948052477145517 ],
+  points: 0,
+  contacts: [
+    [ 'field:floor', 'bag:research:0' ],
+    [ 'field:floor', 'bag:research:0' ],
+    [ 'field:floor', 'bag:research:0' ],
+    [ 'field:floor', 'bag:research:0' ],
+    [ 'field:floor', 'bag:research:1' ],
+    [ 'field:floor', 'bag:research:1' ],
+    [ 'field:floor', 'bag:research:1' ],
+    [ 'field:floor', 'bag:research:1' ],
+    [ 'field:floor', 'bag:research:2' ],
+    [ 'field:floor', 'bag:research:2' ],
+    [ 'field:floor', 'bag:research:2' ],
+    [ 'field:floor', 'bag:research:2' ]
+  ]
+}
+
+stdout | tests/sixbar-research.test.ts > physically places and holds L4-'b' at 60 FPS
+L4 placement {
+  fps: 60,
+  goal: 'b',
+  pose: [ -0.30936947433095346, -0.4294379119365302, -0.0000852081648671005 ],
+  arm: 1.3887935206440225,
+  bag: [ -0.4089242640130031, -0.21461671031229757, 0.013948052477864048 ],
+  points: 0,
+  contacts: [
+    [ 'field:floor', 'bag:research:0' ],
+    [ 'field:floor', 'bag:research:0' ],
+    [ 'field:floor', 'bag:research:0' ],
+    [ 'field:floor', 'bag:research:0' ],
+    [ 'field:L4-b-base', 'bag:research:0' ],
+    [ 'field:floor', 'bag:research:1' ],
+    [ 'field:floor', 'bag:research:1' ],
+    [ 'field:floor', 'bag:research:1' ],
+    [ 'field:floor', 'bag:research:1' ],
+    [ 'field:floor', 'bag:research:2' ],
+    [ 'field:floor', 'bag:research:2' ],
+    [ 'field:floor', 'bag:research:2' ],
+    [ 'field:floor', 'bag:research:2' ]
+  ]
+}
+
+stdout | tests/sixbar-research.test.ts > physically places and holds L4-'a' at 120 FPS
+L4 placement {
+  fps: 120,
+  goal: 'a',
+  pose: [ 0.3033122858926795, 0.42352736190031204, -0.00008454182048212414 ],
+  arm: 1.3711144491532252,
+  bag: [ 0.2817102694484387, 0.2996956867282508, 0.013948052477145517 ],
+  points: 0,
+  contacts: [
+    [ 'field:floor', 'bag:research:0' ],
+    [ 'field:floor', 'bag:research:0' ],
+    [ 'field:floor', 'bag:research:0' ],
+    [ 'field:floor', 'bag:research:0' ],
+    [ 'field:floor', 'bag:research:1' ],
+    [ 'field:floor', 'bag:research:1' ],
+    [ 'field:floor', 'bag:research:1' ],
+    [ 'field:floor', 'bag:research:1' ],
+    [ 'field:floor', 'bag:research:2' ],
+    [ 'field:floor', 'bag:research:2' ],
+    [ 'field:floor', 'bag:research:2' ],
+    [ 'field:floor', 'bag:research:2' ]
+  ]
+}
+
+stdout | tests/sixbar-research.test.ts > physically places and holds L4-'b' at 120 FPS
+L4 placement {
+  fps: 120,
+  goal: 'b',
+  pose: [
+    -0.3087829281506984,
+    -0.43829176149684557,
+    -0.00008479909225145036
+  ],
+  arm: 1.3779624197064877,
+  bag: [ -0.39779240631606877, -0.2293180647490258, 0.013948052400289516 ],
+  points: 0,
+  contacts: [
+    [ 'field:floor', 'bag:research:0' ],
+    [ 'field:floor', 'bag:research:0' ],
+    [ 'field:floor', 'bag:research:0' ],
+    [ 'field:floor', 'bag:research:0' ],
+    [ 'field:L4-b-base', 'bag:research:0' ],
+    [ 'field:floor', 'bag:research:1' ],
+    [ 'field:floor', 'bag:research:1' ],
+    [ 'field:floor', 'bag:research:1' ],
+    [ 'field:floor', 'bag:research:1' ],
+    [ 'field:floor', 'bag:research:2' ],
+    [ 'field:floor', 'bag:research:2' ],
+    [ 'field:floor', 'bag:research:2' ],
+    [ 'field:floor', 'bag:research:2' ]
+  ]
+}
+
+stdout | tests/sixbar-research.test.ts > picks a floor bag at yaw 0 with normal drive/intake/lift commands
+floor pickup { yaw: 0, z: 0.01394805247726365 }
+
+stdout | tests/sixbar-research.test.ts > picks a floor bag at yaw 90 with normal drive/intake/lift commands
+floor pickup { yaw: 90, z: 0.013948052477144434 }
+
+ ❯ tests/sixbar-research.test.ts (10 tests | 9 failed) 4238ms
+   ✓ disabled six-bar research > labels the integrated generic robot as a prototype 2ms
+   × disabled six-bar research > lifts a real bag with two closed pin loops and a level carrier 297ms
+     → expected 0.013948052477145567 to be greater than 0.61
+   × physically places and holds L4-'a' at 30 FPS 630ms
+     → expected null to be 'L4-a' // Object.is equality
+   × physically places and holds L4-'b' at 30 FPS 596ms
+     → expected null to be 'L4-b' // Object.is equality
+   × physically places and holds L4-'a' at 60 FPS 589ms
+     → expected null to be 'L4-a' // Object.is equality
+   × physically places and holds L4-'b' at 60 FPS 508ms
+     → expected null to be 'L4-b' // Object.is equality
+   × physically places and holds L4-'a' at 120 FPS 468ms
+     → expected null to be 'L4-a' // Object.is equality
+   × physically places and holds L4-'b' at 120 FPS 550ms
+     → expected null to be 'L4-b' // Object.is equality
+   × picks a floor bag at yaw 0 with normal drive/intake/lift commands 131ms
+     → expected 0.01394805247726365 to be greater than 0.1
+   × picks a floor bag at yaw 90 with normal drive/intake/lift commands 333ms
+     → expected 0.013948052477144434 to be greater than 0.1
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 45 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 30 FPS, bag yaw +0, offset -0.5 in
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw +0, offset -0.5 in
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 120 FPS, bag yaw +0, offset -0.5 in
+AssertionError: expected 0.01394805247714556 to be greater than 0.15
+ ❯ tests/sixbar-cycle.test.ts:28:87
+     26|    step(.2,[]);step(1.4,['ShiftLeft','KeyW','KeyQ']);step(.5,['KeyQ'])…
+     27|    lift(.65);step(.4,['ShiftLeft','KeyS','KeyQ']);step(.4,['ShiftLeft'…
+     28|    const carried=pos();console.log('carry',{fps,goal,yaw,carried});exp…
+       |                                                                                       ^
+     29|    lift(1.37);
+     30|    for(let t=0;t<8&&side*sim.data.xpos[ch*3+1]>13.5*IN;t+=1/fps)step(1…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/45]⎯
+
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 30 FPS, bag yaw +0, offset +0 in
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw +0, offset +0 in
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 120 FPS, bag yaw +0, offset +0 in
+AssertionError: expected 0.013948052477145544 to be greater than 0.15
+ ❯ tests/sixbar-cycle.test.ts:28:87
+     26|    step(.2,[]);step(1.4,['ShiftLeft','KeyW','KeyQ']);step(.5,['KeyQ'])…
+     27|    lift(.65);step(.4,['ShiftLeft','KeyS','KeyQ']);step(.4,['ShiftLeft'…
+     28|    const carried=pos();console.log('carry',{fps,goal,yaw,carried});exp…
+       |                                                                                       ^
+     29|    lift(1.37);
+     30|    for(let t=0;t<8&&side*sim.data.xpos[ch*3+1]>13.5*IN;t+=1/fps)step(1…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/45]⎯
+
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 30 FPS, bag yaw +0, offset 0.5 in
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 30 FPS, bag yaw +0, offset 0.5 in
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw +0, offset 0.5 in
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw +0, offset 0.5 in
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 120 FPS, bag yaw +0, offset 0.5 in
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 120 FPS, bag yaw +0, offset 0.5 in
+AssertionError: expected 0.013948052477145534 to be greater than 0.15
+ ❯ tests/sixbar-cycle.test.ts:28:87
+     26|    step(.2,[]);step(1.4,['ShiftLeft','KeyW','KeyQ']);step(.5,['KeyQ'])…
+     27|    lift(.65);step(.4,['ShiftLeft','KeyS','KeyQ']);step(.4,['ShiftLeft'…
+     28|    const carried=pos();console.log('carry',{fps,goal,yaw,carried});exp…
+       |                                                                                       ^
+     29|    lift(1.37);
+     30|    for(let t=0;t<8&&side*sim.data.xpos[ch*3+1]>13.5*IN;t+=1/fps)step(1…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/45]⎯
+
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 30 FPS, bag yaw 90, offset -0.5 in
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 30 FPS, bag yaw +0, offset -0.5 in
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw 90, offset -0.5 in
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw +0, offset -0.5 in
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 120 FPS, bag yaw 90, offset -0.5 in
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 120 FPS, bag yaw +0, offset -0.5 in
+AssertionError: expected 0.013948052477145536 to be greater than 0.15
+ ❯ tests/sixbar-cycle.test.ts:28:87
+     26|    step(.2,[]);step(1.4,['ShiftLeft','KeyW','KeyQ']);step(.5,['KeyQ'])…
+     27|    lift(.65);step(.4,['ShiftLeft','KeyS','KeyQ']);step(.4,['ShiftLeft'…
+     28|    const carried=pos();console.log('carry',{fps,goal,yaw,carried});exp…
+       |                                                                                       ^
+     29|    lift(1.37);
+     30|    for(let t=0;t<8&&side*sim.data.xpos[ch*3+1]>13.5*IN;t+=1/fps)step(1…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/45]⎯
+
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 30 FPS, bag yaw 90, offset +0 in
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw 90, offset +0 in
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 120 FPS, bag yaw 90, offset +0 in
+AssertionError: expected 0.013948052477145517 to be greater than 0.15
+ ❯ tests/sixbar-cycle.test.ts:28:87
+     26|    step(.2,[]);step(1.4,['ShiftLeft','KeyW','KeyQ']);step(.5,['KeyQ'])…
+     27|    lift(.65);step(.4,['ShiftLeft','KeyS','KeyQ']);step(.4,['ShiftLeft'…
+     28|    const carried=pos();console.log('carry',{fps,goal,yaw,carried});exp…
+       |                                                                                       ^
+     29|    lift(1.37);
+     30|    for(let t=0;t<8&&side*sim.data.xpos[ch*3+1]>13.5*IN;t+=1/fps)step(1…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/45]⎯
+
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 30 FPS, bag yaw 90, offset 0.5 in
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw 90, offset 0.5 in
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 120 FPS, bag yaw 90, offset 0.5 in
+AssertionError: expected 0.013948052477145546 to be greater than 0.15
+ ❯ tests/sixbar-cycle.test.ts:28:87
+     26|    step(.2,[]);step(1.4,['ShiftLeft','KeyW','KeyQ']);step(.5,['KeyQ'])…
+     27|    lift(.65);step(.4,['ShiftLeft','KeyS','KeyQ']);step(.4,['ShiftLeft'…
+     28|    const carried=pos();console.log('carry',{fps,goal,yaw,carried});exp…
+       |                                                                                       ^
+     29|    lift(1.37);
+     30|    for(let t=0;t<8&&side*sim.data.xpos[ch*3+1]>13.5*IN;t+=1/fps)step(1…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/45]⎯
+
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 30 FPS, bag yaw +0, offset +0 in
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw +0, offset +0 in
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 120 FPS, bag yaw +0, offset +0 in
+AssertionError: expected 0.013948052477145503 to be greater than 0.15
+ ❯ tests/sixbar-cycle.test.ts:28:87
+     26|    step(.2,[]);step(1.4,['ShiftLeft','KeyW','KeyQ']);step(.5,['KeyQ'])…
+     27|    lift(.65);step(.4,['ShiftLeft','KeyS','KeyQ']);step(.4,['ShiftLeft'…
+     28|    const carried=pos();console.log('carry',{fps,goal,yaw,carried});exp…
+       |                                                                                       ^
+     29|    lift(1.37);
+     30|    for(let t=0;t<8&&side*sim.data.xpos[ch*3+1]>13.5*IN;t+=1/fps)step(1…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/45]⎯
+
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 30 FPS, bag yaw 90, offset -0.5 in
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw 90, offset -0.5 in
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 120 FPS, bag yaw 90, offset -0.5 in
+AssertionError: expected 0.013948052477145487 to be greater than 0.15
+ ❯ tests/sixbar-cycle.test.ts:28:87
+     26|    step(.2,[]);step(1.4,['ShiftLeft','KeyW','KeyQ']);step(.5,['KeyQ'])…
+     27|    lift(.65);step(.4,['ShiftLeft','KeyS','KeyQ']);step(.4,['ShiftLeft'…
+     28|    const carried=pos();console.log('carry',{fps,goal,yaw,carried});exp…
+       |                                                                                       ^
+     29|    lift(1.37);
+     30|    for(let t=0;t<8&&side*sim.data.xpos[ch*3+1]>13.5*IN;t+=1/fps)step(1…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/45]⎯
+
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 30 FPS, bag yaw 90, offset +0 in
+AssertionError: expected 0.013948052477145555 to be greater than 0.15
+ ❯ tests/sixbar-cycle.test.ts:28:87
+     26|    step(.2,[]);step(1.4,['ShiftLeft','KeyW','KeyQ']);step(.5,['KeyQ'])…
+     27|    lift(.65);step(.4,['ShiftLeft','KeyS','KeyQ']);step(.4,['ShiftLeft'…
+     28|    const carried=pos();console.log('carry',{fps,goal,yaw,carried});exp…
+       |                                                                                       ^
+     29|    lift(1.37);
+     30|    for(let t=0;t<8&&side*sim.data.xpos[ch*3+1]>13.5*IN;t+=1/fps)step(1…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/45]⎯
+
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 30 FPS, bag yaw 90, offset 0.5 in
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw 90, offset 0.5 in
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 120 FPS, bag yaw 90, offset 0.5 in
+AssertionError: expected 0.0139480524771455 to be greater than 0.15
+ ❯ tests/sixbar-cycle.test.ts:28:87
+     26|    step(.2,[]);step(1.4,['ShiftLeft','KeyW','KeyQ']);step(.5,['KeyQ'])…
+     27|    lift(.65);step(.4,['ShiftLeft','KeyS','KeyQ']);step(.4,['ShiftLeft'…
+     28|    const carried=pos();console.log('carry',{fps,goal,yaw,carried});exp…
+       |                                                                                       ^
+     29|    lift(1.37);
+     30|    for(let t=0;t<8&&side*sim.data.xpos[ch*3+1]>13.5*IN;t+=1/fps)step(1…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/45]⎯
+
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw 90, offset +0 in
+AssertionError: expected 0.013948052477145553 to be greater than 0.15
+ ❯ tests/sixbar-cycle.test.ts:28:87
+     26|    step(.2,[]);step(1.4,['ShiftLeft','KeyW','KeyQ']);step(.5,['KeyQ'])…
+     27|    lift(.65);step(.4,['ShiftLeft','KeyS','KeyQ']);step(.4,['ShiftLeft'…
+     28|    const carried=pos();console.log('carry',{fps,goal,yaw,carried});exp…
+       |                                                                                       ^
+     29|    lift(1.37);
+     30|    for(let t=0;t<8&&side*sim.data.xpos[ch*3+1]>13.5*IN;t+=1/fps)step(1…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/45]⎯
+
+ FAIL  tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 120 FPS, bag yaw 90, offset +0 in
+AssertionError: expected 0.013948052477145548 to be greater than 0.15
+ ❯ tests/sixbar-cycle.test.ts:28:87
+     26|    step(.2,[]);step(1.4,['ShiftLeft','KeyW','KeyQ']);step(.5,['KeyQ'])…
+     27|    lift(.65);step(.4,['ShiftLeft','KeyS','KeyQ']);step(.4,['ShiftLeft'…
+     28|    const carried=pos();console.log('carry',{fps,goal,yaw,carried});exp…
+       |                                                                                       ^
+     29|    lift(1.37);
+     30|    for(let t=0;t<8&&side*sim.data.xpos[ch*3+1]>13.5*IN;t+=1/fps)step(1…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/45]⎯
+
+ FAIL  tests/sixbar-research.test.ts > disabled six-bar research > lifts a real bag with two closed pin loops and a level carrier
+AssertionError: expected 0.013948052477145567 to be greater than 0.61
+ ❯ tests/sixbar-research.test.ts:22:14
+     20|    const c=rc.bodies.mech.carrier,z=d.xpos[3*bag+2],up=d.xmat[9*c+8];
+     21|    console.log({start,z,up,arm:rc.armAngle,joints:['lower','middle','u…
+     22|    expect(z).toBeGreaterThan(.61);expect(up).toBeGreaterThan(.99);
+       |              ^
+     23|    expect(Math.abs(rc.joint('lower')-rc.armAngle)).toBeLessThan(.02);
+     24|    expect(Math.abs(rc.joint('middle')+rc.armAngle)).toBeLessThan(.02);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/45]⎯
+
+ FAIL  tests/sixbar-research.test.ts > physically places and holds L4-'a' at 30 FPS
+ FAIL  tests/sixbar-research.test.ts > physically places and holds L4-'a' at 60 FPS
+ FAIL  tests/sixbar-research.test.ts > physically places and holds L4-'a' at 120 FPS
+AssertionError: expected null to be 'L4-a' // Object.is equality
+
+- Expected:
+"L4-a"
+
++ Received:
+null
+
+ ❯ tests/sixbar-research.test.ts:50:38
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/45]⎯
+
+ FAIL  tests/sixbar-research.test.ts > physically places and holds L4-'b' at 30 FPS
+ FAIL  tests/sixbar-research.test.ts > physically places and holds L4-'b' at 60 FPS
+ FAIL  tests/sixbar-research.test.ts > physically places and holds L4-'b' at 120 FPS
+AssertionError: expected null to be 'L4-b' // Object.is equality
+
+- Expected:
+"L4-b"
+
++ Received:
+null
+
+ ❯ tests/sixbar-research.test.ts:50:38
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/45]⎯
+
+ FAIL  tests/sixbar-research.test.ts > picks a floor bag at yaw 0 with normal drive/intake/lift commands
+AssertionError: expected 0.01394805247726365 to be greater than 0.1
+ ❯ tests/sixbar-research.test.ts:65:97
+     63|   step(.2,[]);step(1,['ShiftLeft','KeyW','KeyQ']);step(.5,['KeyQ']);
+     64|   step(1,['KeyR','KeyQ']);step(.5,['KeyQ']);
+     65|   const z=sim.data.xpos[sim.bagBodyIds[0][0]*3+2];console.log('floor p…
+       |                                                                                                 ^
+     66|  }finally{sim.dispose();}
+     67| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/45]⎯
+
+ FAIL  tests/sixbar-research.test.ts > picks a floor bag at yaw 90 with normal drive/intake/lift commands
+AssertionError: expected 0.013948052477144434 to be greater than 0.1
+ ❯ tests/sixbar-research.test.ts:65:97
+     63|   step(.2,[]);step(1,['ShiftLeft','KeyW','KeyQ']);step(.5,['KeyQ']);
+     64|   step(1,['KeyR','KeyQ']);step(.5,['KeyQ']);
+     65|   const z=sim.data.xpos[sim.bagBodyIds[0][0]*3+2];console.log('floor p…
+       |                                                                                                 ^
+     66|  }finally{sim.dispose();}
+     67| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/45]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  45 failed | 1 passed (46)
+   Start at  10:14:39
+   Duration  93.85s (transform 793ms, setup 0ms, collect 1.32s, tests 91.62s, environment 0ms, prepare 322ms)
+
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

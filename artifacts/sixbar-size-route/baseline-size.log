@@ -1,0 +1,7 @@
+{"time":0,"arm":0,"min":[-0.19558000000000003,-0.11938000000000003,0],"max":[0.3376377139835567,0.11938000000000001,0.2794],"span":[0.5332177139835568,0.23876000000000003,0.2794],"count":24,"extremes":[{"min":"robot:sixbar-red:chassis:3","max":"robot:sixbar-red:carrier:2"},{"min":"robot:sixbar-red:wheel:right-0","max":"robot:sixbar-red:wheel:left-1"},{"min":"robot:sixbar-red:wheel:left-0","max":"robot:sixbar-red:chassis:2"}],"inches":[20.992823385179403,9.400000000000002,11],"warnings":[{"code":"start-length","message":"Start length 21.0 in exceeds 20 in."}]}
+{"time":0.2833333333333333,"arm":-0.00038087586840543705,"min":[-0.19562352394125282,-0.11938000000000011,-0.00016896632256935967],"max":[0.3375094181493371,0.11938000098594909,0.27921117441713916],"span":[0.5331329420905899,0.23876000098594918,0.2793801407397085],"count":24,"extremes":[{"min":"robot:sixbar-red:chassis:1","max":"robot:sixbar-red:carrier:2"},{"min":"robot:sixbar-red:wheel:right-0","max":"robot:sixbar-red:wheel:left-1"},{"min":"robot:sixbar-red:wheel:left-0","max":"robot:sixbar-red:chassis:2"}],"inches":[20.989485909078343,9.400000038816897,10.999218139358604],"warnings":[{"code":"start-length","message":"Start length 21.0 in exceeds 20 in."}]}
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

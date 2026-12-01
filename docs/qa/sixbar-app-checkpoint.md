@@ -1,5 +1,7 @@
 # Six-bar normal-app prototype checkpoint
 
+> Historical checkpoint at `646e37d`. See [the size and normal-route follow-up](sixbar-size-route-checkpoint.md) for the compact geometry and latest exact-commit test results. The 21-inch size and blocked second-side route below describe the earlier build; its failures remain recorded as evidence.
+
 Review branch: `feat/sixbar-app-prototype`, [draft PR #9](https://github.com/jaikaar15/cvs/pull/9), stacked on the verified PR #7 research checkpoint. Full functional/physics/browser build: **ec69d1e68f517cd3de8037b19d6ed90147168a4d**. Final runtime commit: **9b5921120db8ccb755a644a87c2e977a3e6c409b**, which changes only the Autonomous Lab capability hint to name the selected robot instead of always saying Flop. That final build and normal team/controls/Lab browser flow are checked separately. The full functional suite was not repeated for this presentation-only correction.
 
 This branch is separate from integrated main `9df158abdafbeb8218a32ed7e3acc6acc9740fa1` and the focused updater staging path. No merge, release, version/feed edit, signing operation or offline-Mac retry is part of this work.
