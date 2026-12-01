@@ -17,6 +17,6 @@ CVS_URL=http://127.0.0.1:5185 node scripts/browser-skills.mjs
 
 Both pass with no page errors. Screenshots and machine-readable assertions are under `artifacts/team/` and `artifacts/skills/`. The Skills test includes Stop while paused. A development-only WASM load failure from a symlinked node_modules worktree was resolved by testing the built bundle; its screenshot is explicitly labelled as that earlier failure.
 
-Deterministic checks: `tests/team.test.ts`, `tests/local-teamwork.test.ts`, `tests/autonomous-code.test.ts`, `tests/autonomous-skills.test.ts`. Full suite/build results are recorded after the final run. USB controllers, macOS/WebKit and native upgrades are not verified here.
+Deterministic checks: `tests/team.test.ts`, `tests/local-teamwork.test.ts`, `tests/autonomous-code.test.ts`, `tests/autonomous-skills.test.ts`. On the final combined runtime at 5280276 (core e182c6d), the isolated full suite passes 268/268 across 26 files; TypeScript and production build pass. Logs: `artifacts/final/`. Earlier concurrent runs and pre-fix failures are retained in a separately labelled log. The strict performance gate is still failing in the core checkpoint and is not bypassed. USB controllers, macOS/WebKit and native upgrades are not verified here.
 
 All five original Coming Soon entries are tracked in `planned-buttons.md`. Two modes have working implementations. Three robot builds remain unavailable; XG is the user's first priority among them. Supplied video references and the exact access limitation are recorded in `xg-reference-review.md`.
