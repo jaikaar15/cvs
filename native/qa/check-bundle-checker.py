@@ -41,6 +41,12 @@ class BundleCheckerTests(unittest.TestCase):
         (self.contents / 'Resources/site/main.js').write_bytes(b'cvs.native-storage-qa.v1')
         with self.assertRaisesRegex(ValueError, 'QA marker'):
             checker.check_bundle(self.bundle)
+    def test_external_resource_symlink(self):
+        target = Path(self.temp.name) / 'outside.js'
+        target.write_bytes(b'cvs.native-storage-qa.v1')
+        (self.contents / 'Resources/server.mjs').symlink_to(target)
+        with self.assertRaisesRegex(ValueError, 'External bundle symlink'):
+            checker.check_bundle(self.bundle)
     def test_incomplete_or_wrong_bundle(self):
         (self.contents / 'Resources/site/index.html').unlink()
         with self.assertRaisesRegex(ValueError, 'Missing CVS'):

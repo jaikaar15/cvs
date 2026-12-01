@@ -5,8 +5,9 @@ cd "$(dirname "$0")/../.."
 if [[ "$(uname -s)" != Darwin ]]; then echo 'Storage QA requires macOS/WebKit.' >&2; exit 78; fi
 app="${1:?Usage: native/qa/build-storage-qa.sh /absolute/new/path/CVS-Storage-QA.app}"
 if [[ "$app" != /* || -e "$app" ]]; then echo 'Choose a new absolute QA bundle path; existing paths are never replaced.' >&2; exit 1; fi
+if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then echo 'Tracked source is dirty; build the exact clean review commit.' >&2; exit 1; fi
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-xcrun swiftc -swift-version 5 -O native/qa/StorageHarness.swift -o "$app/Contents/MacOS/CVS"
+xcrun swiftc -swift-version 5 -target "$(uname -m)-apple-macosx13.0" -O native/qa/StorageHarness.swift -o "$app/Contents/MacOS/CVS"
 cp "$(command -v node)" "$app/Contents/MacOS/node"
 cp native/qa/{storage-ops.js,server.mjs} "$app/Contents/Resources/"
 python3 - "$app/Contents/Info.plist" "$(git rev-parse HEAD)" <<'PY'

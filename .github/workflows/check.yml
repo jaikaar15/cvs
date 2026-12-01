@@ -19,6 +19,11 @@ jobs:
           node --test native/qa/check-storage.mjs native/qa/check-server.mjs
           python3 native/qa/check-bundle-checker.py
           native/qa/build-storage-qa.sh "$RUNNER_TEMP/CVS Storage QA.app"
+          # The hosted runner is not a disposable cvs-qa-* login. Refuse before WebKit.
+          if "$RUNNER_TEMP/CVS Storage QA.app/Contents/MacOS/CVS" init --disposable-account "$(id -un)"; then
+            echo "Unsafe CI account unexpectedly accepted" >&2
+            exit 1
+          fi
       - run: native/build-installer.sh "$RUNNER_TEMP/CVS Installer.app"
       # Shared runner CPU speed varies. The release command runs the strict
       # performance thresholds on the publishing Mac before every upload.

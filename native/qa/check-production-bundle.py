@@ -21,6 +21,8 @@ def check_bundle(bundle):
     for path in contents.rglob('*'):
         if path.name in FORBIDDEN_NAMES:
             raise ValueError(f'QA-only file found: {path.relative_to(contents)}')
+        if path.is_symlink() and not path.resolve().is_relative_to(contents.resolve()):
+            raise ValueError(f'External bundle symlink found: {path.relative_to(contents)}')
         # Sparkle framework symlinks point within the bundle. Check each real file once.
         if not path.is_file() or path.is_symlink():
             continue
