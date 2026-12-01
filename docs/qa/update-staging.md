@@ -4,6 +4,8 @@ Authorized scope: the latest Strategy Board and Autonomous Lab with L3/core fixe
 
 Follow-up runtime **3b827e946748d96c664db219e1b971d2b6567dfc** has a measured tray-contact scan optimization but is **not a release candidate**: its unchanged strict test returns 2.010492×, below >3×. Repeated medians and regression evidence are in `performance-review.md`; the publishing-Mac steps and exact native fixture prerequisites are in `native-staging-checklist.md`. The e182c6d web ZIP below is retained as the earlier staging artifact, not represented as the new runtime's native package.
 
+The separate [native storage QA harness](../../native/qa/README.md) now provides an opt-in disposable-account seed/inspect path and a key-free runner for the unchanged canonical Mac test/build gate. Its implementation does not establish a native migration pass: the normal packaged app must visibly recover the seeded entries and pass the four-entry workflow. Production `App.swift`, packaging, updater and physics remain unchanged by this tooling checkpoint.
+
 ## Established channel
 
 `native/release.py VERSION NOTES [--publish]` uses the existing public `jaikaar15/cvs-downloads` GitHub release channel and Sparkle feed. It verifies the signing key against `native/updates.json`, fetches canonical archives/feed, enforces increasing version/build, runs `npm test`, builds the native installer, signs the app archive and available deltas, verifies those signatures, and only publishes with `--publish`.
