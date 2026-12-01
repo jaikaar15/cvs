@@ -4,12 +4,12 @@ import { MatchRunner, scenarioBags, startPose } from '../modes/runner';
 import { drawMap, mapPoint, routeFeedback } from '../autonomous/fieldMap';
 import {
   COMMANDS, DEG, MAX_COMMANDS, PRESETS, SCENARIOS, compilePlan, exampleRoutine, numberIn,
-  parseProject, scenarioSetup, supports, type Action, type Command, type Outcome, type Plan,
+  parseProject, parseEditableProject, planError, scenarioSetup, supports, type Action, type Command, type Outcome, type Plan,
   type Point, type Project, type Robot, type Routine, type Scenario, type Waypoint,
 } from '../autonomous/model';
 import { fill, h, isolateKeys, setText } from './dom';
+import { readLibrary, saveProject, deleteProject } from '../autonomous/library';
 
-const storageKey = 'cvs.autonomous.v1';
 const blankPlan: Plan = { version: 1, kind: 'plan', name: 'My route', robot: 'robohive', scenario: 'basic', outcome: 'motion', waypoints: [] };
 const OUTCOMES: Record<Outcome, string> = { motion: 'Measured movement', possession: 'Pick up a bag', score: 'Score a bag' };
 const ROBOTS: Record<Robot, string> = { robohive: 'RoboHive', flop: 'Flop' };
@@ -18,7 +18,10 @@ const commandKinds = Object.keys(COMMANDS) as Command['kind'][];
 const formatIn = (m: number) => (m / IN).toFixed(1);
 const btn = (text: string, onclick: () => void, title?: string, primary = false) =>
   h('button', { type: 'button', class: 'cvs-btn' + (primary ? ' cvs-btn-primary' : ''), text, onclick, title });
-const field = (label: string, control: HTMLElement) => h('label', { class: 'auto-input' }, label, control);
+const field = (label: string, control: HTMLElement) => {
+  control.setAttribute('aria-label', label);
+  return h('label', { class: 'auto-input' }, label, control);
+};
 
 function select<T extends string>(options: Partial<Record<T, string>>, value: T, change: (value: T) => void) {
   const input = h('select');
@@ -203,7 +206,7 @@ export class AutonomousWorkspace {
   private editMetadata(patch: Partial<Pick<Project, 'robot' | 'scenario' | 'name' | 'outcome'>>) {
     const project: Project = { ...this.project(), ...patch };
     try {
-      this.replace(parseProject(JSON.stringify(project)));
+      this.replace(parseEditableProject(JSON.stringify(project)));
     } catch (error) {
       this.message((error as Error).message);
       this.refreshInspector();
@@ -235,6 +238,8 @@ export class AutonomousWorkspace {
 
   private generate(run: boolean) {
     this.guard(() => {
+      const error = planError(this.plan);
+      if (error) throw new Error(error);
       if (!this.plan.waypoints.length) throw new Error('Add a waypoint before generating a routine.');
       const next = compilePlan(this.plan, this.initial(this.plan));
       let backup = '';
@@ -253,23 +258,15 @@ export class AutonomousWorkspace {
 
   private restore() {
     try {
-      const json = localStorage.getItem(storageKey);
-      if (!json) return;
-      const saved: unknown = JSON.parse(json);
-      if (!Array.isArray(saved) || saved.length > 40) throw new Error('Invalid library.');
-      this.saved = saved.map(item => parseProject(JSON.stringify(item)));
-    } catch { this.message('The saved library could not be loaded.'); }
+      const library = readLibrary(localStorage);
+      this.saved = library.projects;
+      if (library.unreadable) this.message(`${library.unreadable} unreadable saved item(s) are preserved on this device.`);
+    } catch { this.message('The saved library could not be read. Saving is blocked to protect it.'); }
   }
 
   private store(project: Project) {
-    const clean = parseProject(JSON.stringify(project));
-    const key = (p: Project) => `${p.kind}/${p.name}`;
-    const next = this.saved.filter(p => key(p) !== key(clean));
-    next.push(clean);
-    if (next.length > 40) throw new Error('Your local library is full. Delete an item before saving another.');
-    localStorage.setItem(storageKey, JSON.stringify(next));
-    this.saved = next;
-    this.selectedSave = key(clean);
+    this.saved = saveProject(localStorage, project).projects;
+    this.selectedSave = `${project.kind}/${project.name}`;
   }
 
   private copyName(project: Project) {
@@ -294,7 +291,7 @@ export class AutonomousWorkspace {
 
   private exportProject() {
     this.guard(() => {
-      const project = parseProject(JSON.stringify(this.project()));
+      const project = parseEditableProject(JSON.stringify(this.project()));
       const blob = new Blob([JSON.stringify(project, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const anchor = h('a', { href: url, download: `${project.name.replace(/[^a-z0-9_-]+/gi, '-').slice(0, 64)}.json` });
@@ -333,9 +330,7 @@ export class AutonomousWorkspace {
       btn('Delete saved', () => this.guard(() => {
         const saved = currentSave();
         if (!saved) return this.message('Select a saved plan or routine first.');
-        const next = this.saved.filter(p => p !== saved);
-        localStorage.setItem(storageKey, JSON.stringify(next));
-        this.saved = next;
+        this.saved = deleteProject(localStorage, saved).projects;
         this.selectedSave = '';
         this.refreshToolbar();
         this.message(`Removed “${saved.name}” from the library.`);
@@ -376,7 +371,8 @@ export class AutonomousWorkspace {
     if (this.plan.waypoints.length >= 32) return this.message('A plan can contain up to 32 waypoints.');
     const waypoints = [...this.plan.waypoints];
     waypoints.splice(index, 0, {
-      x: Math.round(point.x / IN * 10) * IN / 10, y: Math.round(point.y / IN * 10) * IN / 10, actions: [],
+      x: Math.max(-FIELD.length / 2, Math.min(FIELD.length / 2, Math.round(point.x / IN * 10) * IN / 10)),
+      y: Math.max(-FIELD.width / 2, Math.min(FIELD.width / 2, Math.round(point.y / IN * 10) * IN / 10)), actions: [],
     });
     this.selected = index;
     this.updatePlan({ ...this.plan, waypoints });
@@ -407,7 +403,7 @@ export class AutonomousWorkspace {
     const p = mapPoint(this.map, event);
     const round = (m: number, limit: number) => Math.min(limit, Math.max(-limit, Math.round(m / IN * 10) * IN / 10));
     this.plan = { ...this.plan, waypoints: this.plan.waypoints.map((waypoint, i) => this.drag?.index === i ? {
-      ...waypoint, x: round(p.x, FIELD.length), y: round(p.y, FIELD.width),
+      ...waypoint, x: round(p.x, FIELD.length / 2), y: round(p.y, FIELD.width / 2),
     } : waypoint) };
     this.paint();
   }
@@ -431,6 +427,36 @@ export class AutonomousWorkspace {
     this.selected = -1;
     this.reset();
     this.refresh();
+  }
+
+  private generateButton(label: string, run: boolean) {
+    const button = btn(label, () => this.generate(run), undefined, run);
+    button.dataset.generate = 'true';
+    button.disabled = !!planError(this.plan) || !this.plan.waypoints.length;
+    return button;
+  }
+
+  private coordinateInput(axis: 'x' | 'y', value: number, limit: number) {
+    const input = h('input', { type: 'number', value: formatIn(value), min: -limit / IN,
+      max: limit / IN, step: 'any', required: true });
+    let before = this.plan;
+    input.addEventListener('focus', () => { before = this.plan; });
+    input.addEventListener('input', () => {
+      // Keep the typed draft visible, including invalid/empty values. Never run a stale valid value.
+      this.plan = { ...this.plan, waypoints: this.plan.waypoints.map((p, i) =>
+        i === this.selected ? { ...p, [axis]: input.valueAsNumber * IN } : p) };
+      this.reset();
+      for (const button of this.root.querySelectorAll<HTMLButtonElement>('[data-generate]')) {
+        button.disabled = !!planError(this.plan);
+      }
+      this.paint();
+    });
+    input.addEventListener('change', () => {
+      this.past.push(before);
+      if (this.past.length > 80) this.past.shift();
+      this.future = [];
+    });
+    return input;
   }
 
   private planEditor() {
@@ -463,8 +489,8 @@ export class AutonomousWorkspace {
     const edit = p && h('section', { class: 'auto-card auto-waypoint' },
       h('h3', { text: `Waypoint ${this.selected + 1}` }),
       h('div', { class: 'auto-row' },
-        field('X (in)', numeric(Number(formatIn(p.x)), -96, 96, 0.1, x => this.editWaypoint(this.selected, { x: x * IN }))),
-        field('Y (in)', numeric(Number(formatIn(p.y)), -72, 72, 0.1, y => this.editWaypoint(this.selected, { y: y * IN }))),
+        field('X (in)', this.coordinateInput('x', p.x, FIELD.length / 2)),
+        field('Y (in)', this.coordinateInput('y', p.y, FIELD.width / 2)),
         btn('Delete waypoint', () => {
           const waypoints = this.plan.waypoints.filter((_, i) => i !== this.selected);
           this.selected = Math.min(this.selected, waypoints.length - 1);
@@ -476,7 +502,7 @@ export class AutonomousWorkspace {
       h('div', { class: 'auto-row' }, undo, redo, btn('Insert waypoint', insert),
         btn('Clear plan', () => { this.selected = -1; this.updatePlan({ ...this.plan, waypoints: [] }); })),
       list, edit,
-      btn('Generate routine', () => this.generate(false)));
+      this.generateButton('Generate routine', false));
   }
 
   private moveCommand(commands: Command[], i: number, offset: number, edit: (commands: Command[]) => void) {
@@ -560,7 +586,7 @@ export class AutonomousWorkspace {
 
   private refreshTransport() {
     if (this.tab === 'plan') {
-      fill(this.transport, btn('Test plan', () => this.generate(true), undefined, true));
+      fill(this.transport, this.generateButton('Test plan', true));
       return;
     }
     const exec = this.runner?.execution;
@@ -740,8 +766,8 @@ export class AutonomousWorkspace {
       `Arm ${((arm?.armAngleRad ?? 0) / DEG).toFixed(0)}° · Intake ${arm?.intake ?? 0} · Bag ${runner?.routineHasBag() ? 'held' : 'clear'} · Slingshot ${arm?.slingshot ?? 'unavailable'}\nRoutine owns the robot. Manual controls are disabled in the workspace.` : '');
     if (warn) {
       this.highlight();
-      const feedback = route && routeFeedback(route, start);
-      fill(this.warnings, feedback && h('p', null, `Estimated route and action time · ${feedback.seconds.toFixed(1)} s`),
+      const feedback = route && !planError(route) ? routeFeedback(route, start) : undefined;
+      fill(this.warnings, route && planError(route) && h('p', { role: 'alert' }, planError(route)), feedback && h('p', null, `Estimated route and action time · ${feedback.seconds.toFixed(1)} s`),
         feedback?.warnings.length ? h('ul', null, ...feedback.warnings.map(line => h('li', null, line))) : null,
         route && h('p', { class: 'auto-muted' }, 'Geometric clearance alone cannot predict physical pickups or scores.'));
     }

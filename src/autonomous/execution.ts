@@ -1,7 +1,7 @@
 import { IN } from '../types';
 import type { RobotCommand, RobotPhysicsSpec } from '../robots/types';
 import { armPresetAngles, presetCommand } from '../modes/assist';
-import { COMMANDS, DEG, MAX_SECONDS, type Point, type Routine } from './model';
+import { COMMANDS, DEG, MAX_SECONDS, validateRoutine, type Point, type Routine } from './model';
 
 export type RobotPose = Point & { heading: number; speed: number; spin: number };
 export const NEUTRAL: RobotCommand = { left: 0, right: 0, arm: 0, intake: 0, aux: 0 };
@@ -43,6 +43,7 @@ export class Execution {
   private readonly presets;
 
   constructor(readonly routine: Routine, readonly spec: RobotPhysicsSpec) {
+    this.routine = validateRoutine(routine);
     this.presets = armPresetAngles(spec);
   }
 
@@ -71,8 +72,9 @@ export class Execution {
   }
 
   private measurePossession(f: Feedback, dt: number) {
-    this.heldFor = f.held() ? this.heldFor + dt : Math.max(0, this.heldFor - dt * 2);
-    return this.heldFor >= 0.1;
+    // Continuous confirmation: any lost detection resets the full 100 ms window.
+    this.heldFor = f.held() ? this.heldFor + dt : 0;
+    return this.heldFor >= 0.1 - 1e-9;
   }
 
   tick(f: Feedback, dt: number): RobotCommand {

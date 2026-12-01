@@ -1,0 +1,69 @@
+
+ RUN  v3.2.4 /workspace/cvs
+
+ ❯ tests/autonomous-safety.test.ts (5 tests | 5 failed) 3109ms
+   × rejects off-field waypoint (48.1, 0) on import and direct compilation 9ms
+     → expected [Function] to throw an error
+   × rejects off-field waypoint (-48.1, 0) on import and direct compilation 1ms
+     → expected [Function] to throw an error
+   × rejects off-field waypoint (0, 36.1) on import and direct compilation 1ms
+     → expected [Function] to throw an error
+   × rejects off-field waypoint (0, -36.1) on import and direct compilation 1ms
+     → expected [Function] to throw an error
+   × requires 100 continuous milliseconds of possession through the actual runner loop 3097ms
+     → expected 1 to be +0 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/autonomous-safety.test.ts > rejects off-field waypoint (48.1, 0) on import and direct compilation
+ FAIL  tests/autonomous-safety.test.ts > rejects off-field waypoint (-48.1, 0) on import and direct compilation
+ FAIL  tests/autonomous-safety.test.ts > rejects off-field waypoint (0, 36.1) on import and direct compilation
+ FAIL  tests/autonomous-safety.test.ts > rejects off-field waypoint (0, -36.1) on import and direct compilation
+AssertionError: expected [Function] to throw an error
+
+- Expected: 
+null
+
++ Received: 
+undefined
+
+ ❯ tests/autonomous-safety.test.ts:10:49
+      8| it.each([[48.1, 0], [-48.1, 0], [0, 36.1], [0, -36.1]])('rejects off-f…
+      9|   const p = plan(x, y);
+     10|   expect(() => parseProject(JSON.stringify(p))).toThrow(/Waypoint 1/);
+       |                                                 ^
+     11|   expect(() => compilePlan(p, { x: 0, y: 0 })).toThrow(/Waypoint 1/);
+     12| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/autonomous-safety.test.ts > requires 100 continuous milliseconds of possession through the actual runner loop
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ tests/autonomous-safety.test.ts:29:24
+     27|     sensor.mockReturnValue(true);
+     28|     runner.frame(0.05, []);
+     29|     expect(exec.index).toBe(0);
+       |                        ^
+     30|     runner.frame(0.04, []);
+     31|     expect(exec.index).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed (5)
+   Start at  02:33:19
+   Duration  4.75s (transform 704ms, setup 0ms, collect 1.08s, tests 3.11s, environment 0ms, prepare 150ms)
+
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

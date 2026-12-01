@@ -42,3 +42,11 @@ This is a CVS browser simulator sandbox for one robot. JSON files run inside CVS
 - [Autonomous Lab](autonomous-lab.png)
 - [Verified pickup](verified-pickup.png)
 - [3D physics view](physics-view.png)
+
+## Field limits and legacy drafts
+
+Waypoint centers must be inside the centered field (currently X ±48 in, Y ±36 in). These are hard limits for import and generation; footprint/obstacle warnings remain advisory. Dragging beyond the map clamps to the edge. Typed invalid coordinates stay visible and disable Generate/Test until corrected. Compilation and execution validate independently of the editor.
+
+Saved version-1 plans that used the older, wider coordinate range still load for editing. Saving another project does not discard them. Unrecognized saved entries are retained unchanged; a corrupt library container blocks writes instead of replacing it.
+
+**Wait for bag** requires 100 continuous milliseconds of lifted-bag contact, measured on the physics loop. Any lost detection resets the timer to zero; sensor jitter is not tolerated during this confirmation window. This establishes that a pickup happened, rather than requiring the bag to stay held after later shooting commands.

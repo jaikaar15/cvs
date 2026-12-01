@@ -16,7 +16,7 @@ import { robotEntry, slotSpec } from '../robots/registry';
 import type { RobotPhysicsSpec, RobotCommand } from '../robots/types';
 import { armPresetAngles, presetCommand, type ArmPreset } from './assist';
 import { Execution, NEUTRAL, type RobotPose } from '../autonomous/execution';
-import { scenarioSetup, type Routine, type Scenario } from '../autonomous/model';
+import { scenarioSetup, validateRoutine, type Routine, type Scenario } from '../autonomous/model';
 import { practiceDrill } from './practice';
 import { AI_PARTNER_ROBOT, defaultSetup, MODE_INFO, type MatchLiveState, type MatchResult, type MatchSetup, type RobotSlot, type Team } from './setup';
 
@@ -121,6 +121,7 @@ export class MatchRunner {
   }
 
   async startRoutine(routine: Routine, variation?: number, signal?: AbortSignal) {
+    routine = validateRoutine(routine);
     await this.start(scenarioSetup(routine), routine.scenario, variation);
     // Settle the scenario before starting the command clock at a fixed physics tick.
     for (let i = 0; i < 60; i++) {
