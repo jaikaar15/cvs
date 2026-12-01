@@ -173,9 +173,10 @@ it('after any shot (no arm preset) the slingshot winds itself back down', async 
 }, 20000);
 
 it.each([
-  ...[30, 60, 120].flatMap(fps => [1, -1].map(sign => ({ sign, fps, lane: 29 }))),
-  ...[1, -1].map(sign => ({ sign, fps: 60, lane: 24 })),
-])('STM fires promptly and scores without touching the bar (%j)', async ({ sign, fps, lane }) => {
+  ...[30, 60, 120].flatMap(fps => [1, -1].map(sign => ({ sign, fps, lane: 29, turn: 0 }))),
+  ...[1, -1].map(sign => ({ sign, fps: 60, lane: 24, turn: 0 })),
+  ...[1, -1].flatMap(sign => [-5, 5].map(turn => ({ sign, fps: 60, lane: 29, turn }))),
+])('STM fires promptly and scores without touching the bar (%j)', async ({ sign, fps, lane, turn }) => {
   const r = new MatchRunner(), setup = defaultSetup('teamwork-solo');
   setup.robots[0].robot = 'robohive';
   setup.loader = 'manual';
@@ -190,13 +191,17 @@ it.each([
     r.loader.place('preload-blue', { x: .65, y: -.1, z: .02, yawDeg: 0 });
     r.loader.place(target, { x: sign * 42 * IN, y: sign * lane * IN, z: .015, yawDeg: 90 });
     const bars = new Set<number>();
-    for (let g=0; g<model.ngeom; g++) if ((mj.mj_id2name(model,mj.mjtObj.mjOBJ_GEOM.value,g) ?? '').startsWith('field:barrier-')) bars.add(g);
+    for (let g=0; g<model.ngeom; g++) if ((mj.mj_id2name(model,mj.mjtObj.mjOBJ_GEOM.value,g) ?? '').match(/^field:(barrier-|wall-structure-)/)) bars.add(g);
     while (r.phase === 'countdown') r.frame(.02,[idle]);
     r.setArmPreset(0,'L3');
     for (let i=0;i<100;i++) r.frame(.02,[idle]);
     for (let i=0;i<150 && sign*data.xpos[3*ch]/IN<34;i++) r.frame(.02,[{...idle,leftY:.22}]);
     for (let i=0;i<120;i++) r.frame(.02,[idle]);
     expect(robot.ctrl.loadedSlingshot).toBe(true);
+    if (turn) {
+      for (let n = 0; n < 15; n++) r.frame(.02, [{ ...idle, leftX: Math.sign(turn) * .22 }]);
+      for (let n = 0; n < 15; n++) r.frame(.02, [idle]);
+    }
     r.frame(.02,[{...idle,fUp:true}]);
     let contacts=0; let firedAt: number | undefined; let fireX: number | undefined;
     const started = r.elapsed;

@@ -16,7 +16,8 @@ import { robotEntry, slotSpec } from '../robots/registry';
 import type { RobotPhysicsSpec, RobotCommand } from '../robots/types';
 import { armPresetAngles, presetCommand, type ArmPreset } from './assist';
 import { Execution, NEUTRAL, type RobotPose } from '../autonomous/execution';
-import { scenarioSetup, type Routine, type Scenario } from '../autonomous/model';
+import { scenarioSetup, validateRoutine, type Routine, type Scenario } from '../autonomous/model';
+import { ROBOHIVE } from '../robots/robohiveSpec';
 import { practiceDrill } from './practice';
 import { AI_PARTNER_ROBOT, defaultSetup, MODE_INFO, type MatchLiveState, type MatchResult, type MatchSetup, type RobotSlot, type Team } from './setup';
 
@@ -36,6 +37,7 @@ type Pose = { x: number; y: number; yawDeg: number };
 export function startPose(setup: MatchSetup, team: Team, scenario?: Scenario): Pose {
   const drill = scenario === 'pickup' ? 'stm' : practiceDrill(setup);
   if (drill === 'stm') return { x: 25 * IN, y: 29 * IN, yawDeg: 0 };
+  if (drill === 'manual-l3') return { x: -43 * IN, y: 4.2 * IN, yawDeg: -90 };
   if (drill === 'l4') return { x: 12 * IN, y: 20.5 * IN, yawDeg: -90 };
   if (!MODE_INFO[setup.mode].teamwork) return Field.SKILLS_ROBOT_START; // by the red pyramid (RSC3)
   return Field.ROBOT_STARTS[team]; // red = Team 1 (wall shared with the blue pyramid), blue = Team 2 (SG1)
@@ -46,6 +48,10 @@ export function scenarioBags(setup: MatchSetup, scenario?: Scenario): BagSpawn[]
   const bags: BagSpawn[] = source.map(bag => ({ ...bag }));
   if (scenario === 'pickup' || practiceDrill(setup) === 'stm') {
     Object.assign(bags.find(bag => bag.id === 'red-1')!, { x: 42 * IN, y: 29 * IN, z: 0.015, yawDeg: 90 });
+  }
+  if (practiceDrill(setup) === 'manual-l3') {
+    Object.assign(bags.find(bag => bag.id === 'red-1')!, { x: -43 * IN,
+      y: (4.2 - ROBOHIVE.ramp.foot[0][0] - 5) * IN, z: .015, yawDeg: 0 });
   }
   return bags;
 }
@@ -83,6 +89,7 @@ export class MatchRunner {
   private armTargets: (number | null)[] = [];
   private stm = new Map<number, { sign: number; started: number; reversing: boolean; lastLoaded: number; firedAt?: number }>();
   private stmPressed: boolean[] = [];
+  private pendingManualFire = new Set<number>();
   private stmManual: RobotCommand[] = [];
   private stmFeedback = new Map<number, { text: string; until: number }>();
 
@@ -121,6 +128,7 @@ export class MatchRunner {
   }
 
   async startRoutine(routine: Routine, variation?: number, signal?: AbortSignal) {
+    routine = validateRoutine(routine);
     await this.start(scenarioSetup(routine), routine.scenario, variation);
     // Settle the scenario before starting the command clock at a fixed physics tick.
     for (let i = 0; i < 60; i++) {
@@ -164,6 +172,7 @@ export class MatchRunner {
 
   async start(setup: MatchSetup, autonomous?: Scenario, variation?: number) {
     this.execution = undefined;
+    this.pendingManualFire.clear();
     this.paused = false;
     this.resumeIn = 0;
     this.parked.clear();
@@ -217,7 +226,7 @@ export class MatchRunner {
       }
       robotXmls.push(robotXml(spec, pose, i));
       actXmls.push(robotActuatorsXml(spec));
-      if (entry.preload && drill !== 'stm') {
+      if (entry.preload && drill !== 'stm' && drill !== 'manual-l3') {
         const t = (pose.yawDeg * Math.PI) / 180, [px, py, pz] = entry.preload.pos;
         preloads.push({ id: `preload-${slot.team}`, color: 'yellow', x: pose.x + px * Math.cos(t) - py * Math.sin(t), y: pose.y + px * Math.sin(t) + py * Math.cos(t), z: pz, yawDeg: pose.yawDeg + entry.preload.yawDeg });
       }
@@ -252,7 +261,7 @@ export class MatchRunner {
         if (this.execution && i === 0) {
           const command = this.execution.tick({
             time: data.time, pose: this.robotPose(), arm: r.ctrl.armAngle,
-            shots: r.ctrl.shots, loaded: () => r.ctrl.loadedSlingshot, held: () => this.routineHasBag(),
+            shots: r.ctrl.shots, loaded: () => r.ctrl.readySlingshot, held: () => this.routineHasBag(),
             wound: () => {
               const state = r.ctrl.slingshotState;
               return state === 'empty' || state === 'ready';
@@ -279,7 +288,7 @@ export class MatchRunner {
     this.phase = 'countdown';
     this.countdown = COUNTDOWN_SECONDS;
     this.elapsed = 0;
-    if (drill === 'stm' && !autonomous) this.setArmPreset(0, 'L3');
+    if ((drill === 'stm' || drill === 'manual-l3') && !autonomous) this.setArmPreset(0, 'L3');
     if (autonomous) this.robots[0].ctrl.autoIntake = false;
     this.lastScore = this.judge();
   }
@@ -333,6 +342,14 @@ export class MatchRunner {
       } else if (target != null && running) {
         const a = presetCommand(target, r.ctrl.armAngle, r.spec.arm);
         if (a === null) this.armTargets[i] = null; else cmd = { ...cmd, arm: a };
+      }
+      // A manual tap requests one shot. Wait for a flexible bag entering the tray;
+      // STM owns its moving release and settles the load during its reverse approach.
+      if (!running || this.stm.has(i) || (cmd.aux ?? 0) > .05 || !r.ctrl.loadedSlingshot) this.pendingManualFire.delete(i);
+      if (running && !this.stm.has(i) && (cmd.aux ?? 0) < -.05 && r.ctrl.loadedSlingshot && !r.ctrl.readySlingshot) this.pendingManualFire.add(i);
+      if (this.pendingManualFire.has(i)) {
+        cmd = { ...cmd, aux: r.ctrl.readySlingshot ? -1 : 0 };
+        if (r.ctrl.readySlingshot) this.pendingManualFire.delete(i);
       }
       r.ctrl.autoIntake = running; // always-on intakes (RoboHive's conveyor) only run during the match
       r.ctrl.setCommand(cmd);
@@ -632,11 +649,11 @@ export class MatchRunner {
       paused: this.paused,
       resumeIn: this.resumeIn,
       held: this.robots.map((_, i) => !!this.heldFlags[i]),
-      mechanisms: this.robots.map(r => ({
+      mechanisms: this.robots.map((r, i) => ({
         armAngleRad: r.spec.arm ? r.ctrl.armAngle : undefined,
         armRangeRad: r.spec.arm ? [r.spec.arm.range[0] * Math.PI / 180, r.spec.arm.range[1] * Math.PI / 180] : undefined,
         intake: this.phase === 'running' ? r.ctrl.intakeCommand : 0,
-        slingshot: r.ctrl.slingshotState,
+        slingshot: this.pendingManualFire.has(i) ? 'queued' : r.ctrl.slingshotState,
       })),
       stm: this.robots.map((_, i) => {
         const message = this.stmFeedback.get(i);

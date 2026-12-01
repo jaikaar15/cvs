@@ -1,0 +1,18 @@
+{
+  "oldVersion": "0.2.1 build 3, verified canonical archive",
+  "newBundle": "dist production build",
+  "checks": [
+    "Old bundled UI loads and leaves seeded plans intact",
+    "Same-origin replacement loads Strategy Board and Autonomous Lab",
+    "Save and reload preserve all four entries",
+    "Legacy remains editable and blocked until corrected",
+    "Corrected plan generates and runs successfully"
+  ],
+  "limits": [
+    "Published 0.2.1 does not contain Strategy Board or Autonomous Lab, so legacy plan data was seeded under its origin",
+    "Browser bundle upgrade only; macOS installer, Sparkle replacement and WebKit storage migration remain unverified"
+  ],
+  "errors": [],
+  "sourceCommit": "e182c6d7444006704233fc7b1762112c6738887d",
+  "verifiedAt": "2026-12-01T04:11:29.996066+00:00"
+}

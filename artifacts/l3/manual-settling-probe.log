@@ -1,0 +1,8 @@
+{"fps":20,"driveTime":1.65,"delay":0,"before":{"pose":{"x":-1.0929472855675237,"y":-0.1842349759221803,"heading":-1.5708758422557547,"speed":0.00011288248579786435,"spin":-0.0014966417980672674},"elapsed":3.899999999999994,"ready":true},"launch":{"bags":{},"v":[-0.00039335275268133314,1.2013076372403508,3.3889051841905267],"since":0.006},"goal":{"goal":"red-L2","points":6}}
+{"fps":20,"driveTime":1.65,"delay":0.5,"before":{"pose":{"x":-1.0929589043849033,"y":-0.1842320228077114,"heading":-1.5708936620042904,"speed":0.00002217982154355731,"spin":-5.803848278846085e-7},"elapsed":4.399999999999992,"ready":true},"launch":{"bags":{},"v":[-0.000422081234160552,1.2013305002855335,3.388913519811459],"since":0.016},"goal":{"goal":"red-L3","points":12}}
+{"fps":20,"driveTime":1.65,"delay":1,"before":{"pose":{"x":-1.0929699907358525,"y":-0.18423202170381392,"heading":-1.5708941177811475,"speed":0.000022172836179257417,"spin":-9.31958026815201e-7},"elapsed":4.899999999999991,"ready":true},"launch":{"bags":{},"v":[-0.0004215153485103458,1.2013304991732412,3.388913519999738],"since":0.016},"goal":{"goal":"red-L3","points":12}}
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

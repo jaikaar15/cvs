@@ -115,7 +115,13 @@ function at<T>(label: string, read: () => T): T {
   catch (error) { throw new Error(`${label}: ${(error as Error).message}`); }
 }
 
-export function parseProject(json: string): Project {
+/** Strict boundary for imports and anything that will generate or execute commands. */
+export function parseProject(json: string): Project { return readProject(json, true); }
+
+/** Preserve version-1 drafts accepted by older builds so they can be repaired. Never execute this result directly. */
+export function parseEditableProject(json: string): Project { return readProject(json, false); }
+
+function readProject(json: string, runnable: boolean): Project {
   if (json.length > 64_000) throw new Error('File exceeds the 64 KB limit.');
   const obj = record(JSON.parse(json));
   if (obj.version !== 1) throw new Error('This file uses an unsupported schema version.');
@@ -129,8 +135,8 @@ export function parseProject(json: string): Project {
     const waypoints = list(obj.waypoints, 32, 'Waypoints').map((value, i) => at(`Waypoint ${i + 1}`, () => {
       const p = record(value);
       return {
-        x: numberIn(p.x, -FIELD.length, FIELD.length, 'X'),
-        y: numberIn(p.y, -FIELD.width, FIELD.width, 'Y'),
+        x: numberIn(p.x, -FIELD.length / (runnable ? 2 : 1), FIELD.length / (runnable ? 2 : 1), 'X (metres)'),
+        y: numberIn(p.y, -FIELD.width / (runnable ? 2 : 1), FIELD.width / (runnable ? 2 : 1), 'Y (metres)'),
         actions: list(p.actions, 8, 'Actions').map((entry, j) => at(`Action ${j + 1}`, () => command(entry, robot, true) as Action)),
       };
     }));
@@ -144,7 +150,11 @@ export function parseProject(json: string): Project {
 }
 
 export function compilePlan(plan: Plan, start: Point): Routine {
-  const { waypoints, ...metadata } = plan;
+  const validated = parseProject(JSON.stringify(plan));
+  if (validated.kind !== 'plan') throw new Error('Expected a Strategy Board plan.');
+  numberIn(start.x, -FIELD.length / 2, FIELD.length / 2, 'Start X');
+  numberIn(start.y, -FIELD.width / 2, FIELD.width / 2, 'Start Y');
+  const { waypoints, ...metadata } = validated;
   const commands: Command[] = [];
   let from = start;
   for (const p of waypoints) {
@@ -181,5 +191,19 @@ export function exampleRoutine(scenario: Scenario): Routine {
       { kind: 'arm', preset: 'top', timeout: 5 }, { kind: 'wait', seconds: 0.5 },
       { kind: 'arm', preset: 'stow', timeout: 5 },
     ] };
+  }
+}
+
+/** Validate before preparing physics and snapshot caller-owned data. */
+export function validateRoutine(routine: Routine): Routine {
+  const validated = parseProject(JSON.stringify(routine));
+  if (validated.kind !== 'routine') throw new Error('Generate a valid routine before execution.');
+  return validated;
+}
+
+export function planError(plan: Plan): string {
+  try { parseProject(JSON.stringify(plan)); return ''; }
+  catch (error) {
+    return `${(error as Error).message} Keep waypoint centers within X ±${FIELD.length / (2 * IN)} in and Y ±${FIELD.width / (2 * IN)} in. Edit the coordinates before generating or testing.`;
   }
 }

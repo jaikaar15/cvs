@@ -1,0 +1,14 @@
+{"fps":20,"driveTime":1.6,"before":{"pose":{"x":-1.0928990802081051,"y":-0.17534810568248305,"heading":-1.571456899636737,"speed":0.00002978450835881967,"spin":-0.00001559382764937002},"elapsed":4.399999999999992,"ready":true},"goal":{"goal":"red-L3","points":12}}
+{"fps":20,"driveTime":1.65,"before":{"pose":{"x":-1.0929589043849033,"y":-0.1842320228077114,"heading":-1.5708936620042904,"speed":0.00002217982154355731,"spin":-5.803848278846085e-7},"elapsed":4.399999999999992,"ready":true},"goal":{"goal":"red-L3","points":12}}
+{"fps":20,"driveTime":1.7,"before":{"pose":{"x":-1.0929354684978962,"y":-0.19272190488859867,"heading":-1.570263822074479,"speed":0.000018108969485842815,"spin":-0.000014147934813874003},"elapsed":4.399999999999992,"ready":true},"goal":{"goal":"red-L3","points":12}}
+{"fps":30,"driveTime":1.6,"before":{"pose":{"x":-1.0928488515161061,"y":-0.17536126506707425,"heading":-1.571962139514489,"speed":0.00002988977358720228,"spin":-0.000015327245309628243},"elapsed":4.499999999999994,"ready":true},"goal":{"goal":"red-L3","points":12}}
+{"fps":30,"driveTime":1.65,"before":{"pose":{"x":-1.0929462391175921,"y":-0.1876409723650415,"heading":-1.5707851709586615,"speed":0.000045734179508480826,"spin":-0.0000021052081461366627},"elapsed":4.433333333333327,"ready":true},"goal":{"goal":"red-L3","points":12}}
+{"fps":30,"driveTime":1.7,"before":{"pose":{"x":-1.0929155903901562,"y":-0.19270370739278514,"heading":-1.570445619122508,"speed":0.000018523484615761097,"spin":-0.000013641258501468824},"elapsed":4.433333333333327,"ready":true},"goal":{"goal":"red-L3","points":12}}
+{"fps":60,"driveTime":1.6,"before":{"pose":{"x":-1.0928963177143904,"y":-0.17534564610295003,"heading":-1.5715529635377083,"speed":0.00003028835041956915,"spin":-0.000020904438332825876},"elapsed":4.416666666666656,"ready":true},"goal":{"goal":"red-L3","points":12}}
+{"fps":60,"driveTime":1.65,"before":{"pose":{"x":-1.0929376580530346,"y":-0.18421070956956997,"heading":-1.571092256468444,"speed":0.000021977623239002253,"spin":1.0313073974463969e-7},"elapsed":4.416666666666656,"ready":true},"goal":{"goal":"red-L3","points":12}}
+{"fps":60,"driveTime":1.7,"before":{"pose":{"x":-1.09292684286463,"y":-0.19270802757312608,"heading":-1.5702769936862855,"speed":0.000018455491884894983,"spin":-0.000013521887256851777},"elapsed":4.416666666666656,"ready":true},"goal":{"goal":"red-L3","points":12}}
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

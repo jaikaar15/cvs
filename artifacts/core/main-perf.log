@@ -1,0 +1,91 @@
+
+> cvs-crappy-vex-simulator@0.1.0 test:perf
+> CVS_PERF=1 vitest run --no-file-parallelism -t "real time"
+
+
+ RUN  v3.2.4 /workspace/cvs-main
+
+stdout | tests/robohive.test.ts > RoboHive performance > steps RoboHive + full field + 20 bags at more than 3x real time
+robohive performance: 0.906 ms/step (nbody 124, nv 226, ncon 230) = 2.2x real time
+
+ ❯ tests/robohive.test.ts (26 tests | 1 failed | 25 skipped) 2283ms
+   ↓ RoboHive drive (4 omni wheels, rollers model) > drives forward >= 0.4 m/s straight and upright, and stays put when parked
+   ↓ RoboHive drive (4 omni wheels, rollers model) > holds a straight line over 1.5 m and brakes within 2 inches
+   ↓ RoboHive drive (4 omni wheels, rollers model) > limits full-stick turning while staying upright and near the centre
+   ↓ RoboHive drive (4 omni wheels, rollers model) > drives over the red Load Zone border beam
+   ↓ RoboHive drive (4 omni wheels, rollers model) > drives over the red Floor Goal border beam
+   ↓ RoboHive drive (4 omni wheels, rollers model) > omni wheels roll sideways freely (a small side push moves the robot)
+   ↓ RoboHive model > fits the 11 x 20 x 15 in start box (stowed, settled)
+   ↓ RoboHive model > arm linkage puts the cradle where the visual model does (ROBOHIVE_MEASURED.arm.table) and keeps it level
+   ↓ RoboHive model > arm: full up reaches the top stop within 1.5 s, holds there, and parks again when lowered
+   ↓ RoboHive conveyor (always on) and bag routing > applies intakeDefault while the intake command is 0 (L-Down still reverses it; off when autoIntake is off)
+   ↓ RoboHive conveyor (always on) and bag routing > drive straight into a floor bag (yaw 90), no buttons: the bag ends in the stowed cradle
+   ↓ RoboHive conveyor (always on) and bag routing > drive straight into a floor bag (yaw 0), no buttons: the bag ends in the stowed cradle
+   ↓ RoboHive conveyor (always on) and bag routing > drive straight into a floor bag (yaw 45), no buttons: the bag ends in the stowed cradle
+   ↓ RoboHive conveyor (always on) and bag routing > guides a yellow pickup offset -1 inch into the cradle
+   ↓ RoboHive conveyor (always on) and bag routing > guides a yellow pickup offset 1 inch into the cradle
+   ↓ RoboHive conveyor (always on) and bag routing > with the arm raised (50 deg), a bag (yaw 90) ends in the slingshot tray
+   ↓ RoboHive conveyor (always on) and bag routing > with the arm raised (50 deg), a bag (yaw 0) ends in the slingshot tray
+   ↓ RoboHive conveyor (always on) and bag routing > with the arm raised (50 deg) and the slingshot wound, a bag (yaw 90) ends in the slingshot tray
+   ↓ RoboHive conveyor (always on) and bag routing > with the arm raised (50 deg) and the slingshot wound, a bag (yaw 0) ends in the slingshot tray
+   ↓ RoboHive scoring > L4: from the stowed cradle, full arm up in front of an L4 goal throws the bag onto the platform (16 points)
+   ↓ RoboHive scoring > scores an off-centre floor pickup on L4 (offset -1 inch)
+   ↓ RoboHive scoring > scores an off-centre floor pickup on L4 (offset 1 inch)
+   ↓ RoboHive scoring > slingshot scores L3 after a floor pickup with the arm at 50°
+   ↓ RoboHive scoring > slingshot scores L3 after a floor pickup with the arm at 65°
+   ↓ RoboHive scoring > winch: E-Up winds against the bands, released buttons hold it wound, E-Down fires the tray back to the top, then it re-arms by itself
+   × RoboHive performance > steps RoboHive + full field + 20 bags at more than 3x real time 2099ms
+     → expected 2.2067783950255873 to be greater than 3
+stdout | tests/bags.test.ts > bean bag physics > a 38-bag pile dropped from 6 in settles without explosions, faster than real time
+  pile: worst |qvel| 11.1, final max speed 0.000 m/s, 1.3x real time
+
+ ✓ tests/bags.test.ts (7 tests | 6 skipped) 3341ms
+   ✓ bean bag physics > a 38-bag pile dropped from 6 in settles without explosions, faster than real time  3162ms
+stdout | tests/robot.test.ts > performance > steps Flop + full field + 20 bags faster than real time
+performance: 0.743 ms/step (Flop + field + 20 bags, nbody 68, ncon 251) = 2.7x real time
+
+ ✓ tests/robot.test.ts (19 tests | 18 skipped) 1859ms
+   ✓ performance > steps Flop + full field + 20 bags faster than real time  1718ms
+ ↓ tests/autonomous.test.ts (8 tests | 8 skipped)
+ ↓ tests/controller-state.test.ts (1 test | 1 skipped)
+ ↓ tests/field.test.ts (13 tests | 13 skipped)
+ ↓ tests/hidJoystick.test.ts (1 test | 1 skipped)
+ ↓ tests/input.test.ts (15 tests | 15 skipped)
+ ↓ tests/l4-reliability.test.ts (6 tests | 6 skipped)
+ ↓ tests/loader.test.ts (6 tests | 6 skipped)
+ ↓ tests/match.test.ts (10 tests | 10 skipped)
+ ↓ tests/modes.test.ts (6 tests | 6 skipped)
+ ↓ tests/nativeIQ.test.ts (1 test | 1 skipped)
+ ↓ tests/physics-clock.test.ts (4 tests | 4 skipped)
+ ↓ tests/practice.test.ts (3 tests | 3 skipped)
+ ↓ tests/referee.test.ts (25 tests | 25 skipped)
+ ↓ tests/robohive-match.test.ts (20 tests | 20 skipped)
+ ↓ tests/rules.test.ts (13 tests | 13 skipped)
+ ↓ tests/runner.test.ts (11 tests | 11 skipped)
+ ↓ tests/ui.test.ts (44 tests | 44 skipped)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/robohive.test.ts > RoboHive performance > steps RoboHive + full field + 20 bags at more than 3x real time
+AssertionError: expected 2.2067783950255873 to be greater than 3
+ ❯ tests/robohive.test.ts:446:31
+    444|     const rtf = (TIMESTEP * 1000) / ms;
+    445|     console.log(`robohive performance: ${ms.toFixed(3)} ms/step (nbody…
+    446|     if (PERF_RUN) expect(rtf).toBeGreaterThan(3);
+       |                               ^
+    447|     w.dispose();
+    448|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed | 17 skipped (20)
+      Tests  1 failed | 2 passed | 236 skipped (239)
+   Start at  02:42:26
+   Duration  14.39s (transform 761ms, setup 0ms, collect 2.59s, tests 7.48s, environment 5ms, prepare 1.44s)
+
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

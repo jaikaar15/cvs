@@ -80,7 +80,8 @@ const L4_POLE_R = 0.8 * IN;
 const L4_SLAB = 0.75 * IN;
 // Flat inverted-triangle support plate under the platform (reveal video), plus a perpendicular yellow gusset.
 const L4_WEDGE = { z0: 16.0 * IN, z1: 24 * IN - 0.75 * IN, top: 7.0 * IN, thick: 0.25 * IN };
-const AFRAME = { halfW: 3.2 * IN, h: 7.0 * IN, depth: 1.0 * IN };
+// Beam dimensions remain estimates from the reveal; use the same open frame for rendering and contact.
+const AFRAME = { halfW: 3.2 * IN, depth: 1.0 * IN };
 
 export const GOALS: GoalDef[] = [];
 for (const [color, sx, sy] of [
@@ -219,6 +220,8 @@ interface Part {
   /** box: centre + half sizes; cyl: centre + [r, halfHeight(Z)]; capsule: a/b endpoints + [r] */
   c?: V3;
   h?: V3;
+  /** box rotation about world Y; shared by MuJoCo and the rendered beam. */
+  pitch?: number;
   r?: number;
   hh?: number;
   a?: V3;
@@ -301,9 +304,23 @@ function buildParts(): Part[] {
     const wy = b.wallY * IN;
     const inward = -Math.sign(b.wallY);
     const py = b.postY * IN;
-    // A-frame: collision is a thin box spanning its footprint (UNVERIFIED size: 6.4 in wide, 7 in tall)
-    P.push(boxFromMinMax(`field:wall-structure-${b.id}`, x - AFRAME.halfW, Math.min(wy, wy + inward * AFRAME.depth), x + AFRAME.halfW,
-      Math.max(wy, wy + inward * AFRAME.depth), 0, AFRAME.h, DARK));
+    // A solid footprint here used to create invisible collisions beside and inside the A-frame.
+    // Individual oriented boxes retain contact on the visible legs, braces, foot and hub.
+    const frameY = wy + inward * AFRAME.depth / 2;
+    const beam = (id: string, x0: number, z0: number, x1: number, z1: number, width = .5 * IN) => {
+      P.push({ name: `field:wall-structure-${b.id}-${id}`, shape: 'box', rgba: DARK,
+        c: [x + (x0 + x1) / 2, frameY, (z0 + z1) / 2],
+        h: [Math.hypot(x1 - x0, z1 - z0) / 2, .125 * IN, width / 2],
+        pitch: -Math.atan2(z1 - z0, x1 - x0) });
+    };
+    const hw = AFRAME.halfW, top = TUBE_CENTRE;
+    beam('left', -hw + .3 * IN, .25 * IN, -.35 * IN, top);
+    beam('right', hw - .3 * IN, .25 * IN, .35 * IN, top);
+    beam('cross', -hw * .72, 1.8 * IN, hw * .72, 1.8 * IN);
+    beam('centre', 0, .25 * IN, 0, top - .2 * IN, .4 * IN);
+    beam('foot', -hw, .25 * IN, hw, .25 * IN);
+    P.push({ name: `field:wall-structure-${b.id}-hub`, shape: 'box', rgba: DARK,
+      c: [x, frameY, top], h: [.6 * IN, .3 * IN, .55 * IN] });
     // rail: from the A-frame apex, through the barrier post, on to the L4 pole on the same line (reveal video)
     const l4y = (b.id === 'A' ? L4_POS.b : L4_POS.a)[1] * IN;
     P.push({ name: `field:barrier-${b.id}-tube`, shape: 'capsule', a: [x, wy + inward * AFRAME.depth / 2, TUBE_TOP - TUBE_R],
@@ -369,7 +386,7 @@ export function fieldMjcf(): string {
     if (p.hump) {
       lines.push(`<geom ${base} type="cylinder" fromto="${v3(p.hump.a)} ${v3(p.hump.b)}" size="${n(p.hump.r)}"/>`);
     } else if (p.shape === 'box') {
-      lines.push(`<geom ${base} type="box" pos="${v3(p.c!)}" size="${v3(p.h!)}"/>`);
+      lines.push(`<geom ${base} type="box" pos="${v3(p.c!)}" size="${v3(p.h!)}"${p.pitch === undefined ? '' : ` quat="${n(Math.cos(p.pitch / 2))} 0 ${n(Math.sin(p.pitch / 2))} 0"`}/>`);
     } else if (p.shape === 'cyl') {
       lines.push(`<geom ${base} type="cylinder" pos="${v3(p.c!)}" size="${n(p.r!)} ${n(p.hh!)}"/>`);
     } else {
@@ -900,29 +917,6 @@ export function buildFieldMeshes(): THREE.Group {
       mesh.position.set(p.c![0], p.c![1], 0);
       boltSpots.push(new THREE.Vector3(p.c![0], p.c![1], 0));
     }
-    // ---- A-frame wall structure (grey VEX beams) ----
-    else if (nm.includes('wall-structure')) {
-      const grp = new THREE.Group();
-      const beamMat = stdMat(VIS.truss, 0.5, null, { metalness: 0.2 });
-      const beam = (x0: number, z0: number, x1: number, z1: number, w = 0.5 * IN) => {
-        const L = Math.hypot(x1 - x0, z1 - z0);
-        const b = new THREE.Mesh(new THREE.BoxGeometry(L, 0.25 * IN, w), beamMat);
-        b.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2);
-        b.rotation.y = -Math.atan2(z1 - z0, x1 - x0);
-        grp.add(b);
-      };
-      const hw = AFRAME.halfW, top = TUBE_TOP - TUBE_R;
-      beam(-hw + 0.3 * IN, 0.25 * IN, -0.35 * IN, top);
-      beam(hw - 0.3 * IN, 0.25 * IN, 0.35 * IN, top);
-      beam(-hw * 0.72, 1.8 * IN, hw * 0.72, 1.8 * IN);
-      beam(0, 0.25 * IN, 0, top - 0.2 * IN, 0.4 * IN);
-      beam(-hw, 0.25 * IN, hw, 0.25 * IN); // foot
-      const hub = new THREE.Mesh(new THREE.BoxGeometry(1.2 * IN, 0.6 * IN, 1.1 * IN), stdMat('#3b3e43', 0.5));
-      hub.position.set(0, 0, top);
-      grp.add(hub);
-      grp.position.set(p.c![0], p.c![1], 0);
-      mesh = grp;
-    }
     // ---- bevelled floor strip ----
     else if (nm.endsWith('-strip')) {
       const L = p.h![1] * 2, wb = p.h![0], wt = Math.max(0.05 * IN, p.h![0] - p.h![2] * 2 / Math.tan(16.5 * Math.PI / 180)), ht = p.h![2] * 2; // 16.5° ramp sides
@@ -936,7 +930,8 @@ export function buildFieldMeshes(): THREE.Group {
     // ---- generic parts ----
     else {
       let mat: THREE.Material;
-      if (nm.includes('perimeter')) mat = stdMat(VIS.wall, 0.85);
+      if (nm.includes('wall-structure')) mat = stdMat(VIS.truss, .5, null, { metalness: .2 });
+      else if (nm.includes('perimeter')) mat = stdMat(VIS.wall, 0.85);
       else if (/-sleeve$/.test(nm)) mat = yellowMat;
       else if (/-(post|tube)$/.test(nm)) mat = yellowMat;
       else if (nm.includes('beam-red')) mat = stdMat(VIS.red, 0.5);
@@ -946,6 +941,7 @@ export function buildFieldMeshes(): THREE.Group {
       if (p.shape === 'box') {
         mesh = new THREE.Mesh(new THREE.BoxGeometry(p.h![0] * 2, p.h![1] * 2, p.h![2] * 2), mat);
         mesh.position.set(...p.c!);
+        mesh.rotation.y = p.pitch ?? 0;
       } else if (p.shape === 'cyl') {
         // rounded top edge on posts/sleeves
         const r = /^field:L4-[ab]-post$/.test(nm) ? .46*IN : p.r!, hh = p.hh!, ch = Math.min(0.12 * IN, r * 0.2);

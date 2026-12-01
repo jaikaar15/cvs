@@ -1,0 +1,10 @@
+{
+  "commit": "e182c6d7444006704233fc7b1762112c6738887d",
+  "workflow": "Check CVS",
+  "run": 46571489047,
+  "url": "https://github.com/jaikaar15/cvs/actions/runs/46571489047",
+  "conclusion": "success",
+  "runner": "macos-15",
+  "checks": ["npm ci", "TypeScript", "native/build-installer.sh", "npx vitest run"],
+  "limits": ["Installer is the downloader for the existing update channel", "No new CVS.app package built by this workflow", "No actual installation, Sparkle upgrade, WebKit UI/storage or USB hardware verification", "Strict performance thresholds are reserved for the release command"]
+}

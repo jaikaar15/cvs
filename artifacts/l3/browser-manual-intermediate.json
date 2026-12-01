@@ -1,0 +1,14 @@
+{
+  "browser": "156.0.8078.79",
+  "checks": [
+    "Manual-only production replay: Shift-W physical pickup, X fire, L3 held for three further simulated seconds"
+  ],
+  "limitations": [
+    "Linux software-rendered Chromium at 900x700, low graphics; read-only runner telemetry used for timing input"
+  ],
+  "errors": [],
+  "limits": [
+    "Intermediate 0.25-second readiness implementation, not the final 0.75-second build",
+    "STM skipped in this run; see separate initial STM evidence"
+  ]
+}
