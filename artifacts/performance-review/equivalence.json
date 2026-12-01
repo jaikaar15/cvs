@@ -1,0 +1,48 @@
+{
+  "runtimeCommit": "3b827e946748d96c664db219e1b971d2b6567dfc",
+  "baselineCommit": "737ac5d7ca6d85f7eb9b846c8e65cd660defb5a2",
+  "pairs": [
+    {
+      "iteration": 0,
+      "stepDeltaMs": -0.03789149749999987,
+      "controllerDeltaMs": -0.01371670600001925,
+      "stateIdentical": true
+    },
+    {
+      "iteration": 1,
+      "stepDeltaMs": 0.00596447250000165,
+      "controllerDeltaMs": -0.007267227499958603,
+      "stateIdentical": true
+    },
+    {
+      "iteration": 2,
+      "stepDeltaMs": -0.02549329399999989,
+      "controllerDeltaMs": -0.009118308500046628,
+      "stateIdentical": true
+    },
+    {
+      "iteration": 3,
+      "stepDeltaMs": 0.055353177999997505,
+      "controllerDeltaMs": -0.005276263999821826,
+      "stateIdentical": true
+    },
+    {
+      "iteration": 4,
+      "stepDeltaMs": -0.041013919999997595,
+      "controllerDeltaMs": -0.008022498999984237,
+      "stateIdentical": true
+    },
+    {
+      "iteration": 5,
+      "stepDeltaMs": 0.06626020349999817,
+      "controllerDeltaMs": -0.009750359500081685,
+      "stateIdentical": true
+    },
+    {
+      "iteration": 6,
+      "stepDeltaMs": -0.019217250999994495,
+      "controllerDeltaMs": -0.009464464499731547,
+      "stateIdentical": true
+    }
+  ]
+}

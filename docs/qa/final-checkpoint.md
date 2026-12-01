@@ -1,5 +1,7 @@
 # Review checkpoint — 2026-12-01
 
+This records the first core/feature checkpoint. The subsequent measured controller optimization, repeated profiling and native handoff are tracked in [performance-review.md](performance-review.md); its strict performance gate remains red.
+
 Core implementation: e182c6d on `feat/field-safety-team-practice`, draft https://github.com/jaikaar15/cvs/pull/2. Separate features: 5280276 on `feat/local-team-and-planned-modes`, stacked draft https://github.com/jaikaar15/cvs/pull/3. Current main was rechecked and remains aa9ac436.
 
 ## Verified

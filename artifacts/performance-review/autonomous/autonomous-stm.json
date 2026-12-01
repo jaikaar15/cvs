@@ -1,0 +1,9 @@
+{
+  "sourceCommit": "159b1e26b7047e8a224d07a5afc924f7ffc30578",
+  "checks": [
+    "Main menu → Autonomous Lab → STM example → Run via keyboard",
+    "Physical L3 score: 12 new points"
+  ],
+  "result": "Success · 7.67 s · Scored 12 new points.",
+  "errors": []
+}

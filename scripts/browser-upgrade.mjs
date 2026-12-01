@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 import { chromium } from 'playwright';
-const output='artifacts/update';await mkdir(output,{recursive:true});
+const output=process.env.CVS_ARTIFACTS??'artifacts/update';await mkdir(output,{recursive:true});
 let root=resolve('.releases/supported-0.2.1-site');
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.wasm':'application/wasm','.json':'application/json','.glb':'model/gltf-binary'};
 const server=createServer(async(req,res)=>{try{
