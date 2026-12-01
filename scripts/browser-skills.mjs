@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { chromium } from 'playwright';
+const out=process.env.CVS_ARTIFACTS??'artifacts/skills';await mkdir(out,{recursive:true});
+const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
+const page=await browser.newPage({viewport:{width:1200,height:900}});page.setDefaultTimeout(30000);
+await page.addInitScript(()=>localStorage.setItem('cvs.settings.v1',JSON.stringify({graphics:'low',sound:false})));
+const errors=[];page.on('pageerror',e=>errors.push(e.message));
+const button=name=>page.getByRole('button',{name,exact:true});
+const activate=async name=>{await button(name).focus();await page.keyboard.press('Enter');};
+try{
+ await page.goto(process.env.CVS_URL??'http://127.0.0.1:5184');
+ await page.getByRole('radio',{name:/Autonomous Coding Skills/}).click();
+ await page.getByLabel('Record a Stop Time',{exact:false}).check();
+ await activate('Start Autonomous Coding Skills run');
+ assert.equal(await page.locator('h1').innerText(),'Autonomous Lab');
+ assert.equal(await page.getByLabel('Starting scenario',{exact:true}).inputValue(),'skills');
+ await page.getByText('Edit code',{exact:true}).click();
+ await page.getByLabel('Routine code',{exact:true}).fill('set_speed(0.3)\ndrive_for(8)\nwait(20)');
+ assert(await button('Run').isDisabled());await activate('Apply code');
+ await page.getByLabel('Name',{exact:true}).fill('Skills practice code');await page.getByLabel('Name',{exact:true}).press('Tab');
+ await activate('Save');await page.reload();await activate('Strategy & autonomous');
+ await page.getByLabel('Local library',{exact:true}).selectOption('routine/Skills practice code');await activate('Load');
+ assert.equal(await page.getByLabel('Starting scenario',{exact:true}).inputValue(),'skills');
+ await page.getByRole('checkbox',{name:'Record a Stop Time',exact:true}).check();
+ await activate('Run');
+ await page.waitForFunction(()=>/Skills · 5[0-8]\.\d s left/.test(document.querySelector('.auto-telemetry')?.textContent??''),null,{timeout:120000});
+ await activate('Pause');assert(!(await button('Resume').isDisabled()));await activate('Resume');
+ await activate('Reset robot (RSC5)');await activate('Pause');await activate('Stop');
+ await page.waitForFunction(()=>document.querySelector('.auto-result')?.textContent.includes('Skills result'),null,{timeout:60000});
+ const record=await page.evaluate(()=>JSON.parse(localStorage.getItem('cvs.skillsRecord.v1')));
+ assert.equal(record.attempts.length,1);assert.equal(record.attempts[0].kind,'auto');assert(record.attempts[0].stopTime>0);
+ await page.screenshot({path:`${out}/coding-skills-result.png`,fullPage:true});
+ await activate('Main menu');await page.getByRole('radio',{name:/Autonomous Coding Skills/}).click();
+ assert((await page.locator('.cvs-record-peek').innerText()).includes('2 of 3 left'));
+ assert.deepEqual(errors,[]);await writeFile(`${out}/results.json`,JSON.stringify({checks:['Menu opens real Skills editor','Code apply, save and reload','Run, pause/resume, RSC5 robot reset and Stop Time','Finished attempt saved once and shown on menu'],record,errors},null,2));
+}catch(e){await page.screenshot({path:`${out}/failure.png`,fullPage:true});console.error(await page.locator('body').innerText());throw e;}finally{await browser.close();}

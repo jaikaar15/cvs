@@ -7,6 +7,7 @@ export const DEG = Math.PI / 180;
 export const MAX_COMMANDS = 128;
 export const MAX_SECONDS = 90;
 export const SCENARIOS = {
+  skills: 'Autonomous Coding Skills · 60 seconds',
   basic: 'Basic drive and turn',
   pickup: 'Approach and intake a bag',
   stm: 'RoboHive L3 shooting',
@@ -53,9 +54,9 @@ export function supports(kind: Command['kind'], robot: Robot) {
 }
 
 export function scenarioSetup(project: Project): MatchSetup {
-  const setup = defaultSetup('practice');
+  const setup = defaultSetup(project.scenario === 'skills' ? 'auto-skills' : 'practice');
   setup.robots[0].robot = project.robot;
-  setup.loader = 'manual';
+  setup.loader = project.scenario === 'skills' ? 'realistic' : 'manual';
   if (project.scenario === 'stm' || project.scenario === 'l4') setup.drill = project.scenario;
   return setup;
 }
@@ -172,6 +173,9 @@ export function compilePlan(plan: Plan, start: Point): Routine {
 export function exampleRoutine(scenario: Scenario): Routine {
   const base = { version: 1, kind: 'routine', name: SCENARIOS[scenario], scenario } as const;
   switch (scenario) {
+    case 'skills': return { ...base, robot: 'flop', outcome: 'motion', commands: [
+      { kind: 'intake', direction: 1 }, { kind: 'drive', inches: 8, timeout: 5 }, { kind: 'wait', seconds: 1 },
+    ] };
     case 'basic': return { ...base, robot: 'robohive', outcome: 'motion', commands: [
       { kind: 'drive', inches: 8, timeout: 5 }, { kind: 'turn', degrees: 90, timeout: 5 },
       { kind: 'drive', inches: -4, timeout: 5 },

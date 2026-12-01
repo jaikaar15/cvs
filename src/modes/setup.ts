@@ -35,15 +35,17 @@ export interface MatchSetup {
   stopTimeOptIn?: boolean;
   /** Unranked RoboHive practice starts; omitted for free driving and all matches. */
   drill?: PracticeDrill;
+  /** Local practice team; no tournament or online identity. */
+  practiceTeam?: string;
 }
 
 export const MODE_INFO: Record<ModeId, { name: string; blurb: string; teamwork: boolean; available: boolean }> = {
   'teamwork-solo': { name: 'Teamwork – Solo', blurb: 'One robot, all 16 match loads auto-loaded.', teamwork: true, available: true },
   'teamwork-ai': { name: 'Teamwork – AI partner', blurb: 'Play alongside a Flop bot and share one alliance score.', teamwork: true, available: true },
-  'teamwork-local': { name: 'Teamwork – 2 players', blurb: 'Two controllers on one computer.', teamwork: true, available: false },
+  'teamwork-local': { name: 'Teamwork – 2 players', blurb: 'Two keyboards or controllers, one shared field.', teamwork: true, available: true },
   'teamwork-online': { name: 'Teamwork – Online', blurb: 'Host a match or join a friend by room code.', teamwork: true, available: true },
   'driving-skills': { name: 'Driving Skills', blurb: '60 s solo; 4 red + 4 blue loads through the red zone.', teamwork: false, available: true },
-  'auto-skills': { name: 'Autonomous Coding Skills', blurb: 'Write code, then run it for 60 s.', teamwork: false, available: false },
+  'auto-skills': { name: 'Autonomous Coding Skills', blurb: 'Write commands or code, run for 60 s and keep a local record.', teamwork: false, available: true },
   practice: { name: 'Practice ∞', blurb: 'No clock, unlimited match loads, not ranked.', teamwork: true, available: true },
 };
 

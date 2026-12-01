@@ -189,7 +189,7 @@ export function createHud(): Hud {
     const hotkey = (key: 'preset4' | 'stow') => keyLabel(DEFAULT_HOTKEYS[key]);
     const stmKeys = effectiveKeymap(0, settings.keys).buttons.fUp?.map(keyLabel).join(' / ') || 'STM';
     const fireKeys = effectiveKeymap(0, settings.keys).buttons.eDown?.map(keyLabel).join(' / ') || 'Fire';
-    setText(drillTitle, drill ? PRACTICE_DRILLS[drill].name : 'Free practice');
+    setText(drillTitle, [s.setup.practiceTeam, drill ? PRACTICE_DRILLS[drill].name : 'Free practice'].filter(Boolean).join(' · '));
     const target = drill === 'stm' || drill === 'manual-l3' ? 'red-1' : 'preload-red';
     const success = !!drill && s.score.perBag[target]?.goal === (drill === 'stm' || drill === 'manual-l3' ? 'red-L3' : 'L4-a');
     setText(drillHint, success ? 'Scored! Retry to repeat the drill.' : drill === 'stm'

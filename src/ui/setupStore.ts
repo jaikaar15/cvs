@@ -67,6 +67,7 @@ export function setupForMode(mode: ModeId, prefs?: Partial<MatchSetup> | null, r
   if (base.stopTimeOptIn !== undefined) out.stopTimeOptIn = typeof p.stopTimeOptIn === 'boolean' ? p.stopTimeOptIn : base.stopTimeOptIn;
   const drill = practiceDrill({ ...out, drill: p.drill });
   if (drill) out.drill = drill;
+  if (mode === 'practice' && typeof p.practiceTeam === 'string' && p.practiceTeam.trim()) out.practiceTeam = p.practiceTeam.trim().slice(0, 50);
   return out;
 }
 
