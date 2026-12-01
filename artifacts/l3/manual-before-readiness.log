@@ -1,0 +1,154 @@
+Running
+Menu
+CVS
+PRACTICE SCORE
+0
+FLOOR
+0
+0
+L1
+0
+0
+L2
+0
+0
+L3
+0
+0
+L4
+0
+0
+STM → L3
+
+Hold Shift for a gentle pickup. Release drive, then tap C at the load zone.
+
+Retry
+PRACTICE ∞
+∞ 0:00
+Practice · no clock
+MATCH LOADS
+RED ZONE
+loading
+∞ left
+Load
+Space
+BLUE ZONE
+loading
+∞ left
+Load
+Enter
+GO!
+Bag loaded
+STM scored
+Held
+No
+FPS
+20
+Loads
+∞
+Input
+Keyboard
+Menu
+CVS
+PRACTICE SCORE
+6
+FLOOR
+0
+0
+L1
+0
+0
+L2
+1
+6
+L3
+0
+0
+L4
+0
+0
+Manual catapult → L3
+
+Hold Shift for a gentle pickup, then stop. Wait for Ready and tap X to fire. Keep the rear aimed at the middle of L3.
+
+Retry
+PRACTICE ∞
+∞ 0:08
+Practice · no clock
+MATCH LOADS
+RED ZONE
+∞ left
+Load
+Space
+BLUE ZONE
+loading
+∞ left
+Load
+Enter
+GO!
+ROBOHIVE · CONTROLS
+Drive
+W
+A
+S
+D
+Precision drive (hold)
+Shift
+Conveyor (always on) · reverse
+Q
+/
+E
+Arm up / down
+R
+/
+F
+Wind / fire (re-winds itself)
+Z
+/
+X
+STM · back up and shoot L3
+C
+3 slingshot (arm up + wind) · 4 L4 throw
+1
+2
+3
+4
+Arm stow
+0
+Load red / blue zone
+Space
+/
+Enter
+Camera
+V
+/
+Tab
+Restart
+Backspace
+Pause
+Esc
+Hide this card
+H
+Mute
+M
+Controller & robot
+Keyboard
+⌃
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+'red-L2' !== 'red-L3'
+
+    at file:///workspace/cvs/scripts/browser-l3.mjs:46:9 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'red-L2',
+  expected: 'red-L3',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

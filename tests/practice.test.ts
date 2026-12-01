@@ -9,12 +9,12 @@ afterEach(() => new Promise<void>(resolve => setTimeout(resolve, 0)));
 const advance = (r: MatchRunner, seconds: number, input: DriverInput = idle) => {
   for (let i = 0; i < Math.ceil(seconds * 60); i++) r.frame(1 / 60, [input]);
 };
-async function drill(kind: PracticeDrill) {
+async function drill(kind: PracticeDrill, fps = 60) {
   const r = new MatchRunner(), setup = defaultSetup('practice');
   setup.robots[0].robot = 'robohive';
   setup.drill = kind;
   await r.start(setup);
-  while (r.phase === 'countdown') r.frame(1 / 60, [idle]);
+  while (r.phase === 'countdown') r.frame(1 / fps, [idle]);
   return r;
 }
 
@@ -101,6 +101,24 @@ it.each([30, 60, 120, 60])('manual L3 practice picks up, fires with X and holds 
     expect(r.robots[0].ctrl.shots).toBe(1);
     expect(r.live().score.perBag['red-1']).toEqual({ goal: 'red-L3', points: 12 });
     step(3);
+    expect(r.live().score.perBag['red-1']).toEqual({ goal: 'red-L3', points: 12 });
+  } finally { r.sim.dispose(); }
+}, 30000);
+
+it.each([{ fps: 60, pickup: 1.6 }, { fps: 20, pickup: 1.65 }])('manual fire waits for the flexible bag to settle at $fps FPS after $pickup s pickup', async ({ fps, pickup }) => {
+  const r = await drill('manual-l3', fps);
+  try {
+    const ctrl = r.robots[0].ctrl;
+    for (let i = 0; i < 2 * fps; i++) r.frame(1 / fps, [idle]);
+    for (let i = 0; i < Math.ceil(pickup * fps); i++) r.frame(1 / fps, [mapKeys(new Set(['ShiftLeft', 'KeyW']), PLAYER1_KEYS)]);
+    for (let i = 0; i < 180 && !ctrl.loadedSlingshot; i++) r.frame(1 / 60, [idle]);
+    expect(ctrl.loadedSlingshot).toBe(true);
+    expect(ctrl.slingshotState).toBe('settling');
+    r.frame(1 / 60, [mapKeys(new Set(['KeyX']), PLAYER1_KEYS)]);
+    expect(ctrl.shots).toBe(0);
+    for (let i = 0; i < 240 && !ctrl.shots; i++) r.frame(1 / 60, [mapKeys(new Set(['KeyX']), PLAYER1_KEYS)]);
+    expect(ctrl.shots).toBe(1);
+    advance(r, 6);
     expect(r.live().score.perBag['red-1']).toEqual({ goal: 'red-L3', points: 12 });
   } finally { r.sim.dispose(); }
 }, 30000);

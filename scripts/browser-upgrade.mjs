@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { resolve, extname, sep } from 'node:path';
+import { chromium } from 'playwright';
+const output='artifacts/update';await mkdir(output,{recursive:true});
+let root=resolve('.releases/supported-0.2.1-site');
+const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.wasm':'application/wasm','.json':'application/json','.glb':'model/gltf-binary'};
+const server=createServer(async(req,res)=>{try{
+ const path=decodeURIComponent(new URL(req.url,'http://localhost').pathname),file=resolve(root,'.'+(path==='/'?'/index.html':path));
+ if(!file.startsWith(root+sep))throw Error('path');
+ const data=await readFile(file);res.writeHead(200,{'Content-Type':types[extname(file)]??'application/octet-stream','Cache-Control':'no-store'});res.end(data);
+}catch{res.writeHead(404);res.end();}});
+await new Promise(resolve=>server.listen(5188,'127.0.0.1',resolve));
+const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
+const page=await browser.newPage({viewport:{width:1200,height:900}});page.setDefaultTimeout(45000);
+await page.addInitScript(()=>localStorage.setItem('cvs.settings.v1',JSON.stringify({graphics:'low',sound:false})));
+const errors=[];page.on('pageerror',e=>errors.push(e.message));
+const button=name=>page.getByRole('button',{name,exact:true});
+const activate=async name=>{await button(name).focus();await page.keyboard.press('Enter');};
+const library=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('cvs.autonomous.v1')));
+try{
+ await page.goto('http://127.0.0.1:5188');await page.getByRole('dialog',{name:'CVS main menu'}).waitFor();
+ assert.equal(await button('Strategy & autonomous').count(),0);
+ const plan={version:1,kind:'plan',name:'Original',robot:'robohive',scenario:'basic',outcome:'motion',waypoints:[{x:0,y:20*.0254,actions:[]}]};
+ const legacy={...plan,name:'Legacy',waypoints:[{x:60*.0254,y:20*.0254,actions:[]}]};
+ const routine={version:1,kind:'routine',name:'Routine',robot:'robohive',scenario:'basic',outcome:'motion',commands:[{kind:'wait',seconds:.1}]};
+ await page.evaluate(items=>localStorage.setItem('cvs.autonomous.v1',JSON.stringify(items)),[plan,legacy,routine]);
+ await page.reload();await page.getByRole('dialog',{name:'CVS main menu'}).waitFor();assert.deepEqual(await library(),[plan,legacy,routine]);
+ await page.screenshot({path:`${output}/supported-0.2.1.png`});
+ root=resolve('dist');await page.reload();await activate('Strategy & autonomous');
+ await page.getByLabel('Local library',{exact:true}).selectOption('plan/Original');await activate('Load');
+ await page.getByLabel('Name',{exact:true}).fill('Saved after upgrade');await page.getByLabel('Name',{exact:true}).press('Tab');await activate('Save');
+ await page.reload();await activate('Strategy & autonomous');assert.equal((await library()).length,4);
+ await page.getByLabel('Local library',{exact:true}).selectOption('plan/Legacy');await activate('Load');assert(await button('Test plan').isDisabled());
+ await page.getByRole('button',{name:/Waypoint 1 ·/}).click();await page.getByLabel('X (in)',{exact:true}).fill('0');await page.getByLabel('X (in)',{exact:true}).press('Tab');await activate('Save');
+ await activate('Generate routine');assert.equal(await page.locator('h1').innerText(),'Autonomous Lab');await activate('Run');
+ await page.waitForFunction(()=>document.querySelector('.auto-result')?.textContent.includes('Success'),null,{timeout:120000});
+ assert.equal((await library()).length,4);assert.deepEqual(errors,[]);
+ await page.screenshot({path:`${output}/upgraded-autonomous.png`,fullPage:true});
+ await writeFile(`${output}/upgrade-results.json`,JSON.stringify({oldVersion:'0.2.1 build 3, verified canonical archive',newBundle:'dist production build',checks:['Old bundled UI loads and leaves seeded plans intact','Same-origin replacement loads Strategy Board and Autonomous Lab','Save and reload preserve all four entries','Legacy remains editable and blocked until corrected','Corrected plan generates and runs successfully'],limits:['Published 0.2.1 does not contain Strategy Board or Autonomous Lab, so legacy plan data was seeded under its origin','Browser bundle upgrade only; macOS installer, Sparkle replacement and WebKit storage migration remain unverified'],errors},null,2));
+}catch(e){await page.screenshot({path:`${output}/failure.png`,fullPage:true});console.error(await page.locator('body').innerText());throw e;}finally{await browser.close();await new Promise(resolve=>server.close(resolve));}

@@ -1,0 +1,10 @@
+{
+  "archive": "CVS-0.2.1.zip",
+  "bytes": 206625258,
+  "sha256": "35668c7e42f19c80b7406557420a09a15128523e14818f87721da52b511cca9b",
+  "ed25519Signature": "verified with unchanged native/updates.json public key",
+  "version": "0.2.1",
+  "build": "3",
+  "site": ".releases/supported-0.2.1-site",
+  "nativeInstall": "not run; Linux cannot execute this macOS arm64 app"
+}

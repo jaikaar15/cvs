@@ -1,0 +1,23 @@
+
+ RUN  v3.2.4 /workspace/cvs
+
+ ✓ tests/practice.test.ts (8 tests) 98984ms
+   ✓ L4 practice scores the real preload using the top preset in the complete field  8602ms
+   ✓ STM practice accepts precision keyboard pickup, reports progress and scores L3  13259ms
+   ✓ STM explains an invalid start, waits for a bag, cancels on manual input and times out safely  14113ms
+   ✓ manual L3 practice picks up, fires with X and holds L3 at 30 FPS  11778ms
+   ✓ manual L3 practice picks up, fires with X and holds L3 at 60 FPS  12484ms
+   ✓ manual L3 practice picks up, fires with X and holds L3 at 120 FPS  14091ms
+   ✓ manual L3 practice picks up, fires with X and holds L3 at 60 FPS  13000ms
+   ✓ manual fire waits for the incoming tray bag to settle, then holds L3  11655ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  03:11:08
+   Duration  100.36s (transform 674ms, setup 0ms, collect 952ms, tests 98.98s, environment 0ms, prepare 115ms)
+
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

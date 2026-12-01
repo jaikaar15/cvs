@@ -1,0 +1,7 @@
+{"fps":20,"driveTime":1.5,"before":{"pose":{"x":-1.0929255917658038,"y":-0.1582769612954639,"heading":-1.571438825885158,"speed":0.00006832415408815127,"spin":-0.000018181290360031694},"elapsed":4.449999999999992,"ready":true},"goal":{"goal":"red-L3","points":12}}
+{"fps":20,"driveTime":1.55,"before":{"pose":{"x":-1.0929231888533602,"y":-0.16662076100497333,"heading":-1.5717994645957463,"speed":0.000014592840178723027,"spin":-4.3831383666879625e-7},"elapsed":4.399999999999992,"ready":true},"goal":{"goal":"red-L3","points":12}}
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

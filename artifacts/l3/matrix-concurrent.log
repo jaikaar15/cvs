@@ -1,0 +1,95 @@
+
+ RUN  v3.2.4 /workspace/cvs
+
+stdout | tests/robohive-match.test.ts > RoboHive auto-loads and scores L3 in Teamwork Solo from setup 4
+robohive match setup 4: fired with the rear 15.0 in off L1
+
+stdout | tests/robohive-match.test.ts > RoboHive auto-loads and scores L3 in Teamwork Solo from setup 5
+robohive match setup 5: fired with the rear 16.4 in off L1
+
+stdout | tests/robohive-match.test.ts > RoboHive auto-loads and scores L3 in Teamwork Solo from setup 6
+robohive match setup 6: fired with the rear 17.4 in off L1
+
+stdout | tests/robohive-match.test.ts > STM fires promptly and scores without touching the bar ({"sign":1,"fps":30,"lane":29,"turn":0})
+STM time 1.1666666666666625 fire x 7.264854708809618
+STM 1 robot 5.4990026823480616 29.007839909363046 bag [ -42.91260989868954, 31.723995087140057, 8.549135924297067 ] shots 1 bar 0
+
+stdout | tests/robohive-match.test.ts > STM fires promptly and scores without touching the bar ({"sign":-1,"fps":30,"lane":29,"turn":0})
+STM time 1.1666666666666625 fire x 7.264854708655647
+STM -1 robot -5.499002682172431 -29.007839909596758 bag [ 42.91260989889432, -31.72399508615772, 8.549135924297069 ] shots 1 bar 0
+
+stdout | tests/robohive-match.test.ts > STM fires promptly and scores without touching the bar ({"sign":1,"fps":60,"lane":29,"turn":0})
+STM time 1.1666666666666625 fire x 7.264854708809618
+STM 1 robot 5.499002677483805 29.00783990380824 bag [ -42.91260989868954, 31.723995087140057, 8.549135924297067 ] shots 1 bar 0
+
+stdout | tests/robohive-match.test.ts > STM fires promptly and scores without touching the bar ({"sign":-1,"fps":60,"lane":29,"turn":0})
+STM time 1.1666666666666625 fire x 7.264854708655647
+STM -1 robot -5.499002677308044 -29.007839904029705 bag [ 42.91260989889432, -31.72399508615772, 8.549135924297069 ] shots 1 bar 0
+
+stdout | tests/robohive-match.test.ts > STM fires promptly and scores without touching the bar ({"sign":1,"fps":120,"lane":29,"turn":0})
+STM time 1.158333333333391 fire x 7.472578700248443
+STM 1 robot 5.499002676283919 29.007839902755755 bag [ -42.91260989868954, 31.723995087140057, 8.549135924297067 ] shots 1 bar 0
+
+stdout | tests/robohive-match.test.ts > STM fires promptly and scores without touching the bar ({"sign":-1,"fps":120,"lane":29,"turn":0})
+STM time 1.158333333333391 fire x 7.47257870009357
+STM -1 robot -5.499002676106768 -29.007839902970307 bag [ 42.91260989889432, -31.72399508615772, 8.549135924297069 ] shots 1 bar 0
+
+stdout | tests/robohive-match.test.ts > STM fires promptly and scores without touching the bar ({"sign":1,"fps":60,"lane":24,"turn":0})
+STM time 0.9999999999999964 fire x 6.590165386699166
+STM 1 robot 4.627288806946878 25.929076583235847 bag [ -42.01236123611213, 33.28170326145489, 8.549135924297067 ] shots 1 bar 0
+
+stdout | tests/robohive-match.test.ts > STM fires promptly and scores without touching the bar ({"sign":-1,"fps":60,"lane":24,"turn":0})
+STM time 0.9999999999999964 fire x 6.590165386938397
+STM -1 robot -4.627288808004066 -25.929076581018514 bag [ 42.0123611969437, -33.28170283752969, 8.54913592429707 ] shots 1 bar 0
+
+stdout | tests/robohive-match.test.ts > STM fires promptly and scores without touching the bar ({"sign":1,"fps":60,"lane":29,"turn":-5})
+STM time 1.2166666666666623 fire x 7.108505432892749
+STM 1 robot 5.401350791505608 27.150288974477323 bag [ -42.591634672738735, 31.086354350668117, 8.549135924297074 ] shots 1 bar 0
+
+stdout | tests/robohive-match.test.ts > STM fires promptly and scores without touching the bar ({"sign":1,"fps":60,"lane":29,"turn":5})
+STM time 1.1666666666666625 fire x 6.736667367691202
+STM 1 robot 4.989287163838963 30.451338782480875 bag [ -45.42978995052286, 32.26377537844517, 9.49938751139485 ] shots 1 bar 0
+
+stdout | tests/robohive-match.test.ts > STM fires promptly and scores without touching the bar ({"sign":-1,"fps":60,"lane":29,"turn":-5})
+STM time 1.2166666666666623 fire x 7.108505432868545
+STM -1 robot -5.401350791458888 -27.1502889745463 bag [ 42.59163467306064, -31.086354349381207, 8.549135924297069 ] shots 1 bar 0
+
+stdout | tests/robohive-match.test.ts > STM fires promptly and scores without touching the bar ({"sign":-1,"fps":60,"lane":29,"turn":5})
+STM time 1.1666666666666625 fire x 6.7366673677467395
+STM -1 robot -4.989287163904674 -30.451338782579295 bag [ 45.4297900310415, -32.26377536901838, 9.499387511394863 ] shots 1 bar 0
+
+ ❯ tests/robohive-match.test.ts (24 tests | 6 failed) 507408ms
+   ✓ RoboHive auto-loads and scores L3 in Teamwork Solo from setup 4  14110ms
+   ✓ RoboHive auto-loads and scores L3 in Teamwork Solo from setup 5  14630ms
+   × RoboHive auto-loads and scores L3 in Teamwork Solo from setup 6 18255ms
+     → Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   × the slingshot lands on L3 with the bag at 0° in the tray, and re-arms itself 14109ms
+     → expected { goal: null, points: +0 } to deeply equal { goal: 'red-L3', points: 12 }
+   ✓ the slingshot lands on L3 with the bag at 45° in the tray, and re-arms itself  13594ms
+   × the slingshot lands on L3 with the bag at 90° in the tray, and re-arms itself 16113ms
+     → expected { goal: null, points: +0 } to deeply equal { goal: 'red-L3', points: 12 }
+   ✓ the slingshot lands on L3 with the bag at 135° in the tray, and re-arms itself  19714ms
+   ✓ the slingshot lands on L3 from 12 in off the pyramid, heading off by 0°  17315ms
+   ✓ the slingshot lands on L3 from 16 in off the pyramid, heading off by 0°  15406ms
+   ✓ the slingshot lands on L3 from 14 in off the pyramid, heading off by -5°  14080ms
+   ✓ the slingshot lands on L3 from 14 in off the pyramid, heading off by 5°  14703ms
+   ✓ after any shot (no arm preset) the slingshot winds itself back down  8975ms
+   ✓ STM fires promptly and scores without touching the bar ({"sign":1,"fps":30,"lane":29,"turn":0})  24906ms
+   × STM fires promptly and scores without touching the bar ({"sign":-1,"fps":30,"lane":29,"turn":0}) 36384ms
+     → Test timed out in 30000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   × STM fires promptly and scores without touching the bar ({"sign":1,"fps":60,"lane":29,"turn":0}) 32900ms
+     → Test timed out in 30000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   × STM fires promptly and scores without touching the bar ({"sign":-1,"fps":60,"lane":29,"turn":0}) 36486ms
+     → Test timed out in 30000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   ✓ STM fires promptly and scores without touching the bar ({"sign":1,"fps":120,"lane":29,"turn":0})  28336ms
+   ✓ STM fires promptly and scores without touching the bar ({"sign":-1,"fps":120,"lane":29,"turn":0})  29412ms
+   ✓ STM fires promptly and scores without touching the bar ({"sign":1,"fps":60,"lane":24,"turn":0})  25370ms
+   ✓ STM fires promptly and scores without touching the bar ({"sign":-1,"fps":60,"lane":24,"turn":0})  23364ms
+   ✓ STM fires promptly and scores without touching the bar ({"sign":1,"fps":60,"lane":29,"turn":-5})  22923ms
+   ✓ STM fires promptly and scores without touching the bar ({"sign":1,"fps":60,"lane":29,"turn":5})  21503ms
+   ✓ STM fires promptly and scores without touching the bar ({"sign":-1,"fps":60,"lane":29,"turn":-5})  22097ms
+   ✓ STM fires promptly and scores without touching the bar ({"sign":-1,"fps":60,"lane":29,"turn":5})  22721ms

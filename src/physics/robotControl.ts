@@ -141,17 +141,42 @@ export class RobotController {
   private releaseDwell = 0;
   /** after a release: wind back down by itself once the dwell has elapsed (spec.autoLoadDwell), until fully wound */
   private rearm = false;
+  private trayBag?: BagTree;
+  private trayStableFor = 0;
+  private trayReady = false;
+  private traySample = 0;
+  /** Bag has settled relative to the wound carriage; first contact alone is not a safe shot. */
+  get readySlingshot() { return this.trayReady && this.loadedSlingshot; }
+
+  private sampleTray(w: Winch) {
+    if (!this.spec.cleanLaunch) return;
+    this.traySample += this.dt;
+    if (this.traySample < .01 - 1e-9) return;
+    const sample = this.traySample; this.traySample = 0;
+    const bag = this.data.qpos[w.qadr] >= w.hi - .002 ? [...this.bagsOnBody(w.body)][0] : undefined;
+    if (bag !== this.trayBag || !bag) {
+      this.trayBag = bag; this.trayStableFor = 0; this.trayReady = false;
+    }
+    if (!bag || this.trayReady) return;
+    const d = this.data, chassis = this.model.jnt_dofadr[this.model.body_jntadr[this.bodies.chassis]];
+    const relativeSpeed = Math.hypot(...[0, 1, 2].map(k => d.qvel[bag.freeDof + k] - d.qvel[chassis + k]));
+    const spin = Math.hypot(...[3, 4, 5].map(k => d.qvel[bag.freeDof + k]));
+    // The root can stop while the flexible ends are still folding into the tray.
+    const flexSpeed = Math.max(0, ...bag.dofs.filter(k => k >= bag.freeDof + 6).map(k => Math.abs(d.qvel[k])));
+    this.trayStableFor = relativeSpeed < .08 && spin < 1 && flexSpeed < .5 ? this.trayStableFor + sample : 0;
+    this.trayReady = this.trayStableFor >= .75 - 1e-9;
+  }
   get loadedSlingshot(): boolean {
     const winch = this.winches[0];
     return !!winch && this.data.qpos[winch.qadr] >= winch.hi - 0.002 && this.bagsOnBody(winch.body).size > 0;
   }
 
   /** Read-only mechanism feedback; "ready" requires both a wound carriage and a bag. */
-  get slingshotState(): 'ready' | 'winding' | 'released' | 'empty' | 'unavailable' {
+  get slingshotState(): 'ready' | 'settling' | 'winding' | 'released' | 'empty' | 'unavailable' {
     const w = this.winches[0];
     if (!w) return 'unavailable';
     const wound = this.data.qpos[w.qadr] >= w.hi - 0.002;
-    if (wound) return this.bagsOnBody(w.body).size > 0 ? 'ready' : 'empty';
+    if (wound) return this.bagsOnBody(w.body).size > 0 ? (this.trayReady ? 'ready' : 'settling') : 'empty';
     const manual = this.value(w.channel);
     const winding = manual >= WINCH.deadband || (this.autoIntake && (this.autoLoad || this.rearm)
       && this.releaseDwell === 0 && Math.abs(manual) < WINCH.deadband);
@@ -383,11 +408,13 @@ export class RobotController {
         ? dwell
         : Math.max(0, this.releaseDwell - this.dt);
       for (const w of this.winches) {
+        this.sampleTray(w);
         const manual = this.value(w.channel);
         const q = this.data.qpos[w.qadr];
         if (manual >= WINCH.deadband || (q >= w.hi - 1e-3 && w.stop >= w.hi - 1e-3)) this.rearm = false; // the driver took over, or wound back
         const auto = this.autoIntake && (this.autoLoad || this.rearm) && this.releaseDwell === 0 && Math.abs(manual) < WINCH.deadband;
-        const v = auto ? 1 : manual;
+        // A held fire request waits for a bag entering the tray to settle. Empty dry-fire remains possible.
+        const v = manual < -WINCH.deadband && this.trayBag && !this.trayReady && q >= w.hi - .002 ? 0 : auto ? 1 : manual;
         if (this.spec.cleanLaunch) this.launchStep(w, q);
         if (v >= WINCH.deadband) {
           // reel in at the motor's speed for the present string tension (the band spring's pull)

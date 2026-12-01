@@ -6,7 +6,7 @@ The user's “A brace that holds the L3 bar” maps to `field:wall-structure-A/B
 
 `npx vite-node scripts/probe-brace.ts` reproduces approaches through the actual runner, starting at x=-1 in, heading 0 and y=30/31 in; it raises the normal L3 preset and reverses with ordinary controls. At y=31 the old solid block contacts chassis outer rail 0 and slingshot rail 18. The new model removes the slingshot-rail contact but retains physical contact with the diagonal leg/outer drive rail. At y=30, the upright rear Brain (chassis 9) hits the real horizontal tube before and after. Logs are in `artifacts/l3/brace-{before,after}.log`.
 
-This fixes the visual/physics mismatch, but does **not** establish that the brace's existing estimated dimensions and placement match the physical kit. Official field CAD/assembly downloads require three public reference hosts missing from this environment's allowlist. Automatic approval review rejected the network change pending explicit owner approval; no change executed. The requested hosts are content.vexrobotics.com, instructions.online and builds.vex.com. Until the reference check is complete, the user's claim that the real robot clears the brace remains an open QA item.
+This fixes the visual/physics mismatch, but does **not** establish that the brace's existing estimated dimensions and placement match the physical kit. Official field CAD/assembly downloads require three public reference hosts missing from this environment's allowlist. The initial network request was denied for missing explicit owner approval. The user then approved exactly those three hosts; the retried request is pending environment-save confirmation and the current allowlist is still unchanged. The requested hosts are content.vexrobotics.com, instructions.online and builds.vex.com. Until the reference check is complete, the user's claim that the real robot clears the brace remains an open QA item.
 
 References: [official field resources](https://www.vexrobotics.com/iq/competition/viqc-current-game), [Appendix A](https://manuals.vex.com/iq/level-up/v2.1/appendix-a/). Rail centre and diameter remain 6.25 and 0.84 inches. L3 means a bag settled on the 8-inch pyramid tier, not a climbing robot.
 
@@ -21,3 +21,11 @@ Exploratory complete-match probes also record aiming limits. At x=-40.5 in and a
 ## Pending at this checkpoint
 
 Expanded deterministic matrix, Chromium keyboard screenshots, full suite, build and isolated strict performance rerun are still being collected. Do not publish until the release gates and actual supported-version native upgrade checks pass. Existing 0.2.1 distribution configuration is unchanged.
+
+## Tray readiness follow-up
+
+A raw tray contact was exposed as Ready before the flexible bag had settled. A real keyboard run briefly scored L3 then fell to L2; a deterministic probe reproduced it with 1.65 seconds of gentle pickup at 20 FPS. Waiting an additional half-second held L3 with essentially the same physical spring launch velocity. Evidence: `manual-ready-timing-before.log` and `manual-settling-probe.log`.
+
+The controller now requires 0.75 continuous seconds of low relative root velocity, low root spin and low internal joint motion on the wound tray. A fire request during settling waits, and STM/autonomous feedback use the same readiness state. Once settled, readiness stays latched while that same bag remains in contact, so normal chassis motion in the STM approach does not force another dwell. First-contact pickup confirmation still separately requires 100 ms continuous held sensing; sensor loss resets that timer.
+
+No goal override, bag teleport, spring-force change or new projectile velocity assignment was added. The existing main-branch clean-launch approximation is unchanged. New timing probes (20/30/60 FPS × 1.6/1.65/1.7 s pickup) pass 9/9; additional 20 FPS 1.5/1.55 s keyboard-window probes pass 2/2. All use physical floor pickup and six seconds after release. These cover a useful timing window, not arbitrary aim/range.

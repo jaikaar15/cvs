@@ -4,7 +4,7 @@ import './controllerPanel.css';
 import type { DriverInput } from '../types';
 import { h, isolateKeys, setText } from './dom';
 
-export type SlingshotState = 'ready' | 'winding' | 'released' | 'empty' | 'unavailable';
+export type SlingshotState = 'ready' | 'settling' | 'winding' | 'released' | 'empty' | 'unavailable';
 export interface ControllerPanelState {
   robotName: string;
   /** The actual active input source, e.g. Keyboard, Gamepad, or VEX IQ · USB. */
@@ -32,7 +32,7 @@ const BUTTONS = [
   ['fUp', 'F▲', 200, 123], ['fDown', 'F▼', 181, 149],
 ] as const;
 const SLINGSHOT_LABEL: Record<SlingshotState, string> = {
-  ready: 'Loaded · ready', winding: 'Winding', released: 'Released',
+  ready: 'Loaded · ready', settling: 'Bag settling · wait', winding: 'Winding', released: 'Released',
   empty: 'Wound · no bag', unavailable: 'Not fitted',
 };
 const axis = (value: number) => Number.isFinite(value) ? Math.max(-1, Math.min(1, value)) : 0;

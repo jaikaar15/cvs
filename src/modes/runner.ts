@@ -259,7 +259,7 @@ export class MatchRunner {
         if (this.execution && i === 0) {
           const command = this.execution.tick({
             time: data.time, pose: this.robotPose(), arm: r.ctrl.armAngle,
-            shots: r.ctrl.shots, loaded: () => r.ctrl.loadedSlingshot, held: () => this.routineHasBag(),
+            shots: r.ctrl.shots, loaded: () => r.ctrl.readySlingshot, held: () => this.routineHasBag(),
             wound: () => {
               const state = r.ctrl.slingshotState;
               return state === 'empty' || state === 'ready';
@@ -414,8 +414,8 @@ export class MatchRunner {
       return ZERO;
     }
     if (!run.reversing) {
-      if (!loaded || r.ctrl.armAngle < 50 * Math.PI / 180) {
-        this.stmMessage(i, loaded ? 'Raising arm' : 'Waiting for the bag and slingshot');
+      if (!r.ctrl.readySlingshot || r.ctrl.armAngle < 50 * Math.PI / 180) {
+        this.stmMessage(i, loaded ? (r.ctrl.readySlingshot ? 'Raising arm' : 'Waiting for the bag to settle') : 'Waiting for the bag and slingshot');
         return ZERO;
       }
       run.reversing = true;
