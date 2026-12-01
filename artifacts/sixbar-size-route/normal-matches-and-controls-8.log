@@ -1,0 +1,119 @@
+
+ RUN  v3.2.4 /workspace/cvs-sixbar-app
+
+stdout | tests/sixbar-app.test.ts > normal match floor bag → L4, finish and reset: side 1 / 30 FPS
+{
+  fps: 30,
+  side: 1,
+  target: 'skills-yellow-4',
+  goal: 'L4-a',
+  score: { goal: 'L4-a', points: 16 },
+  elapsed: 60.033333333332486,
+  warnings: [
+    {
+      code: 'SG6',
+      message: 'Red robot is controlling 2 bags — max 1 (SG6)'
+    }
+  ]
+}
+
+stdout | tests/sixbar-app.test.ts > normal match floor bag → L4, finish and reset: side -1 / 30 FPS
+{
+  fps: 30,
+  side: -1,
+  target: 'yellow-1',
+  goal: 'L4-b',
+  score: { goal: 'L4-b', points: 16 },
+  elapsed: 60.033333333332486,
+  warnings: [
+    {
+      code: 'SG6',
+      message: 'Red robot is controlling 2 bags — max 1 (SG6)'
+    }
+  ]
+}
+
+stdout | tests/sixbar-app.test.ts > normal match floor bag → L4, finish and reset: side 1 / 60 FPS
+{
+  fps: 60,
+  side: 1,
+  target: 'skills-yellow-4',
+  goal: 'L4-a',
+  score: { goal: 'L4-a', points: 16 },
+  elapsed: 60.01666666666454,
+  warnings: [
+    {
+      code: 'SG6',
+      message: 'Red robot is controlling 2 bags — max 1 (SG6)'
+    }
+  ]
+}
+
+stdout | tests/sixbar-app.test.ts > normal match floor bag → L4, finish and reset: side -1 / 60 FPS
+{
+  fps: 60,
+  side: -1,
+  target: 'yellow-1',
+  goal: 'L4-b',
+  score: { goal: 'L4-b', points: 16 },
+  elapsed: 60.01666666666454,
+  warnings: [
+    {
+      code: 'SG6',
+      message: 'Red robot is controlling 2 bags — max 1 (SG6)'
+    }
+  ]
+}
+
+stdout | tests/sixbar-app.test.ts > normal match floor bag → L4, finish and reset: side 1 / 120 FPS
+{
+  fps: 120,
+  side: 1,
+  target: 'skills-yellow-4',
+  goal: 'L4-a',
+  score: { goal: 'L4-a', points: 16 },
+  elapsed: 60.00833333333057,
+  warnings: [
+    {
+      code: 'SG6',
+      message: 'Red robot is controlling 2 bags — max 1 (SG6)'
+    }
+  ]
+}
+
+stdout | tests/sixbar-app.test.ts > normal match floor bag → L4, finish and reset: side -1 / 120 FPS
+{
+  fps: 120,
+  side: -1,
+  target: 'yellow-1',
+  goal: 'L4-b',
+  score: { goal: 'L4-b', points: 16 },
+  elapsed: 60.00833333333057,
+  warnings: [
+    {
+      code: 'SG6',
+      message: 'Red robot is controlling 2 bags — max 1 (SG6)'
+    }
+  ]
+}
+
+ ✓ tests/sixbar-app.test.ts (8 tests) 366242ms
+   ✓ normal match floor bag → L4, finish and reset: side 1 / 30 FPS  47292ms
+   ✓ normal match floor bag → L4, finish and reset: side -1 / 30 FPS  67047ms
+   ✓ normal match floor bag → L4, finish and reset: side 1 / 60 FPS  48773ms
+   ✓ normal match floor bag → L4, finish and reset: side -1 / 60 FPS  60091ms
+   ✓ normal match floor bag → L4, finish and reset: side 1 / 120 FPS  56088ms
+   ✓ normal match floor bag → L4, finish and reset: side -1 / 120 FPS  73975ms
+   ✓ names both sets of physical pin loops separately and matches visual joints to compiled bodies  4273ms
+   ✓ preserves team selection, cancels lift presets manually and supports cancellable autonomous control without STM  8702ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  10:33:38
+   Duration  367.37s (transform 490ms, setup 0ms, collect 766ms, tests 366.24s, environment 0ms, prepare 144ms)
+
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

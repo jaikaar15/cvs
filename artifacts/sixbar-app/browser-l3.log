@@ -1,0 +1,74 @@
+Running
+Menu
+CVS
+PRACTICE SCORE
+0
+FLOOR
+0
+0
+L1
+0
+0
+L2
+0
+0
+L3
+0
+0
+L4
+0
+0
+STM → L3
+
+Hold Shift for a gentle pickup. Release drive, then tap C at the load zone.
+
+Retry
+PRACTICE ∞
+∞ 0:00
+Practice · no clock
+MATCH LOADS
+RED ZONE
+loading
+∞ left
+Load
+Space
+BLUE ZONE
+loading
+∞ left
+Load
+Enter
+GO!
+Bag loaded
+STM scored
+manual-before-pickup {
+  elapsed: 2.0500000000000007,
+  pose: {
+    x: -1.0929333254217182,
+    y: 0.10670315902689145,
+    heading: -1.5708461851287439,
+    speed: 0.000086400420697685,
+    spin: 0.000004624005489852284
+  }
+}
+manual-before-fire {
+  elapsed: 3.8499999999999943,
+  pose: {
+    x: -1.0928561144348208,
+    y: -0.15826334011128632,
+    heading: -1.5711240660450423,
+    speed: 0.0013479312260357684,
+    spin: 0.0010785102845727245
+  },
+  state: 'settling'
+}
+manual-fired {
+  elapsed: 4.6499999999999915,
+  pose: {
+    x: -1.0929740496213476,
+    y: -0.15925002538905478,
+    heading: -1.5704859873222532,
+    speed: 0.022732902164793758,
+    spin: 0.01910911626540891
+  }
+}
+Manual scored and held

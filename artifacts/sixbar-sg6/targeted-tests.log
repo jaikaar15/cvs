@@ -1,0 +1,176 @@
+
+ RUN  v3.2.4 /workspace/cvs-sixbar-app
+
+stdout | tests/sixbar-app.test.ts > normal match floor bag → L4, finish/reset: side 1 / 30 FPS / retreat 22 / SG6 false
+{
+  fps: 30,
+  side: 1,
+  retreat: 22,
+  plows: false,
+  target: 'skills-yellow-4',
+  goal: 'L4-a',
+  score: { goal: 'L4-a', points: 16 },
+  elapsed: 60.033333333332486,
+  warnings: []
+}
+
+stdout | tests/sixbar-app.test.ts > normal match floor bag → L4, finish/reset: side -1 / 30 FPS / retreat 22 / SG6 false
+{
+  fps: 30,
+  side: -1,
+  retreat: 22,
+  plows: false,
+  target: 'yellow-1',
+  goal: 'L4-b',
+  score: { goal: 'L4-b', points: 16 },
+  elapsed: 60.033333333332486,
+  warnings: []
+}
+
+stdout | tests/sixbar-app.test.ts > normal match floor bag → L4, finish/reset: side 1 / 60 FPS / retreat 22 / SG6 false
+{
+  fps: 60,
+  side: 1,
+  retreat: 22,
+  plows: false,
+  target: 'skills-yellow-4',
+  goal: 'L4-a',
+  score: { goal: 'L4-a', points: 16 },
+  elapsed: 60.01666666666454,
+  warnings: []
+}
+
+stdout | tests/sixbar-app.test.ts > normal match floor bag → L4, finish/reset: side -1 / 60 FPS / retreat 22 / SG6 false
+{
+  fps: 60,
+  side: -1,
+  retreat: 22,
+  plows: false,
+  target: 'yellow-1',
+  goal: 'L4-b',
+  score: { goal: 'L4-b', points: 16 },
+  elapsed: 60.01666666666454,
+  warnings: []
+}
+
+stdout | tests/sixbar-app.test.ts > normal match floor bag → L4, finish/reset: side 1 / 120 FPS / retreat 22 / SG6 false
+{
+  fps: 120,
+  side: 1,
+  retreat: 22,
+  plows: false,
+  target: 'skills-yellow-4',
+  goal: 'L4-a',
+  score: { goal: 'L4-a', points: 16 },
+  elapsed: 60.00833333333057,
+  warnings: []
+}
+
+stdout | tests/sixbar-app.test.ts > normal match floor bag → L4, finish/reset: side -1 / 120 FPS / retreat 22 / SG6 false
+{
+  fps: 120,
+  side: -1,
+  retreat: 22,
+  plows: false,
+  target: 'yellow-1',
+  goal: 'L4-b',
+  score: { goal: 'L4-b', points: 16 },
+  elapsed: 60.00833333333057,
+  warnings: []
+}
+
+stdout | tests/sixbar-app.test.ts > normal match floor bag → L4, finish/reset: side 1 / 60 FPS / retreat 21.5 / SG6 false
+{
+  fps: 60,
+  side: 1,
+  retreat: 21.5,
+  plows: false,
+  target: 'skills-yellow-4',
+  goal: 'L4-a',
+  score: { goal: 'L4-a', points: 16 },
+  elapsed: 60.01666666666454,
+  warnings: []
+}
+
+stdout | tests/sixbar-app.test.ts > normal match floor bag → L4, finish/reset: side -1 / 60 FPS / retreat 21.5 / SG6 false
+{
+  fps: 60,
+  side: -1,
+  retreat: 21.5,
+  plows: false,
+  target: 'yellow-1',
+  goal: 'L4-b',
+  score: { goal: 'L4-b', points: 16 },
+  elapsed: 60.01666666666454,
+  warnings: []
+}
+
+stdout | tests/sixbar-app.test.ts > normal match floor bag → L4, finish/reset: side 1 / 60 FPS / retreat 22.5 / SG6 false
+{
+  fps: 60,
+  side: 1,
+  retreat: 22.5,
+  plows: false,
+  target: 'skills-yellow-4',
+  goal: 'L4-a',
+  score: { goal: 'L4-a', points: 16 },
+  elapsed: 60.01666666666454,
+  warnings: []
+}
+
+stdout | tests/sixbar-app.test.ts > normal match floor bag → L4, finish/reset: side -1 / 60 FPS / retreat 22.5 / SG6 false
+{
+  fps: 60,
+  side: -1,
+  retreat: 22.5,
+  plows: false,
+  target: 'yellow-1',
+  goal: 'L4-b',
+  score: { goal: 'L4-b', points: 16 },
+  elapsed: 60.01666666666454,
+  warnings: []
+}
+
+stdout | tests/sixbar-app.test.ts > normal match floor bag → L4, finish/reset: side -1 / 60 FPS / retreat 24 / SG6 true
+{
+  fps: 60,
+  side: -1,
+  retreat: 24,
+  plows: true,
+  target: 'yellow-1',
+  goal: 'L4-b',
+  score: { goal: 'L4-b', points: 16 },
+  elapsed: 60.01666666666454,
+  warnings: [
+    {
+      code: 'SG6',
+      message: 'Red robot is controlling 2 bags — max 1 (SG6)'
+    }
+  ]
+}
+
+ ✓ tests/sixbar-app.test.ts (13 tests) 651852ms
+   ✓ normal match floor bag → L4, finish/reset: side 1 / 30 FPS / retreat 22 / SG6 false  36400ms
+   ✓ normal match floor bag → L4, finish/reset: side -1 / 30 FPS / retreat 22 / SG6 false  46885ms
+   ✓ normal match floor bag → L4, finish/reset: side 1 / 60 FPS / retreat 22 / SG6 false  50184ms
+   ✓ normal match floor bag → L4, finish/reset: side -1 / 60 FPS / retreat 22 / SG6 false  66694ms
+   ✓ normal match floor bag → L4, finish/reset: side 1 / 120 FPS / retreat 22 / SG6 false  58124ms
+   ✓ normal match floor bag → L4, finish/reset: side -1 / 120 FPS / retreat 22 / SG6 false  69596ms
+   ✓ normal match floor bag → L4, finish/reset: side 1 / 60 FPS / retreat 21.5 / SG6 false  48977ms
+   ✓ normal match floor bag → L4, finish/reset: side -1 / 60 FPS / retreat 21.5 / SG6 false  66610ms
+   ✓ normal match floor bag → L4, finish/reset: side 1 / 60 FPS / retreat 22.5 / SG6 false  52533ms
+   ✓ normal match floor bag → L4, finish/reset: side -1 / 60 FPS / retreat 22.5 / SG6 false  75055ms
+   ✓ normal match floor bag → L4, finish/reset: side -1 / 60 FPS / retreat 24 / SG6 true  69625ms
+   ✓ names both sets of physical pin loops separately and matches visual joints to compiled bodies  4237ms
+   ✓ preserves team selection, cancels lift presets manually and supports cancellable autonomous control without STM  6929ms
+
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   Start at  11:28:05
+   Duration  653.62s (transform 851ms, setup 0ms, collect 1.30s, tests 651.85s, environment 0ms, prepare 137ms)
+
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

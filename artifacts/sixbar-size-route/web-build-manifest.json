@@ -1,0 +1,430 @@
+{
+  "sourceCommit": "14bcdd2e4dcc41b3ecad69befab5d743a96b9e6d",
+  "kind": "production web build used by local Vite preview; not a signed native package",
+  "files": {
+    "assets/__vite-browser-external-C3YRqlVg.js": {
+      "bytes": 92,
+      "sha256": "38aae273cb2917207ec6a5cb32bcffa063b7e8ec0a9f5a4b805049ae4c0ea545"
+    },
+    "assets/index-BgdKm-Ts.js": {
+      "bytes": 1261545,
+      "sha256": "9a48785c2cad9b194c238cf1a87a1eedf7009786735da038a047fa6451d165a1"
+    },
+    "assets/index-pNBB4G7u.css": {
+      "bytes": 34671,
+      "sha256": "0c173c4497dc7c11b3dac98258c334e166ab3bc5878d62f9e67afd0dd5ee1e73"
+    },
+    "assets/mujoco-sWiOVBwr.wasm": {
+      "bytes": 11201302,
+      "sha256": "904645316cfe464162473b063550e9c0f5c15e06fba77a7b9dd6fdd1c47b3f7c"
+    },
+    "index.html": {
+      "bytes": 700,
+      "sha256": "2279ff9f31abfd53b75db8b4de7bdcb3d6d2542883d15f07d6ea646bd9b74c3c"
+    },
+    "models/parts/228-2500-002.glb": {
+      "bytes": 60096,
+      "sha256": "61d651d1e302f49a04a85147b89dc81b61585c83d5b14c6ecfdd50a740448af5"
+    },
+    "models/parts/228-2500-003.glb": {
+      "bytes": 89952,
+      "sha256": "50dd936d13639af873d2044d30dee65f48f74c7bcc11fd504bd9968974380a19"
+    },
+    "models/parts/228-2500-004.glb": {
+      "bytes": 98208,
+      "sha256": "eb615b900c483a67e926e645a498d752fd5704f51022824ffdd6020344ac3d01"
+    },
+    "models/parts/228-2500-005.glb": {
+      "bytes": 164788,
+      "sha256": "b64f4ed95f1d6d5fdf731e8945f66ced6a5841cd203453d6f44ad6a547cc653e"
+    },
+    "models/parts/228-2500-007.glb": {
+      "bytes": 165412,
+      "sha256": "0e632c8f32d0b1b667cc121b14557a00eff834eac1138b3129836428e1526aad"
+    },
+    "models/parts/228-2500-009.glb": {
+      "bytes": 203524,
+      "sha256": "678148bd3873b2cd7a571b2af6e4b1078a0148de834e45382d867f4a228794c0"
+    },
+    "models/parts/228-2500-010.glb": {
+      "bytes": 213508,
+      "sha256": "6a6f0e7cc8205ec0799f1e231f0f915ed87592855187cb663823a9175fe03ab3"
+    },
+    "models/parts/228-2500-011.glb": {
+      "bytes": 242404,
+      "sha256": "73c1bb5674bbc49610935e11c9ff5b917ef88da99ba272ae1da977427294d7af"
+    },
+    "models/parts/228-2500-012.glb": {
+      "bytes": 251620,
+      "sha256": "152467e0c4792844f07c63cca2d0b18c8276d49c8cc7139aad6dfeb4fcd4aeeb"
+    },
+    "models/parts/228-2500-013.glb": {
+      "bytes": 281476,
+      "sha256": "f329ff7b6fe2f97814f5172e778b9416e0e34d538337e05cf8074182590ae74e"
+    },
+    "models/parts/228-2500-014.glb": {
+      "bytes": 319592,
+      "sha256": "9cd2cb0deaf59e7e4d479bbba155e09e368eb4e141ceb31ed474c4046297d521"
+    },
+    "models/parts/228-2500-015.glb": {
+      "bytes": 357704,
+      "sha256": "0bb0adef6a5fb4ef4f86e349eb4e6d9e3c7fdf11db533fd1c6de0b8cd7246924"
+    },
+    "models/parts/228-2500-016.glb": {
+      "bytes": 395816,
+      "sha256": "35f11fb557d41c25bbdcb614e75d691ee2279d98929591815a1ce07c2228ed0c"
+    },
+    "models/parts/228-2500-019.glb": {
+      "bytes": 176644,
+      "sha256": "13e9d6c691213bf7e67d9693fb62483f58a75e125e1f69f3eac24b4b62dbb781"
+    },
+    "models/parts/228-2500-020.glb": {
+      "bytes": 221908,
+      "sha256": "1385a41f0cd633b6ec1db667f308d72bcd90717d162be34218b42ea08e9d7682"
+    },
+    "models/parts/228-2500-021.glb": {
+      "bytes": 265636,
+      "sha256": "37e9557576083abbc9b91a63fef5c3d7dc08b82c6fd44000376f9b71b852cf0c"
+    },
+    "models/parts/228-2500-022.glb": {
+      "bytes": 310900,
+      "sha256": "6749b36c7269ed7a2e228a7eb4f801c00a8026d1fc7937e1df2fb6b34a2a4118"
+    },
+    "models/parts/228-2500-023.glb": {
+      "bytes": 354632,
+      "sha256": "de91367e9a61e691044eea483d826f8839acebee657279b464f70a7636cf7047"
+    },
+    "models/parts/228-2500-024.glb": {
+      "bytes": 399896,
+      "sha256": "87ebdfec5e7090adc66c78e18348568a3e536f3c88d3906d5099f0f2b04558e4"
+    },
+    "models/parts/228-2500-025.glb": {
+      "bytes": 443624,
+      "sha256": "feaa86a2a5f4b8c7dc91369bf29e306371e356449a318770b4d6c239a8d40faf"
+    },
+    "models/parts/228-2500-026.glb": {
+      "bytes": 532616,
+      "sha256": "c18401eb6edb34ef6f595fb1e2950f7f38ecb14bb7484bb884f14396ed86fd56"
+    },
+    "models/parts/228-2500-027.glb": {
+      "bytes": 622376,
+      "sha256": "d860c448252676a0d4969c1a0d5234c1c95d671faadbdf6c10ccc7dcdf46ab09"
+    },
+    "models/parts/228-2500-028.glb": {
+      "bytes": 710600,
+      "sha256": "1d2509b9c2afa8eb1a177e684603c0ef4c17861b2f9c7da4dd04e146653c9aef"
+    },
+    "models/parts/228-2500-029.glb": {
+      "bytes": 800360,
+      "sha256": "21194bde9ace92552d782059b5a586b6569507031310b0b3b139e6d8dcd537ef"
+    },
+    "models/parts/228-2500-030.glb": {
+      "bytes": 888584,
+      "sha256": "c06885edfc5f2dfb8cc1ee23ac45cecc6cd68da241a1940a264d49114e505d68"
+    },
+    "models/parts/228-2500-031.glb": {
+      "bytes": 202080,
+      "sha256": "d7cf5731fd6a96d89f9c510207f11d6b43ad1d5fe03eb400a8e3deb2bf110176"
+    },
+    "models/parts/228-2500-032.glb": {
+      "bytes": 272016,
+      "sha256": "81f0202036b2c5481114ef55a955700f39a0bdf061632826345249ce59282f4b"
+    },
+    "models/parts/228-2500-036.glb": {
+      "bytes": 692408,
+      "sha256": "4e61d7d7fdd5474f20e3a443c033d8fd5ca60772aaea34bb15992f39ddacd9c9"
+    },
+    "models/parts/228-2500-037.glb": {
+      "bytes": 832280,
+      "sha256": "c6242e49b4c9bbc7f501aeb1787e0dded5535c64c16b01138c76053ab7a89d22"
+    },
+    "models/parts/228-2500-043.glb": {
+      "bytes": 749672,
+      "sha256": "8edb41cf8f0c4ae3133ac2e0c9f6e8cb8383d8edb045a1dd4ac8f36e11e2f7bb"
+    },
+    "models/parts/228-2500-045.glb": {
+      "bytes": 1131176,
+      "sha256": "bd29a6fa1e14a7f97b8e496e98718d6f3cf98d4d255096a9bd79527ec31f8847"
+    },
+    "models/parts/228-2500-046.glb": {
+      "bytes": 1512684,
+      "sha256": "79f689da4af80135c71427ceef1d2428a58be3bb4a99b7e254a356fd8dddc90e"
+    },
+    "models/parts/228-2500-051.glb": {
+      "bytes": 1728972,
+      "sha256": "2df427b3654ee4fad57f5a8f1edab540716177d5aff7f44c37f00b0c7a0551cc"
+    },
+    "models/parts/228-2500-060.glb": {
+      "bytes": 52088,
+      "sha256": "f3ff4ec5e8b8db7a27b4fc505f4c65f5716498f2ae1ca75e698daac08720fe4c"
+    },
+    "models/parts/228-2500-061.glb": {
+      "bytes": 57896,
+      "sha256": "11cc4d29eb099253914300b8db4e68f03b9c59c79f5c282f7bba149a65cdeb6d"
+    },
+    "models/parts/228-2500-062.glb": {
+      "bytes": 81180,
+      "sha256": "766725a55c970266ccdf15034770ea1687a3658178ac51bb5c41a69deed26dc7"
+    },
+    "models/parts/228-2500-065.glb": {
+      "bytes": 48296,
+      "sha256": "0309d32beb1fba14ca066570ef93d32e297fb070671f4199d8f11dcbbf761cf3"
+    },
+    "models/parts/228-2500-067.glb": {
+      "bytes": 56740,
+      "sha256": "e9fd76ea081f29adf08ee11f7fe838c95e22a4e34b51255c3092742d8d14cc4f"
+    },
+    "models/parts/228-2500-069.glb": {
+      "bytes": 65192,
+      "sha256": "beb8b8242b86663c0659a17f34aab45d2403a427dee9bf0b27aad568ef0c8a64"
+    },
+    "models/parts/228-2500-070.glb": {
+      "bytes": 73636,
+      "sha256": "48d2710987b752a90a8f1a04d5697c474c115ac0506f9de4cd5bb48a19a7ed6c"
+    },
+    "models/parts/228-2500-072.glb": {
+      "bytes": 90532,
+      "sha256": "1be2c99b6fedf7cdd0316bb5ace105f21061758f252d0bf3d99a40e13b5a16ef"
+    },
+    "models/parts/228-2500-086.glb": {
+      "bytes": 36748,
+      "sha256": "3e79631a17688d1198df6e8d5693c5ae9539dc45772d72fb770e36257009dedf"
+    },
+    "models/parts/228-2500-099.glb": {
+      "bytes": 34824,
+      "sha256": "3e7810d4146f2a35e9f85d35a3a9a447f996d0f8f27ffdc7ae9494920bb76350"
+    },
+    "models/parts/228-2500-1061.glb": {
+      "bytes": 107436,
+      "sha256": "3d2f76dc6a0c10e763fd5f8047d6aa5601ddcfa65b6118890725433cd779f0f3"
+    },
+    "models/parts/228-2500-112.glb": {
+      "bytes": 7572,
+      "sha256": "bba0e207770a2fe4a8269babb9de50602902de0227eaf6ba6d9a0be9725d83cd"
+    },
+    "models/parts/228-2500-119.glb": {
+      "bytes": 10412,
+      "sha256": "aa641d33710bbd91426ff9bc53c9b9622bf349e882689972079b8d8bf874eb54"
+    },
+    "models/parts/228-2500-120.glb": {
+      "bytes": 10412,
+      "sha256": "0db73b62f899de1bbae4b245d5608a98438f110f75ac9821043fb9a5fef51421"
+    },
+    "models/parts/228-2500-121.glb": {
+      "bytes": 10412,
+      "sha256": "b34d9bef64d306be6830ca53809d1e5970207dc49136174893e3e2f053b77b04"
+    },
+    "models/parts/228-2500-122.glb": {
+      "bytes": 10412,
+      "sha256": "8e928179f6277b1667a11477f3e522e8178244214a61e69b08acef64deb84f7f"
+    },
+    "models/parts/228-2500-128.glb": {
+      "bytes": 75044,
+      "sha256": "59f7f42b15529af0a8739a9f73ea4ed6798d6625dc84bc56bcc1910d97c58f13"
+    },
+    "models/parts/228-2500-134.glb": {
+      "bytes": 108020,
+      "sha256": "7a6adcbeb06d4101f1fc8c202e4c3e815729a1025e53dadb0d99c5c7b4859afa"
+    },
+    "models/parts/228-2500-137.glb": {
+      "bytes": 140996,
+      "sha256": "fe7f0015fe5fb277fd0b6ff6cbfb9b80266189fc87bb8d75393020c86c21056d"
+    },
+    "models/parts/228-2500-143.glb": {
+      "bytes": 20260,
+      "sha256": "8eb733723e9d137d4eccb08d1c73b45a68cd7d5c04ac5ce0a14b6efe79d92bde"
+    },
+    "models/parts/228-2500-144.glb": {
+      "bytes": 121780,
+      "sha256": "d2e33799ada7d86b0198096e415a2ba65b23657a7e1f5405dafa84cb03ca7324"
+    },
+    "models/parts/228-2500-146.glb": {
+      "bytes": 100860,
+      "sha256": "c7bda25ecd98ee70205f014c692ea9ef8820dfd36e2c9b2e909bcec15d6a9127"
+    },
+    "models/parts/228-2500-147.glb": {
+      "bytes": 100000,
+      "sha256": "e4ace1da83936e78483e4d34db113f8ffb00152173f616f8c67c602decc6ef0b"
+    },
+    "models/parts/228-2500-1470.glb": {
+      "bytes": 31500,
+      "sha256": "bda7924989a209a95107037f1482ee9c3bcf59a5a0b16bf11ceeed7354b98afb"
+    },
+    "models/parts/228-2500-150.glb": {
+      "bytes": 140124,
+      "sha256": "63719c55a1d10b699e0a0dfd5f9950e5e9c822cfbe3e6c67d502d5bd4a4ec133"
+    },
+    "models/parts/228-2500-157.glb": {
+      "bytes": 51420,
+      "sha256": "2a75d34612e5f86fb87b70a82965d907e3b7fbe389ef15549b81ca96d50dadd0"
+    },
+    "models/parts/228-2500-1600.glb": {
+      "bytes": 644060,
+      "sha256": "d026206299ed16ad3ccd59fd7aaaaca0af5029286f3fa00342acb5075529a3e3"
+    },
+    "models/parts/228-2500-164.glb": {
+      "bytes": 48912,
+      "sha256": "2d3e60863700a2378a1738ee3e27a630f7d220034a9341b4cce38dd52411e89a"
+    },
+    "models/parts/228-2500-170.glb": {
+      "bytes": 21704,
+      "sha256": "e8748296ae4e6f2756e0f1b1cfb40530f7e5da51dc372a4500ca2cffd5d2d712"
+    },
+    "models/parts/228-2500-1702.glb": {
+      "bytes": 41772,
+      "sha256": "67181e30a5bb277541a90be2077fc49cb4c17e1cc832a22b901e8bf03dc4e2b4"
+    },
+    "models/parts/228-2500-1704.glb": {
+      "bytes": 77576,
+      "sha256": "9d8f549cc4ed4fcfc12af16181b76d50770fa56d745f14d0020c859feae27e53"
+    },
+    "models/parts/228-2500-206.glb": {
+      "bytes": 488120,
+      "sha256": "c0784ef6fe4380fca567d7d8ef55902f1bf112eca2a1e41059fbf8113c3ad2ea"
+    },
+    "models/parts/228-2500-209.glb": {
+      "bytes": 859600,
+      "sha256": "0705e850af9fe3926e7c7db9abe2be0b77bef49eb4ae15dca732243b61b9fabf"
+    },
+    "models/parts/228-2500-211.glb": {
+      "bytes": 340888,
+      "sha256": "c3853980a1e3174811f56491289afd9abdb2f4d63093c3c3f12e5cc43a512277"
+    },
+    "models/parts/228-2500-213.glb": {
+      "bytes": 55780,
+      "sha256": "71af7d3c07bc115eca3ac3693d8c6c6a45f36d1f4ab2599fd1e615cdf68b2ecb"
+    },
+    "models/parts/228-2500-214.glb": {
+      "bytes": 293860,
+      "sha256": "ee603e908b6cfdd345937fcac5779dfd24227184ffeabd9ec63990da0fdd4776"
+    },
+    "models/parts/228-2500-215.glb": {
+      "bytes": 764748,
+      "sha256": "219bf32490a7fd7f0e672f831efc77f8ba1ad45fad6d2fb6203f2edafa518c34"
+    },
+    "models/parts/228-2500-217.glb": {
+      "bytes": 95188,
+      "sha256": "4a843c1fc3b07a9df03c2c21edefaa48f314b318bfb90c8a562e401a4e8f00dc"
+    },
+    "models/parts/228-2500-220.glb": {
+      "bytes": 145660,
+      "sha256": "60162f237ab26047e194b637dae5eb9531a66f17b0a5d8006f1741f6512acfc3"
+    },
+    "models/parts/228-2500-2260.glb": {
+      "bytes": 64528,
+      "sha256": "8268f8872c6402f02850fce21e80ea658511603879fae9fc56b68202c0fc3ced"
+    },
+    "models/parts/228-2500-227.glb": {
+      "bytes": 79032,
+      "sha256": "18e83629dfff3ba3ae06c6cf34923e8251062a1bf836635346bdb995f9b1f9c6"
+    },
+    "models/parts/228-2500-2271.glb": {
+      "bytes": 69024,
+      "sha256": "5b30cd8e5540ab4fb85374c5cf6aa8cf5d5615ea3f7ad22dce435da05d31ef27"
+    },
+    "models/parts/228-2500-228.glb": {
+      "bytes": 250084,
+      "sha256": "af9f5a87c7ca1b2ad0b44e234662318b083840a18bd9d1fad8ae26f6565e36d0"
+    },
+    "models/parts/228-2500-2295.glb": {
+      "bytes": 124836,
+      "sha256": "bff05925ad26b6777af4818ffb80e0f49b78dff4af6704c9278cd1b60ede1f6b"
+    },
+    "models/parts/228-2500-230.glb": {
+      "bytes": 128548,
+      "sha256": "2cae6c2bd4515c31da2b3f762da6c2e8e3c75eac9cbdd8e0b2f0eb981ebcba78"
+    },
+    "models/parts/228-2500-231.glb": {
+      "bytes": 89684,
+      "sha256": "58711acf977cb06283bd96db0309658afbc00bb5a6655f45a515a2ea2b65990c"
+    },
+    "models/parts/228-2500-232.glb": {
+      "bytes": 138344,
+      "sha256": "b036113bc25e8f427659e38732288866cc632c90301aa06a232189f09b8eb27c"
+    },
+    "models/parts/228-2500-233.glb": {
+      "bytes": 290840,
+      "sha256": "46e4e03b08647630ccfc329fc31bd1e5f99148a94c2d6f09c2cbea4674e8217e"
+    },
+    "models/parts/228-2500-240.glb": {
+      "bytes": 69976,
+      "sha256": "4ff14ee96de35843f4940ae97339161fc50d921b97ac31024e981a05909e1c64"
+    },
+    "models/parts/228-2500-242.glb": {
+      "bytes": 78132,
+      "sha256": "eb5f19ef0d7b263c2300678f9eb316e0a677b0ab9246cd344d6b5e46ba842167"
+    },
+    "models/parts/228-2500-263.glb": {
+      "bytes": 10412,
+      "sha256": "1878fb4d4da72e81c63198c427f0e9915de29753b52a8392229b6ab5e5aaa557"
+    },
+    "models/parts/228-2500-264.glb": {
+      "bytes": 10408,
+      "sha256": "8742351b9402ecf01f41c61a378de1ba761d3727f966aa9a7eb77181fbbe42fd"
+    },
+    "models/parts/228-2500-265.glb": {
+      "bytes": 10412,
+      "sha256": "c78d6bfc838e180f33fe8c40c92a3052202f6037ae90f04e625b064b71efc8fb"
+    },
+    "models/parts/228-2500-266.glb": {
+      "bytes": 10412,
+      "sha256": "2fdf48cac144df25296a4cb315873d8673af4dee9b11eaedd8ea79c5f2be83d3"
+    },
+    "models/parts/228-2500-2711.glb": {
+      "bytes": 71688,
+      "sha256": "53208969e960d6a27ba23ca2dba8ded74edbf4fd93da50f124446c4b69fc2d4f"
+    },
+    "models/parts/228-2500-2712.glb": {
+      "bytes": 111436,
+      "sha256": "53cb733788145f516cd3a812b0a5050220b0b9e27b14cc4a8ee5d1c6811b66ee"
+    },
+    "models/parts/228-2500-277.glb": {
+      "bytes": 165356,
+      "sha256": "7aeda5832827cd8c6dc85bd5538b926ac1b3acc7806089d66dc7179af6d7cd9d"
+    },
+    "models/parts/228-2500-279.glb": {
+      "bytes": 67580,
+      "sha256": "9c5850978c88ad795e79b28732f750ad6e0b07f3573a4dbaf9133155526c218d"
+    },
+    "models/parts/228-2540.glb": {
+      "bytes": 1222036,
+      "sha256": "f92336a06b78cf060655a24eb0fd564b5852ff4f685b55c089866cb3f6dd9aa9"
+    },
+    "models/parts/228-2560.glb": {
+      "bytes": 338056,
+      "sha256": "1f228b0fbc7c17bdf802489f13bf3544cd3ebea318c9297706f939746d0d12b0"
+    },
+    "models/parts/228-2604.glb": {
+      "bytes": 119904,
+      "sha256": "e27ea2a0eb8c4b7d22f703c5351c45d2c682543174be7430a1818a3ba3c2746b"
+    },
+    "models/parts/228-2677.glb": {
+      "bytes": 197924,
+      "sha256": "d3909fc1a0d5e6cbc98090c88663ef425b1ca8a92f9728432c3122695ec2ef5a"
+    },
+    "models/parts/228-3010.glb": {
+      "bytes": 122172,
+      "sha256": "46b7e2575ff8167f93c4b2cf32cf5ccb2b0188f1b0e62ef785c9a4842e2989da"
+    },
+    "models/parts/228-3011.glb": {
+      "bytes": 207648,
+      "sha256": "adf511dfb2d723e59a5f44ef45ba16db3149350df63aa981b048d7c7044b97d5"
+    },
+    "models/parts/228-3012.glb": {
+      "bytes": 159108,
+      "sha256": "eacab28e458a5a0743244a1f0b48407a7fea7b133d182fc12cf2b3bdafc6120f"
+    },
+    "models/parts/228-3014.glb": {
+      "bytes": 123028,
+      "sha256": "289266733baa9e3d4292c26151cc24fe03369d5b43ed3cba1a772d5297b782bd"
+    },
+    "models/parts/CREDITS.md": {
+      "bytes": 516,
+      "sha256": "cc3008d865a2e9975b0ac7456d94afc5fdef036f1d40c7eb97f42c271ce7ef61"
+    },
+    "models/parts/index.json": {
+      "bytes": 19214,
+      "sha256": "0ade5f7d053fa04664b2190da411f721f91aed9f4e146568e0c8bb05214b29b9"
+    }
+  }
+}

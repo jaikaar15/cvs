@@ -13,13 +13,13 @@ export const DIFFICULTIES: readonly AiDifficulty[] = ['rookie', 'regular', 'worl
 export const MODE_IDS = Object.keys(MODE_INFO) as ModeId[];
 
 export interface RobotChoice { id: string; available: boolean }
-export interface MenuRobot extends RobotChoice { name: string }
+export interface MenuRobot extends RobotChoice { name: string; description?: string }
 
 /** Robots planned for CVS; listed in the picker as "coming soon" until the caller reports them available. */
 export const PLANNED_ROBOTS: readonly MenuRobot[] = [
   { id: 'flop', name: 'Flop', available: true },
   { id: 'catapult', name: 'Catapult', available: false },
-  { id: 'sixbar', name: 'Six-bar L4', available: false },
+  { id: 'sixbar', name: 'Six-bar L4 (prototype)', available: false },
   { id: 'xg', name: 'XG Bot', available: false },
   { id: 'robohive', name: 'RoboHive', available: false },
 ];

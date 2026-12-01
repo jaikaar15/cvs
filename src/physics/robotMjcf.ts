@@ -288,12 +288,14 @@ export function robotXml(spec: RobotPhysicsSpec, pose: { x: number; y: number; y
     </body>`;
 }
 
-/** <equality> children: one joint coupling per spec.couplings entry (empty string if none). */
+/** Slot-scoped joint couplings and physical pin-loop closures (empty when neither is specified). */
 export function robotEqualityXml(spec: RobotPhysicsSpec): string {
   const p = `robot:${spec.id}`;
-  return (spec.couplings ?? [])
+  const couplings = (spec.couplings ?? [])
     .map((c) => `<joint name="${p}:couple:${c.joint}" joint1="${p}:${c.joint}" joint2="${p}:${c.to}" polycoef="0 ${n(c.ratio)} ${(c.poly ?? [0, 0, 0]).map(n).join(' ')}" solref="${ROBOT_MJCF.couplingSolref}"/>`)
     .join('\n    ');
+  const pins = (spec.pinConnections ?? []).map(c => `<connect name="${p}:${c.name}" body1="${p}:${c.body1}" body2="${p}:${c.body2}" anchor="${v3(c.anchor)}" solref="${ROBOT_MJCF.couplingSolref}"/>`).join('\n    ');
+  return [couplings, pins].filter(Boolean).join('\n    ');
 }
 
 /** <actuator> children: one torque motor per driven joint, ctrl in N·m (N on slides) limited to ±stall. Joint

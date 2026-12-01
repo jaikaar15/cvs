@@ -1,0 +1,22 @@
+Browser launched
+Activate: Strategy & autonomous
+Activate: Load
+Type: Name Another valid plan
+Activate: Save
+Activate: Strategy & autonomous
+Activate: Load
+Type: X (in) 0
+Activate: Save
+Activate: Generate routine
+Activate: Strategy Board
+Activate: Test plan
+Activate: Strategy Board
+Type: X (in) 48.1
+Type: X (in) 0
+Type: Y (in) -36.1
+Type: Y (in) 0
+All four saved entries survive save and second reload; legacy remains editable and Generate/Test disabled.
+Repaired legacy plan generated and ran: Success · 3.09 s · Measured 45.7 in of travel and 1° of rotation.
+Real keyboard entry of X 48.1 and Y -36.1 disables Generate/Test; corrections re-enable them.
+Pointer capture drag outside the canvas clamps to (-48, 36).
+Off-field JSON import rejected with a waypoint-specific message; all four saved entries retained.

@@ -1,0 +1,16 @@
+
+ RUN  v3.2.4 /workspace/cvs-sixbar-app
+
+ ✓ tests/sixbar-app.test.ts (8 tests | 7 skipped) 5274ms
+   ✓ names both sets of physical pin loops separately and matches visual joints to compiled bodies  5273ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 7 skipped (8)
+   Start at  09:25:46
+   Duration  7.07s (transform 925ms, setup 0ms, collect 1.36s, tests 5.27s, environment 0ms, prepare 115ms)
+
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

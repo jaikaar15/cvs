@@ -1,0 +1,1199 @@
+
+ RUN  v3.2.4 /workspace/cvs-sixbar-app
+
+stdout | tests/robohive-match.test.ts > RoboHive auto-loads and scores L3 in Teamwork Solo from setup 4
+robohive match setup 4: fired with the rear 15.0 in off L1
+
+stdout | tests/robohive-match.test.ts > RoboHive auto-loads and scores L3 in Teamwork Solo from setup 5
+robohive match setup 5: fired with the rear 16.4 in off L1
+
+stdout | tests/robohive-match.test.ts > RoboHive auto-loads and scores L3 in Teamwork Solo from setup 6
+robohive match setup 6: fired with the rear 17.4 in off L1
+
+stdout | tests/robohive-match.test.ts > STM fires promptly and scores without touching the bar ({"sign":1,"fps":30,"lane":29,"turn":0})
+STM time 1.1666666666666625 fire x 7.264854708809618
+STM 1 robot 5.4990026823480616 29.007839909363046 bag [ -42.91260989868954, 31.723995087140057, 8.549135924297067 ] shots 1 bar 0
+
+stdout | tests/robohive-match.test.ts > STM fires promptly and scores without touching the bar ({"sign":-1,"fps":30,"lane":29,"turn":0})
+STM time 1.1666666666666625 fire x 7.264854708655647
+STM -1 robot -5.499002682172431 -29.007839909596758 bag [ 42.91260989889432, -31.72399508615772, 8.549135924297069 ] shots 1 bar 0
+
+stdout | tests/robohive-match.test.ts > STM fires promptly and scores without touching the bar ({"sign":1,"fps":60,"lane":29,"turn":0})
+STM time 1.1666666666666625 fire x 7.264854708809618
+STM 1 robot 5.499002677483805 29.00783990380824 bag [ -42.91260989868954, 31.723995087140057, 8.549135924297067 ] shots 1 bar 0
+
+stdout | tests/robohive-match.test.ts > STM fires promptly and scores without touching the bar ({"sign":-1,"fps":60,"lane":29,"turn":0})
+STM time 1.1666666666666625 fire x 7.264854708655647
+STM -1 robot -5.499002677308044 -29.007839904029705 bag [ 42.91260989889432, -31.72399508615772, 8.549135924297069 ] shots 1 bar 0
+
+stdout | tests/robohive-match.test.ts > STM fires promptly and scores without touching the bar ({"sign":1,"fps":120,"lane":29,"turn":0})
+STM time 1.158333333333391 fire x 7.472578700248443
+STM 1 robot 5.499002676283919 29.007839902755755 bag [ -42.91260989868954, 31.723995087140057, 8.549135924297067 ] shots 1 bar 0
+
+stdout | tests/robohive-match.test.ts > STM fires promptly and scores without touching the bar ({"sign":-1,"fps":120,"lane":29,"turn":0})
+STM time 1.158333333333391 fire x 7.47257870009357
+STM -1 robot -5.499002676106768 -29.007839902970307 bag [ 42.91260989889432, -31.72399508615772, 8.549135924297069 ] shots 1 bar 0
+
+stdout | tests/robohive-match.test.ts > STM fires promptly and scores without touching the bar ({"sign":1,"fps":60,"lane":24,"turn":0})
+STM time 0.9999999999999964 fire x 6.590165386699166
+STM 1 robot 4.627288806946878 25.929076583235847 bag [ -42.01236123611213, 33.28170326145489, 8.549135924297067 ] shots 1 bar 0
+
+stdout | tests/robohive-match.test.ts > STM fires promptly and scores without touching the bar ({"sign":-1,"fps":60,"lane":24,"turn":0})
+STM time 0.9999999999999964 fire x 6.590165386938397
+STM -1 robot -4.627288808004066 -25.929076581018514 bag [ 42.0123611969437, -33.28170283752969, 8.54913592429707 ] shots 1 bar 0
+
+stdout | tests/robohive-match.test.ts > STM fires promptly and scores without touching the bar ({"sign":1,"fps":60,"lane":29,"turn":-5})
+STM time 1.2166666666666623 fire x 7.108505432892749
+STM 1 robot 5.401350791505608 27.150288974477323 bag [ -42.591634672738735, 31.086354350668117, 8.549135924297074 ] shots 1 bar 0
+
+stdout | tests/robohive-match.test.ts > STM fires promptly and scores without touching the bar ({"sign":1,"fps":60,"lane":29,"turn":5})
+STM time 1.1666666666666625 fire x 6.736667367691202
+STM 1 robot 4.989287163838963 30.451338782480875 bag [ -45.42978995052286, 32.26377537844517, 9.49938751139485 ] shots 1 bar 0
+
+stdout | tests/robohive-match.test.ts > STM fires promptly and scores without touching the bar ({"sign":-1,"fps":60,"lane":29,"turn":-5})
+STM time 1.2166666666666623 fire x 7.108505432868545
+STM -1 robot -5.401350791458888 -27.1502889745463 bag [ 42.59163467306064, -31.086354349381207, 8.549135924297069 ] shots 1 bar 0
+
+stdout | tests/robohive-match.test.ts > STM fires promptly and scores without touching the bar ({"sign":-1,"fps":60,"lane":29,"turn":5})
+STM time 1.1666666666666625 fire x 6.7366673677467395
+STM -1 robot -4.989287163904674 -30.451338782579295 bag [ 45.4297900310415, -32.26377536901838, 9.499387511394863 ] shots 1 bar 0
+
+ ✓ tests/robohive-match.test.ts (24 tests) 357448ms
+   ✓ RoboHive auto-loads and scores L3 in Teamwork Solo from setup 4  14041ms
+   ✓ RoboHive auto-loads and scores L3 in Teamwork Solo from setup 5  12651ms
+   ✓ RoboHive auto-loads and scores L3 in Teamwork Solo from setup 6  11694ms
+   ✓ the slingshot lands on L3 with the bag at 0° in the tray, and re-arms itself  11461ms
+   ✓ the slingshot lands on L3 with the bag at 45° in the tray, and re-arms itself  11124ms
+   ✓ the slingshot lands on L3 with the bag at 90° in the tray, and re-arms itself  11473ms
+   ✓ the slingshot lands on L3 with the bag at 135° in the tray, and re-arms itself  11605ms
+   ✓ the slingshot lands on L3 from 12 in off the pyramid, heading off by 0°  10983ms
+   ✓ the slingshot lands on L3 from 16 in off the pyramid, heading off by 0°  11775ms
+   ✓ the slingshot lands on L3 from 14 in off the pyramid, heading off by -5°  11344ms
+   ✓ the slingshot lands on L3 from 14 in off the pyramid, heading off by 5°  11278ms
+   ✓ after any shot (no arm preset) the slingshot winds itself back down  7592ms
+   ✓ STM fires promptly and scores without touching the bar ({"sign":1,"fps":30,"lane":29,"turn":0})  18048ms
+   ✓ STM fires promptly and scores without touching the bar ({"sign":-1,"fps":30,"lane":29,"turn":0})  16229ms
+   ✓ STM fires promptly and scores without touching the bar ({"sign":1,"fps":60,"lane":29,"turn":0})  18764ms
+   ✓ STM fires promptly and scores without touching the bar ({"sign":-1,"fps":60,"lane":29,"turn":0})  17428ms
+   ✓ STM fires promptly and scores without touching the bar ({"sign":1,"fps":120,"lane":29,"turn":0})  20837ms
+   ✓ STM fires promptly and scores without touching the bar ({"sign":-1,"fps":120,"lane":29,"turn":0})  19933ms
+   ✓ STM fires promptly and scores without touching the bar ({"sign":1,"fps":60,"lane":24,"turn":0})  18400ms
+   ✓ STM fires promptly and scores without touching the bar ({"sign":-1,"fps":60,"lane":24,"turn":0})  17079ms
+   ✓ STM fires promptly and scores without touching the bar ({"sign":1,"fps":60,"lane":29,"turn":-5})  17495ms
+   ✓ STM fires promptly and scores without touching the bar ({"sign":1,"fps":60,"lane":29,"turn":5})  19228ms
+   ✓ STM fires promptly and scores without touching the bar ({"sign":-1,"fps":60,"lane":29,"turn":-5})  18475ms
+   ✓ STM fires promptly and scores without touching the bar ({"sign":-1,"fps":60,"lane":29,"turn":5})  18509ms
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 30 FPS, bag yaw +0, offset -0.5 in
+carry {
+  fps: 30,
+  goal: 'a',
+  yaw: 0,
+  carried: [ 0.3202221910442047, 0.33075407746453633, 0.3550955108187 ]
+}
+floor-to-L4 {
+  fps: 30,
+  goal: 'a',
+  yaw: 0,
+  bag: [ 0.32282945847354594, 0.12448280190101724, 0.6235380555673347 ],
+  score: { goal: 'L4-a', points: 16 },
+  time: 14.866000000001634
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 30 FPS, bag yaw +0, offset +0 in
+carry {
+  fps: 30,
+  goal: 'a',
+  yaw: 0,
+  carried: [ 0.3205079758305599, 0.33041722118542355, 0.35476331021557017 ]
+}
+floor-to-L4 {
+  fps: 30,
+  goal: 'a',
+  yaw: 0,
+  bag: [ 0.32342771465779785, 0.12422366756989066, 0.6235380558005927 ],
+  score: { goal: 'L4-a', points: 16 },
+  time: 14.866000000001634
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 30 FPS, bag yaw +0, offset 0.5 in
+carry {
+  fps: 30,
+  goal: 'a',
+  yaw: 0,
+  carried: [ 0.288430408137983, 0.28606333221880514, 0.34176469019307926 ]
+}
+floor-to-L4 {
+  fps: 30,
+  goal: 'a',
+  yaw: 0,
+  bag: [ 0.28600176212685446, 0.13865059459781434, 0.6235380548639251 ],
+  score: { goal: 'L4-a', points: 16 },
+  time: 14.900000000001645
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 30 FPS, bag yaw 90, offset -0.5 in
+carry {
+  fps: 30,
+  goal: 'a',
+  yaw: 90,
+  carried: [ 0.29624319400823, 0.30333971312740676, 0.3472198900582588 ]
+}
+floor-to-L4 {
+  fps: 30,
+  goal: 'a',
+  yaw: 90,
+  bag: [ 0.29703568961102733, 0.11814399447359199, 0.6235380592690598 ],
+  score: { goal: 'L4-a', points: 16 },
+  time: 14.900000000001645
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 30 FPS, bag yaw 90, offset +0 in
+carry {
+  fps: 30,
+  goal: 'a',
+  yaw: 90,
+  carried: [ 0.2970761215468802, 0.30722455902685786, 0.3483672681230964 ]
+}
+floor-to-L4 {
+  fps: 30,
+  goal: 'a',
+  yaw: 90,
+  bag: [ 0.29947990176012934, 0.1219685064367739, 0.6235382531627213 ],
+  score: { goal: 'L4-a', points: 16 },
+  time: 14.900000000001645
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 30 FPS, bag yaw 90, offset 0.5 in
+carry {
+  fps: 30,
+  goal: 'a',
+  yaw: 90,
+  carried: [ 0.30533251563276165, 0.31254447190261414, 0.34996685405350086 ]
+}
+floor-to-L4 {
+  fps: 30,
+  goal: 'a',
+  yaw: 90,
+  bag: [ 0.31166544545415936, 0.12443068619636392, 0.6235380548639251 ],
+  score: { goal: 'L4-a', points: 16 },
+  time: 14.932000000001656
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 30 FPS, bag yaw +0, offset -0.5 in
+carry {
+  fps: 30,
+  goal: 'b',
+  yaw: 0,
+  carried: [ -0.28682241688021737, -0.285783453966788, 0.3416927282395373 ]
+}
+floor-to-L4 {
+  fps: 30,
+  goal: 'b',
+  yaw: 0,
+  bag: [ -0.2840502798230623, -0.14025543319376102, 0.6235380548639254 ],
+  score: { goal: 'L4-b', points: 16 },
+  time: 14.900000000001645
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 30 FPS, bag yaw +0, offset +0 in
+carry {
+  fps: 30,
+  goal: 'b',
+  yaw: 0,
+  carried: [ -0.32053363691240333, -0.33068932147759605, 0.35502812028519076 ]
+}
+floor-to-L4 {
+  fps: 30,
+  goal: 'b',
+  yaw: 0,
+  bag: [ -0.3231763553093289, -0.12417183329531277, 0.62353683680812 ],
+  score: { goal: 'L4-b', points: 16 },
+  time: 14.866000000001634
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 30 FPS, bag yaw +0, offset 0.5 in
+carry {
+  fps: 30,
+  goal: 'b',
+  yaw: 0,
+  carried: [ -0.32093624403983667, -0.33051839004795547, 0.35510136988679675 ]
+}
+floor-to-L4 {
+  fps: 30,
+  goal: 'b',
+  yaw: 0,
+  bag: [ -0.32470754165166105, -0.12442874682142781, 0.6235369299166479 ],
+  score: { goal: 'L4-b', points: 16 },
+  time: 14.866000000001634
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 30 FPS, bag yaw 90, offset -0.5 in
+carry {
+  fps: 30,
+  goal: 'b',
+  yaw: 90,
+  carried: [ -0.30369969517368633, -0.3130030573939173, 0.34997823709991793 ]
+}
+floor-to-L4 {
+  fps: 30,
+  goal: 'b',
+  yaw: 90,
+  bag: [ -0.3091473313453754, -0.1235136952074593, 0.6235380548639253 ],
+  score: { goal: 'L4-b', points: 16 },
+  time: 14.900000000001645
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 30 FPS, bag yaw 90, offset +0 in
+carry {
+  fps: 30,
+  goal: 'b',
+  yaw: 90,
+  carried: [ -0.2966783974103729, -0.3070791114457997, 0.3483925916654668 ]
+}
+floor-to-L4 {
+  fps: 30,
+  goal: 'b',
+  yaw: 90,
+  bag: [ -0.29887012027758025, -0.12167215062711836, 0.6235380550456727 ],
+  score: { goal: 'L4-b', points: 16 },
+  time: 14.900000000001645
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 30 FPS, bag yaw 90, offset 0.5 in
+carry {
+  fps: 30,
+  goal: 'b',
+  yaw: 90,
+  carried: [ -0.2970679034172842, -0.3034440993275343, 0.3472301778485293 ]
+}
+floor-to-L4 {
+  fps: 30,
+  goal: 'b',
+  yaw: 90,
+  bag: [ -0.29765931759926617, -0.11930785233039853, 0.6235380560379928 ],
+  score: { goal: 'L4-b', points: 16 },
+  time: 14.932000000001656
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw +0, offset -0.5 in
+carry {
+  fps: 60,
+  goal: 'a',
+  yaw: 0,
+  carried: [ 0.32167369798548756, 0.3292392120800603, 0.3465416360930037 ]
+}
+floor-to-L4 {
+  fps: 60,
+  goal: 'a',
+  yaw: 0,
+  bag: [ 0.31345071711837186, 0.13509591864989196, 0.6235380548639244 ],
+  score: { goal: 'L4-a', points: 16 },
+  time: 15.0660000000017
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw +0, offset +0 in
+carry {
+  fps: 60,
+  goal: 'a',
+  yaw: 0,
+  carried: [ 0.32097110169097337, 0.32938548654984184, 0.3464411198633094 ]
+}
+floor-to-L4 {
+  fps: 60,
+  goal: 'a',
+  yaw: 0,
+  bag: [ 0.3119639506416984, 0.13496872843125066, 0.6235380548639252 ],
+  score: { goal: 'L4-a', points: 16 },
+  time: 15.0660000000017
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw +0, offset 0.5 in
+carry {
+  fps: 60,
+  goal: 'a',
+  yaw: 0,
+  carried: [ 0.29047848389426995, 0.28385808510252664, 0.33287918265206046 ]
+}
+floor-to-L4 {
+  fps: 60,
+  goal: 'a',
+  yaw: 0,
+  bag: [ 0.27868504012307854, 0.12785363595319263, 0.6235380581013518 ],
+  score: { goal: 'L4-a', points: 16 },
+  time: 15.116000000001717
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw 90, offset -0.5 in
+carry {
+  fps: 60,
+  goal: 'a',
+  yaw: 90,
+  carried: [ 0.2971784349896288, 0.30221684084538336, 0.33866794112615933 ]
+}
+floor-to-L4 {
+  fps: 60,
+  goal: 'a',
+  yaw: 90,
+  bag: [ 0.2919952001983114, 0.12236728458091455, 0.6235380562828022 ],
+  score: { goal: 'L4-a', points: 16 },
+  time: 15.116000000001717
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw 90, offset +0 in
+carry {
+  fps: 60,
+  goal: 'a',
+  yaw: 90,
+  carried: [ 0.2974712340832871, 0.30582334356277935, 0.33980615825379046 ]
+}
+floor-to-L4 {
+  fps: 60,
+  goal: 'a',
+  yaw: 90,
+  bag: [ 0.2929518794750881, 0.127540360350884, 0.6235381853393757 ],
+  score: { goal: 'L4-a', points: 16 },
+  time: 15.100000000001712
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw 90, offset 0.5 in
+carry {
+  fps: 60,
+  goal: 'a',
+  yaw: 90,
+  carried: [ 0.3050589625563524, 0.31155105919259235, 0.34140033866525094 ]
+}
+floor-to-L4 {
+  fps: 60,
+  goal: 'a',
+  yaw: 90,
+  bag: [ 0.30349165256585264, 0.1300412462337696, 0.623538054863925 ],
+  score: { goal: 'L4-a', points: 16 },
+  time: 15.116000000001717
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw +0, offset -0.5 in
+carry {
+  fps: 60,
+  goal: 'b',
+  yaw: 0,
+  carried: [ -0.28895435794977925, -0.28340895646090053, 0.33277411747531344 ]
+}
+floor-to-L4 {
+  fps: 60,
+  goal: 'b',
+  yaw: 0,
+  bag: [ -0.2778792978145163, -0.1293398971197347, 0.6235380575061079 ],
+  score: { goal: 'L4-b', points: 16 },
+  time: 15.116000000001717
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw +0, offset +0 in
+carry {
+  fps: 60,
+  goal: 'b',
+  yaw: 0,
+  carried: [ -0.32074783598869744, -0.3294986408366437, 0.34646732770416766 ]
+}
+floor-to-L4 {
+  fps: 60,
+  goal: 'b',
+  yaw: 0,
+  bag: [ -0.3113574470485585, -0.1350484532058267, 0.623538054863925 ],
+  score: { goal: 'L4-b', points: 16 },
+  time: 15.0660000000017
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw +0, offset 0.5 in
+carry {
+  fps: 60,
+  goal: 'b',
+  yaw: 0,
+  carried: [ -0.3211210573304666, -0.3295260861744741, 0.34653138412704426 ]
+}
+floor-to-L4 {
+  fps: 60,
+  goal: 'b',
+  yaw: 0,
+  bag: [ -0.3120330759684018, -0.13486630161837337, 0.6235380548639253 ],
+  score: { goal: 'L4-b', points: 16 },
+  time: 15.0660000000017
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw 90, offset -0.5 in
+carry {
+  fps: 60,
+  goal: 'b',
+  yaw: 90,
+  carried: [ -0.3046707179342537, -0.31152516283632964, 0.3414148716293853 ]
+}
+floor-to-L4 {
+  fps: 60,
+  goal: 'b',
+  yaw: 90,
+  bag: [ -0.3016955732233867, -0.1301874685430367, 0.6235380548639251 ],
+  score: { goal: 'L4-b', points: 16 },
+  time: 15.116000000001717
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw 90, offset +0 in
+carry {
+  fps: 60,
+  goal: 'b',
+  yaw: 90,
+  carried: [ -0.2980461438463671, -0.306101386166266, 0.33983348268497143 ]
+}
+floor-to-L4 {
+  fps: 60,
+  goal: 'b',
+  yaw: 90,
+  bag: [ -0.2937901105301802, -0.12696794364261033, 0.6235380548783828 ],
+  score: { goal: 'L4-b', points: 16 },
+  time: 15.116000000001717
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw 90, offset 0.5 in
+carry {
+  fps: 60,
+  goal: 'b',
+  yaw: 90,
+  carried: [ -0.2970166440239173, -0.3021114284805838, 0.3386714725836808 ]
+}
+floor-to-L4 {
+  fps: 60,
+  goal: 'b',
+  yaw: 90,
+  bag: [ -0.29196607767820365, -0.12202380196478857, 0.623538056436861 ],
+  score: { goal: 'L4-b', points: 16 },
+  time: 15.116000000001717
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 120 FPS, bag yaw +0, offset -0.5 in
+carry {
+  fps: 120,
+  goal: 'a',
+  yaw: 0,
+  carried: [ 0.32167369798548756, 0.3292392120800603, 0.3465416360930037 ]
+}
+floor-to-L4 {
+  fps: 120,
+  goal: 'a',
+  yaw: 0,
+  bag: [ 0.31345071711837186, 0.13509591864989196, 0.6235380548639244 ],
+  score: { goal: 'L4-a', points: 16 },
+  time: 15.0660000000017
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 120 FPS, bag yaw +0, offset +0 in
+carry {
+  fps: 120,
+  goal: 'a',
+  yaw: 0,
+  carried: [ 0.32097110169097337, 0.32938548654984184, 0.3464411198633094 ]
+}
+floor-to-L4 {
+  fps: 120,
+  goal: 'a',
+  yaw: 0,
+  bag: [ 0.3119639506416984, 0.13496872843125066, 0.6235380548639252 ],
+  score: { goal: 'L4-a', points: 16 },
+  time: 15.0660000000017
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 120 FPS, bag yaw +0, offset 0.5 in
+carry {
+  fps: 120,
+  goal: 'a',
+  yaw: 0,
+  carried: [ 0.29047848389426995, 0.28385808510252664, 0.33287918265206046 ]
+}
+floor-to-L4 {
+  fps: 120,
+  goal: 'a',
+  yaw: 0,
+  bag: [ 0.27868504012307854, 0.12785363595319263, 0.6235380581013518 ],
+  score: { goal: 'L4-a', points: 16 },
+  time: 15.116000000001717
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 120 FPS, bag yaw 90, offset -0.5 in
+carry {
+  fps: 120,
+  goal: 'a',
+  yaw: 90,
+  carried: [ 0.2971784349896288, 0.30221684084538336, 0.33866794112615933 ]
+}
+floor-to-L4 {
+  fps: 120,
+  goal: 'a',
+  yaw: 90,
+  bag: [ 0.2919952001983114, 0.12236728458091455, 0.6235380562828022 ],
+  score: { goal: 'L4-a', points: 16 },
+  time: 15.116000000001717
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 120 FPS, bag yaw 90, offset +0 in
+carry {
+  fps: 120,
+  goal: 'a',
+  yaw: 90,
+  carried: [ 0.2974712340832871, 0.30582334356277935, 0.33980615825379046 ]
+}
+floor-to-L4 {
+  fps: 120,
+  goal: 'a',
+  yaw: 90,
+  bag: [ 0.2929518794750881, 0.127540360350884, 0.6235381853393757 ],
+  score: { goal: 'L4-a', points: 16 },
+  time: 15.100000000001712
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 120 FPS, bag yaw 90, offset 0.5 in
+carry {
+  fps: 120,
+  goal: 'a',
+  yaw: 90,
+  carried: [ 0.3050589625563524, 0.31155105919259235, 0.34140033866525094 ]
+}
+floor-to-L4 {
+  fps: 120,
+  goal: 'a',
+  yaw: 90,
+  bag: [ 0.30349165256585264, 0.1300412462337696, 0.623538054863925 ],
+  score: { goal: 'L4-a', points: 16 },
+  time: 15.116000000001717
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 120 FPS, bag yaw +0, offset -0.5 in
+carry {
+  fps: 120,
+  goal: 'b',
+  yaw: 0,
+  carried: [ -0.28895435794977925, -0.28340895646090053, 0.33277411747531344 ]
+}
+floor-to-L4 {
+  fps: 120,
+  goal: 'b',
+  yaw: 0,
+  bag: [ -0.2778792978145163, -0.1293398971197347, 0.6235380575061079 ],
+  score: { goal: 'L4-b', points: 16 },
+  time: 15.116000000001717
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 120 FPS, bag yaw +0, offset +0 in
+carry {
+  fps: 120,
+  goal: 'b',
+  yaw: 0,
+  carried: [ -0.32074783598869744, -0.3294986408366437, 0.34646732770416766 ]
+}
+floor-to-L4 {
+  fps: 120,
+  goal: 'b',
+  yaw: 0,
+  bag: [ -0.3117686863803773, -0.13464790132440094, 0.6235380548639252 ],
+  score: { goal: 'L4-b', points: 16 },
+  time: 15.058000000001698
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 120 FPS, bag yaw +0, offset 0.5 in
+carry {
+  fps: 120,
+  goal: 'b',
+  yaw: 0,
+  carried: [ -0.3211210573304666, -0.3295260861744741, 0.34653138412704426 ]
+}
+floor-to-L4 {
+  fps: 120,
+  goal: 'b',
+  yaw: 0,
+  bag: [ -0.3120330759684018, -0.13486630161837337, 0.6235380548639253 ],
+  score: { goal: 'L4-b', points: 16 },
+  time: 15.0660000000017
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 120 FPS, bag yaw 90, offset -0.5 in
+carry {
+  fps: 120,
+  goal: 'b',
+  yaw: 90,
+  carried: [ -0.3046707179342537, -0.31152516283632964, 0.3414148716293853 ]
+}
+floor-to-L4 {
+  fps: 120,
+  goal: 'b',
+  yaw: 90,
+  bag: [ -0.301938736230911, -0.1297611302068171, 0.6235380548639253 ],
+  score: { goal: 'L4-b', points: 16 },
+  time: 15.108000000001715
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 120 FPS, bag yaw 90, offset +0 in
+carry {
+  fps: 120,
+  goal: 'b',
+  yaw: 90,
+  carried: [ -0.2980461438463671, -0.306101386166266, 0.33983348268497143 ]
+}
+floor-to-L4 {
+  fps: 120,
+  goal: 'b',
+  yaw: 90,
+  bag: [ -0.2934694871582113, -0.12735931373397702, 0.6235380548747774 ],
+  score: { goal: 'L4-b', points: 16 },
+  time: 15.108000000001715
+}
+
+stdout | tests/sixbar-cycle.test.ts > six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 120 FPS, bag yaw 90, offset 0.5 in
+carry {
+  fps: 120,
+  goal: 'b',
+  yaw: 90,
+  carried: [ -0.2970166440239173, -0.3021114284805838, 0.3386714725836808 ]
+}
+floor-to-L4 {
+  fps: 120,
+  goal: 'b',
+  yaw: 90,
+  bag: [ -0.2912147745922145, -0.1221629395698642, 0.6235380566117658 ],
+  score: { goal: 'L4-b', points: 16 },
+  time: 15.108000000001715
+}
+
+ ✓ tests/sixbar-cycle.test.ts (36 tests) 301673ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 30 FPS, bag yaw +0, offset -0.5 in  8318ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 30 FPS, bag yaw +0, offset +0 in  7664ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 30 FPS, bag yaw +0, offset 0.5 in  9254ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 30 FPS, bag yaw 90, offset -0.5 in  8987ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 30 FPS, bag yaw 90, offset +0 in  8312ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 30 FPS, bag yaw 90, offset 0.5 in  8301ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 30 FPS, bag yaw +0, offset -0.5 in  8374ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 30 FPS, bag yaw +0, offset +0 in  8070ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 30 FPS, bag yaw +0, offset 0.5 in  8209ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 30 FPS, bag yaw 90, offset -0.5 in  7970ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 30 FPS, bag yaw 90, offset +0 in  8592ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 30 FPS, bag yaw 90, offset 0.5 in  8469ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw +0, offset -0.5 in  8173ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw +0, offset +0 in  7803ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw +0, offset 0.5 in  7584ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw 90, offset -0.5 in  7294ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw 90, offset +0 in  7501ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 60 FPS, bag yaw 90, offset 0.5 in  8061ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw +0, offset -0.5 in  7839ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw +0, offset +0 in  8032ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw +0, offset 0.5 in  9053ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw 90, offset -0.5 in  7947ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw 90, offset +0 in  8185ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 60 FPS, bag yaw 90, offset 0.5 in  8222ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 120 FPS, bag yaw +0, offset -0.5 in  7922ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 120 FPS, bag yaw +0, offset +0 in  8169ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 120 FPS, bag yaw +0, offset 0.5 in  7858ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 120 FPS, bag yaw 90, offset -0.5 in  8452ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 120 FPS, bag yaw 90, offset +0 in  8553ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'a' at 120 FPS, bag yaw 90, offset 0.5 in  8628ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 120 FPS, bag yaw +0, offset -0.5 in  8793ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 120 FPS, bag yaw +0, offset +0 in  9788ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 120 FPS, bag yaw +0, offset 0.5 in  9430ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 120 FPS, bag yaw 90, offset -0.5 in  9285ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 120 FPS, bag yaw 90, offset +0 in  9270ms
+   ✓ six-bar research floor-to-L4 cycle > acquires, carries and scores L4-'b' at 120 FPS, bag yaw 90, offset 0.5 in  9308ms
+ ✓ tests/practice.test.ts (9 tests) 139868ms
+   ✓ L4 practice scores the real preload using the top preset in the complete field  11740ms
+   ✓ STM practice accepts precision keyboard pickup, reports progress and scores L3  17354ms
+   ✓ STM explains an invalid start, waits for a bag, cancels on manual input and times out safely  18588ms
+   ✓ manual L3 practice picks up, fires with X and holds L3 at 30 FPS  17065ms
+   ✓ manual L3 practice picks up, fires with X and holds L3 at 60 FPS  19939ms
+   ✓ manual L3 practice picks up, fires with X and holds L3 at 120 FPS  18898ms
+   ✓ manual L3 practice picks up, fires with X and holds L3 at 60 FPS  13460ms
+   ✓ manual fire waits for the flexible bag to settle at 60 FPS after 1.6 s pickup  12119ms
+   ✓ manual fire waits for the flexible bag to settle at 20 FPS after 1.65 s pickup  10704ms
+stdout | tests/l4-reliability.test.ts > L4 preload scores with different approach timing ({"delay":0,"frames":[0.016666666666666666]})
+{
+  delay: 0,
+  frames: [ 0.016666666666666666 ],
+  before: { goal: 'L4-a', points: 16 },
+  after: { goal: 'L4-a', points: 16 },
+  bag: [ 12.067785265859726, 4.651358460834181, 24.548742317513963 ]
+}
+
+stdout | tests/l4-reliability.test.ts > L4 preload scores with different approach timing ({"delay":1,"frames":[0.016666666666666666]})
+{
+  delay: 1,
+  frames: [ 0.016666666666666666 ],
+  before: { goal: null, points: 0 },
+  after: { goal: 'L4-a', points: 16 },
+  bag: [ 12.21236741298912, 7.103020567609076, 24.54874231747738 ]
+}
+
+stdout | tests/l4-reliability.test.ts > L4 preload scores with different approach timing ({"delay":0.1,"frames":[0.03333333333333333]})
+{
+  delay: 0.1,
+  frames: [ 0.03333333333333333 ],
+  before: { goal: 'L4-a', points: 16 },
+  after: { goal: 'L4-a', points: 16 },
+  bag: [ 12.09071342072375, 4.641809968747683, 24.5487423175447 ]
+}
+
+stdout | tests/l4-reliability.test.ts > L4 preload scores with different approach timing ({"delay":0.5,"frames":[0.008333333333333333]})
+{
+  delay: 0.5,
+  frames: [ 0.008333333333333333 ],
+  before: { goal: 'L4-a', points: 16 },
+  after: { goal: 'L4-a', points: 16 },
+  bag: [ 12.241543369667202, 4.708434414604889, 24.54874231809465 ]
+}
+
+stdout | tests/l4-reliability.test.ts > L4 preload scores with different approach timing ({"delay":1,"frames":[0.014,0.022,0.011,0.019]})
+{
+  delay: 1,
+  frames: [ 0.014, 0.022, 0.011, 0.019 ],
+  before: { goal: 'L4-a', points: 16 },
+  after: { goal: 'L4-a', points: 16 },
+  bag: [ 12.188587544011368, 4.66162332167994, 24.54874231848404 ]
+}
+
+stdout | tests/l4-reliability.test.ts > L4 preload scores with different approach timing ({"delay":2,"frames":[0.014,0.022,0.011,0.019]})
+{
+  delay: 2,
+  frames: [ 0.014, 0.022, 0.011, 0.019 ],
+  before: { goal: 'L4-a', points: 16 },
+  after: { goal: 'L4-a', points: 16 },
+  bag: [ 12.992255542045518, 6.0883753073868805, 25.498993804146437 ]
+}
+
+ ✓ tests/l4-reliability.test.ts (6 tests) 54441ms
+   ✓ L4 preload scores with different approach timing ({"delay":0,"frames":[0.016666666666666666]})  8973ms
+   ✓ L4 preload scores with different approach timing ({"delay":1,"frames":[0.016666666666666666]})  9217ms
+   ✓ L4 preload scores with different approach timing ({"delay":0.1,"frames":[0.03333333333333333]})  7775ms
+   ✓ L4 preload scores with different approach timing ({"delay":0.5,"frames":[0.008333333333333333]})  9711ms
+   ✓ L4 preload scores with different approach timing ({"delay":1,"frames":[0.014,0.022,0.011,0.019]})  9212ms
+   ✓ L4 preload scores with different approach timing ({"delay":2,"frames":[0.014,0.022,0.011,0.019]})  9552ms
+ ✓ tests/manual-blue-l3.test.ts (3 tests) 39250ms
+   ✓ manual catapult picks up and holds blue L3 at 30 FPS  12037ms
+   ✓ manual catapult picks up and holds blue L3 at 60 FPS  12462ms
+   ✓ manual catapult picks up and holds blue L3 at 120 FPS  14749ms
+ ✓ tests/runner.test.ts (11 tests) 38458ms
+   ✓ match runner > plays Teamwork with one fixed Flop partner and adds its score to the alliance  6407ms
+   ✓ match runner > teamwork solo: robot + preload in the intake, partner preload in the blue zone, 16 loads waiting  1385ms
+   ✓ match runner > robots can't move during the countdown; the clock runs and inputs work once it starts  3740ms
+   ✓ match runner > no false footprint (SG2) or possession (SG6) warnings for a stowed robot holding its preload  4162ms
+   ✓ match runner > RoboHive seats a floor bag in 1.5 s after contact at yaw 0°  3952ms
+   ✓ match runner > RoboHive seats a floor bag in 1.5 s after contact at yaw 45°  4175ms
+   ✓ match runner > RoboHive seats a floor bag in 1.5 s after contact at yaw 90°  4009ms
+   ✓ match runner > RoboHive top preset reaches its modeled stop with the cradle clear of L4  4100ms
+   ✓ match runner > ends at 0:00, cuts inputs, judges after everything settles, and reports a result  2828ms
+   ✓ match runner > skills Stop Time: only recorded when opted in  3668ms
+ ✓ tests/autonomous-skills.test.ts (2 tests) 43838ms
+   ✓ runs coding skills on the real Skills field, ignores driver input and cuts commands at 60 seconds  37461ms
+   ✓ RSC5 reset removes a carried preload, restarts code and preserves clock; Stop Time ends and judges the attempt  6376ms
+ ✓ tests/modes.test.ts (6 tests) 51257ms
+   ✓ practice mode > has no clock and never ends  5338ms
+   ✓ practice mode > keeps loading after the 8 parked loads are used (recycles loose bags)  17126ms
+   ✓ pause > freezes physics and the clock, then resumes after a 3-2-1  2829ms
+   ✓ arm presets > computes increasing angles for L1 < L2 < L3 < top, all within the arm range  2914ms
+   ✓ arm presets > drives the arm to the L2 preset and holds it, then stows  15026ms
+   ✓ arm presets > manual arm input cancels a preset  8019ms
+ ✓ tests/autonomous.test.ts (8 tests) 56071ms
+   ✓ runs forward, turns and reverses deterministically across render rates  15053ms
+   ✓ picks up a real field bag from the controlled starting scenario  5714ms
+   ✓ freezes simulation on pause, executes a single command and clears controls on stop and reset  5085ms
+   ✓ scores the real bag in the stm scenario  13251ms
+   ✓ scores the real bag in the l4 scenario  7639ms
+   ✓ times out an unmet possession condition with a command-specific reason  3647ms
+   ✓ turns Flop across the heading boundary and reverses along the new heading  5653ms
+stdout | tests/robohive.test.ts > RoboHive drive (4 omni wheels, rollers model) > drives forward >= 0.4 m/s straight and upright, and stays put when parked
+robohive forward 0.753 m/s, heading drift 0.72 deg, min up-z 1.0000; parked 2 s: yaw 0.00 deg, moved 0.00 in
+
+stdout | tests/robohive.test.ts > RoboHive drive (4 omni wheels, rollers model) > holds a straight line over 1.5 m and brakes within 2 inches
+robohive over 1.5 m: 0.72 deg heading drift, 0.59 in lateral drift, 1.91 in stopping distance
+
+stdout | tests/robohive.test.ts > RoboHive drive (4 omni wheels, rollers model) > limits full-stick turning while staying upright and near the centre
+robohive turn 274 deg/s, chassis wandered 1.83 in, max z 0.0 mm
+
+stdout | tests/robohive.test.ts > RoboHive drive (4 omni wheels, rollers model) > drives over the red Load Zone border beam
+robohive over the red Load Zone beam: front at x 48.8 in (beam at 42)
+
+stdout | tests/robohive.test.ts > RoboHive drive (4 omni wheels, rollers model) > drives over the red Floor Goal border beam
+robohive over the red Floor Goal beam: front at x -48.8 in (beam at -42)
+
+stdout | tests/robohive.test.ts > RoboHive drive (4 omni wheels, rollers model) > omni wheels roll sideways freely (a small side push moves the robot)
+robohive side push: 3 N for 0.5 s moved it 3.08 in sideways
+
+stdout | tests/robohive.test.ts > RoboHive model > fits the 11 x 20 x 15 in start box (stowed, settled)
+robohive stowed: 16.46 long (x -6.27..10.19) x 9.34 wide x 13.23 tall (in)
+
+stdout | tests/robohive.test.ts > RoboHive model > arm linkage puts the cradle where the visual model does (ROBOHIVE_MEASURED.arm.table) and keeps it level
+robohive linkage: table error 0.0067 in; driven: pivot error <= 0.004 in, cradle tilt below 1 rad <= 0.00 deg
+
+stdout | tests/robohive.test.ts > RoboHive model > arm: full up reaches the top stop within 1.5 s, holds there, and parks again when lowered
+robohive arm: top after 1.02 s, held >= 134.7 deg (stop 134.7), lowered to -0.00 deg; min up-z 1.000
+
+stdout | tests/robohive.test.ts > RoboHive conveyor (always on) and bag routing > drive straight into a floor bag (yaw 90), no buttons: the bag ends in the stowed cradle
+robohive intake (yaw 90) -> bag at -3.31, 0.43, 9.79 in, touching cradle:0
+
+stdout | tests/robohive.test.ts > RoboHive conveyor (always on) and bag routing > drive straight into a floor bag (yaw 0), no buttons: the bag ends in the stowed cradle
+robohive intake (yaw 0) -> bag at -3.34, 0.20, 9.81 in, touching cradle:0 cradle:1 carriage:1
+
+stdout | tests/robohive.test.ts > RoboHive conveyor (always on) and bag routing > drive straight into a floor bag (yaw 45), no buttons: the bag ends in the stowed cradle
+robohive intake (yaw 45) -> bag at -3.13, 0.30, 9.84 in, touching cradle:0 cradle:1 carriage:1
+
+stdout | tests/robohive.test.ts > RoboHive conveyor (always on) and bag routing > with the arm raised (50 deg), a bag (yaw 90) ends in the slingshot tray
+robohive intake, arm 50.2 deg, carriage -0.00 in -> bag at -0.98, 0.24, 8.17 in, touching ramp:3 carriage:0
+
+stdout | tests/robohive.test.ts > RoboHive conveyor (always on) and bag routing > with the arm raised (50 deg), a bag (yaw 0) ends in the slingshot tray
+robohive intake, arm 50.2 deg, carriage -0.00 in -> bag at -1.17, 0.79, 8.19 in, touching ramp:3 carriage:0
+
+stdout | tests/robohive.test.ts > RoboHive conveyor (always on) and bag routing > with the arm raised (50 deg) and the slingshot wound, a bag (yaw 90) ends in the slingshot tray
+robohive intake, arm 50.0 deg, carriage 4.99 in -> bag at -2.85, 0.68, 4.06 in, touching carriage:0 carriage:1
+
+stdout | tests/robohive.test.ts > RoboHive conveyor (always on) and bag routing > with the arm raised (50 deg) and the slingshot wound, a bag (yaw 0) ends in the slingshot tray
+robohive intake, arm 50.0 deg, carriage 4.99 in -> bag at -3.02, -0.71, 4.53 in, touching carriage:1 carriage:0
+
+stdout | tests/robohive.test.ts > RoboHive scoring > L4: from the stowed cradle, full arm up in front of an L4 goal throws the bag onto the platform (16 points)
+robohive L4: robot centre 12.67 in from the pole; after the throw {"goal":"L4-a","points":16}, arm lowered: bag at z 24.55 in, {"goal":"L4-a","points":16}
+
+stdout | tests/robohive.test.ts > RoboHive scoring > slingshot scores L3 after a floor pickup with the arm at 50°
+robohive slingshot (arm 50°): fired with the rear 15.4 in off L1
+
+stdout | tests/robohive.test.ts > RoboHive scoring > slingshot scores L3 after a floor pickup with the arm at 65°
+robohive slingshot (arm 65°): fired with the rear 15.4 in off L1
+
+stdout | tests/robohive.test.ts > RoboHive scoring > winch: E-Up winds against the bands, released buttons hold it wound, E-Down fires the tray back to the top, then it re-arms by itself
+robohive winch: wound in 1.23 s, held >= 4.99 in for 2 s, fired (tap) back to the top in 48 ms at up to 4.52 m/s, re-armed 1.69 s after the tap
+
+stdout | tests/robohive.test.ts > RoboHive performance > steps RoboHive + full field + 20 bags at more than 3x real time
+robohive performance: 1.366 ms/step (nbody 124, nv 226, ncon 230) = 1.5x real time
+
+ ✓ tests/robohive.test.ts (26 tests) 27446ms
+   ✓ RoboHive drive (4 omni wheels, rollers model) > drives forward >= 0.4 m/s straight and upright, and stays put when parked  621ms
+   ✓ RoboHive drive (4 omni wheels, rollers model) > holds a straight line over 1.5 m and brakes within 2 inches  638ms
+   ✓ RoboHive drive (4 omni wheels, rollers model) > limits full-stick turning while staying upright and near the centre  328ms
+   ✓ RoboHive drive (4 omni wheels, rollers model) > drives over the red Load Zone border beam  305ms
+   ✓ RoboHive drive (4 omni wheels, rollers model) > drives over the red Floor Goal border beam  368ms
+   ✓ RoboHive model > arm: full up reaches the top stop within 1.5 s, holds there, and parks again when lowered  826ms
+   ✓ RoboHive conveyor (always on) and bag routing > drive straight into a floor bag (yaw 90), no buttons: the bag ends in the stowed cradle  1415ms
+   ✓ RoboHive conveyor (always on) and bag routing > drive straight into a floor bag (yaw 0), no buttons: the bag ends in the stowed cradle  1112ms
+   ✓ RoboHive conveyor (always on) and bag routing > drive straight into a floor bag (yaw 45), no buttons: the bag ends in the stowed cradle  990ms
+   ✓ RoboHive conveyor (always on) and bag routing > guides a yellow pickup offset -1 inch into the cradle  1126ms
+   ✓ RoboHive conveyor (always on) and bag routing > guides a yellow pickup offset 1 inch into the cradle  1044ms
+   ✓ RoboHive conveyor (always on) and bag routing > with the arm raised (50 deg), a bag (yaw 90) ends in the slingshot tray  1318ms
+   ✓ RoboHive conveyor (always on) and bag routing > with the arm raised (50 deg), a bag (yaw 0) ends in the slingshot tray  1186ms
+   ✓ RoboHive conveyor (always on) and bag routing > with the arm raised (50 deg) and the slingshot wound, a bag (yaw 90) ends in the slingshot tray  1702ms
+   ✓ RoboHive conveyor (always on) and bag routing > with the arm raised (50 deg) and the slingshot wound, a bag (yaw 0) ends in the slingshot tray  1664ms
+   ✓ RoboHive scoring > L4: from the stowed cradle, full arm up in front of an L4 goal throws the bag onto the platform (16 points)  1709ms
+   ✓ RoboHive scoring > scores an off-centre floor pickup on L4 (offset -1 inch)  1754ms
+   ✓ RoboHive scoring > scores an off-centre floor pickup on L4 (offset 1 inch)  2154ms
+   ✓ RoboHive scoring > slingshot scores L3 after a floor pickup with the arm at 50°  1378ms
+   ✓ RoboHive scoring > slingshot scores L3 after a floor pickup with the arm at 65°  1361ms
+   ✓ RoboHive scoring > winch: E-Up winds against the bands, released buttons hold it wound, E-Down fires the tray back to the top, then it re-arms by itself  874ms
+   ✓ RoboHive performance > steps RoboHive + full field + 20 bags at more than 3x real time  2892ms
+stdout | tests/robot.test.ts > Flop drive > drives forward at 60-100 % of rear-wheel free speed, straight and upright
+forward: 0.733 m/s = 92 % of 0.798 m/s, drift 0.98 deg, min up-z 1.0000
+
+stdout | tests/robot.test.ts > Flop drive > turns in place fast (arcade stick right) about the traction axle without hopping
+turn: 508 deg in 2 s, steady 268 deg/s, turn centre (rear axle) moved ≤ 0.100 m, chassis origin ≤ 0.301 m, max chassis z 0.0 mm
+
+stdout | tests/robot.test.ts > Flop arm (10:1, flips over the back) > full up reaches 70 deg within 2 s and 160 deg within 3 s
+arm: 70 deg after 1.11 s, 160 deg after 2.37 s, 170.1 deg after 3.5 s (stop 170)
+
+stdout | tests/robot.test.ts > Flop arm (10:1, flips over the back) > holds within 5 deg for 2 s when released at 45 deg, without rocking the robot
+arm: released at 45 deg, held within 44.84..45.27 deg; robot min up-z 1.000, max chassis z 0.2 mm
+
+stdout | tests/robot.test.ts > Flop arm (10:1, flips over the back) > holds within 5 deg for 2 s when released at 120 deg, without rocking the robot
+arm: released at 120 deg, held within 120.02..120.34 deg; robot min up-z 1.000, max chassis z 1.9 mm
+
+stdout | tests/robot.test.ts > Flop arm (10:1, flips over the back) > holds within 5 deg for 2 s when released at 160 deg, without rocking the robot
+arm: released at 160 deg, held within 159.92..160.26 deg; robot min up-z 0.999, max chassis z 4.8 mm
+
+stdout | tests/robot.test.ts > Flop arm (10:1, flips over the back) > lowers at no more than the commanded speed and stops within 5 deg of the release angle
+arm: lowering at 1.31 rad/s (free 1.26), released at 30.0 deg, overshoot 0.4 deg, settled at 29.95 deg
+
+stdout | tests/robot.test.ts > Flop intake > collects a bag from the floor, carries it clear of the floor, holds it at 45 deg and ejects it
+intake: collected after 0.82 s; carried with 0 floor contacts, max floor force 0.000 N
+intake: arm 45.0 deg, bag held at z = 9.0 in
+intake: ejected after 0.61 s, bag at z = 0.55 in
+
+stdout | tests/robot.test.ts > Flop intake > keeps a bag through the flip over the back and throws it out behind the robot at 160 deg
+flip: bag kept through the flip to 160.1 deg (robot min up-z 0.982), ejected after 0.49 s, landed 24.9 in behind the chassis centre
+
+stdout | tests/robot.test.ts > barrier rail clearance > stowed: every robot geom is under 5.25 in and fits the 11 x 20 x 15 in start box
+stowed size: 15.30 long x 10.25 wide x 5.25 tall (in); rail underside 5.83 in
+
+stdout | tests/robot.test.ts > barrier rail clearance > raising the arm under a rail above the chassis centre goes as far as the real arm parts allow
+rail above the chassis centre (x 0 in): arm reached 16.0 deg; real parts touch it at 15.5 deg
+
+stdout | tests/robot.test.ts > barrier rail clearance > raising the arm under a rail above the rear axle goes as far as the real arm parts allow
+rail above the rear axle (x -5 in): arm reached 170.0 deg; real parts touch it at 38.3 deg
+
+stdout | tests/robot.test.ts > barrier rail clearance > raising the arm under a rail above ahead of the intake goes as far as the real arm parts allow
+rail above ahead of the intake (x 9 in): arm reached 170.1 deg; real parts touch it at never
+
+stdout | tests/robot.test.ts > barrier rail clearance > drives under barrier A stowed (rail and floor hump)
+barrier A: chassis passed under the rail after 1.17 s
+
+stdout | tests/robot.test.ts > match: Flop with its preload > carries the preload clear of the floor, drives >= 0.65 m/s and turns >= 250 deg/s
+match: preload held (max floor force while driving 0.000 N); forward peak 0.719 m/s; turn 271 deg/s
+
+stdout | tests/robot.test.ts > performance > steps Flop + full field + 20 bags faster than real time
+performance: 0.889 ms/step (Flop + field + 20 bags, nbody 68, ncon 251) = 2.3x real time
+
+ ✓ tests/robot.test.ts (19 tests) 11771ms
+   ✓ Flop drive > drives forward at 60-100 % of rear-wheel free speed, straight and upright  306ms
+   ✓ Flop intake > collects a bag from the floor, carries it clear of the floor, holds it at 45 deg and ejects it  665ms
+   ✓ Flop intake > keeps a bag through the flip over the back and throws it out behind the robot at 160 deg  559ms
+   ✓ match: Flop with its preload > carries the preload clear of the floor, drives >= 0.65 m/s and turns >= 250 deg/s  6360ms
+   ✓ performance > steps Flop + full field + 20 bags faster than real time  1894ms
+stdout | tests/sixbar-research.test.ts > disabled six-bar research > lifts a real bag with two closed pin loops and a level carrier
+{
+  start: 0.03168953694648965,
+  z: 0.634861519775023,
+  up: 0.9999999952132518,
+  arm: 1.3242938186278748,
+  joints: [
+    1.3243003513113472,
+    -1.3245824857344894,
+    1.3243813730378116,
+    -1.32546813637956
+  ]
+}
+
+stdout | tests/sixbar-research.test.ts > physically places and holds L4-'a' at 30 FPS
+L4 placement {
+  fps: 30,
+  goal: 'a',
+  pose: [ 0.3048000664109179, 0.4211910900598057, -0.00008404980554454136 ],
+  arm: 1.373442283650466,
+  bag: [ 0.3036630420824726, 0.11167557928250978, 0.6235384865819906 ],
+  points: 16,
+  contacts: undefined
+}
+
+stdout | tests/sixbar-research.test.ts > physically places and holds L4-'b' at 30 FPS
+L4 placement {
+  fps: 30,
+  goal: 'b',
+  pose: [ -0.3047985495501519, -0.421187088234521, -0.00008404977827472758 ],
+  arm: 1.373441568293574,
+  bag: [ -0.3059182735405044, -0.11538295062751558, 0.6235383603223065 ],
+  points: 16,
+  contacts: undefined
+}
+
+stdout | tests/sixbar-research.test.ts > physically places and holds L4-'a' at 60 FPS
+L4 placement {
+  fps: 60,
+  goal: 'a',
+  pose: [ 0.3048000664109179, 0.4211910900598057, -0.00008404980554454136 ],
+  arm: 1.373442283650466,
+  bag: [ 0.3036630420824726, 0.11167557928250978, 0.6235384865819906 ],
+  points: 16,
+  contacts: undefined
+}
+
+stdout | tests/sixbar-research.test.ts > physically places and holds L4-'b' at 60 FPS
+L4 placement {
+  fps: 60,
+  goal: 'b',
+  pose: [ -0.3047985495501519, -0.421187088234521, -0.00008404977827472758 ],
+  arm: 1.373441568293574,
+  bag: [ -0.3059182735405044, -0.11538295062751558, 0.6235383603223065 ],
+  points: 16,
+  contacts: undefined
+}
+
+stdout | tests/sixbar-research.test.ts > physically places and holds L4-'a' at 120 FPS
+L4 placement {
+  fps: 120,
+  goal: 'a',
+  pose: [ 0.30479954584111935, 0.42219904314567935, -0.00008404980446622025 ],
+  arm: 1.3734422836500875,
+  bag: [ 0.3063911562776786, 0.11412638938951389, 0.6235382314699124 ],
+  points: 16,
+  contacts: undefined
+}
+
+stdout | tests/sixbar-research.test.ts > physically places and holds L4-'b' at 120 FPS
+L4 placement {
+  fps: 120,
+  goal: 'b',
+  pose: [
+    -0.3047944695068932,
+    -0.42224055760931817,
+    -0.00008404977821065757
+  ],
+  arm: 1.3734415682982624,
+  bag: [ -0.3043827741717635, -0.11756756788100792, 0.6235381390658759 ],
+  points: 16,
+  contacts: undefined
+}
+
+stdout | tests/sixbar-research.test.ts > picks a floor bag at yaw 0 with normal drive/intake/lift commands
+floor pickup { yaw: 0, z: 0.49026644958139626 }
+
+stdout | tests/sixbar-research.test.ts > picks a floor bag at yaw 90 with normal drive/intake/lift commands
+floor pickup { yaw: 90, z: 0.49411548083627216 }
+
+ ✓ tests/sixbar-research.test.ts (10 tests) 10355ms
+   ✓ disabled six-bar research > lifts a real bag with two closed pin loops and a level carrier  530ms
+   ✓ physically places and holds L4-'a' at 30 FPS  2036ms
+   ✓ physically places and holds L4-'b' at 30 FPS  1560ms
+   ✓ physically places and holds L4-'a' at 60 FPS  1506ms
+   ✓ physically places and holds L4-'b' at 60 FPS  1449ms
+   ✓ physically places and holds L4-'a' at 120 FPS  1110ms
+   ✓ physically places and holds L4-'b' at 120 FPS  1334ms
+   ✓ picks a floor bag at yaw 90 with normal drive/intake/lift commands  416ms
+stdout | tests/sixbar-app.test.ts > normal match floor bag → L4, finish and reset: side 1 / 30 FPS
+{
+  fps: 30,
+  side: 1,
+  target: 'skills-yellow-4',
+  goal: 'L4-a',
+  score: { goal: 'L4-a', points: 16 },
+  elapsed: 60.033333333332486,
+  warnings: [
+    {
+      code: 'SG6',
+      message: 'Red robot is controlling 2 bags — max 1 (SG6)'
+    }
+  ]
+}
+
+stdout | tests/sixbar-app.test.ts > normal match floor bag → L4, finish and reset: side -1 / 30 FPS
+{
+  fps: 30,
+  side: -1,
+  target: 'yellow-1',
+  goal: 'L4-b',
+  score: { goal: 'L4-b', points: 16 },
+  elapsed: 60.033333333332486,
+  warnings: [
+    {
+      code: 'SG6',
+      message: 'Red robot is controlling 2 bags — max 1 (SG6)'
+    }
+  ]
+}
+
+stdout | tests/sixbar-app.test.ts > normal match floor bag → L4, finish and reset: side 1 / 60 FPS
+{
+  fps: 60,
+  side: 1,
+  target: 'skills-yellow-4',
+  goal: 'L4-a',
+  score: { goal: 'L4-a', points: 16 },
+  elapsed: 60.01666666666454,
+  warnings: [
+    {
+      code: 'SG6',
+      message: 'Red robot is controlling 2 bags — max 1 (SG6)'
+    }
+  ]
+}
+
+stdout | tests/sixbar-app.test.ts > normal match floor bag → L4, finish and reset: side -1 / 60 FPS
+{
+  fps: 60,
+  side: -1,
+  target: 'yellow-1',
+  goal: 'L4-b',
+  score: { goal: 'L4-b', points: 16 },
+  elapsed: 60.01666666666454,
+  warnings: [
+    {
+      code: 'SG6',
+      message: 'Red robot is controlling 2 bags — max 1 (SG6)'
+    }
+  ]
+}
+
+stdout | tests/sixbar-app.test.ts > normal match floor bag → L4, finish and reset: side 1 / 120 FPS
+{
+  fps: 120,
+  side: 1,
+  target: 'skills-yellow-4',
+  goal: 'L4-a',
+  score: { goal: 'L4-a', points: 16 },
+  elapsed: 60.00833333333057,
+  warnings: [
+    {
+      code: 'SG6',
+      message: 'Red robot is controlling 2 bags — max 1 (SG6)'
+    }
+  ]
+}
+
+stdout | tests/sixbar-app.test.ts > normal match floor bag → L4, finish and reset: side -1 / 120 FPS
+{
+  fps: 120,
+  side: -1,
+  target: 'yellow-1',
+  goal: 'L4-b',
+  score: { goal: 'L4-b', points: 16 },
+  elapsed: 60.00833333333057,
+  warnings: [
+    {
+      code: 'SG6',
+      message: 'Red robot is controlling 2 bags — max 1 (SG6)'
+    }
+  ]
+}
+
+ ✓ tests/sixbar-app.test.ts (8 tests) 463595ms
+   ✓ normal match floor bag → L4, finish and reset: side 1 / 30 FPS  63241ms
+   ✓ normal match floor bag → L4, finish and reset: side -1 / 30 FPS  72311ms
+   ✓ normal match floor bag → L4, finish and reset: side 1 / 60 FPS  71287ms
+   ✓ normal match floor bag → L4, finish and reset: side -1 / 60 FPS  89942ms
+   ✓ normal match floor bag → L4, finish and reset: side 1 / 120 FPS  64055ms
+   ✓ normal match floor bag → L4, finish and reset: side -1 / 120 FPS  90069ms
+   ✓ names both sets of physical pin loops separately and matches visual joints to compiled bodies  4844ms
+   ✓ preserves team selection, cancels lift presets manually and supports cancellable autonomous control without STM  7844ms
+ ✓ tests/local-teamwork.test.ts (1 test) 6402ms
+   ✓ local teamwork independently drives both keyboard players and pauses both robots  6399ms
+stdout | tests/bags.test.ts > bean bag physics > stops close to where it lands (thrown at 1.5 m/s, lands from 8 in)
+  slide after landing: 0.40 in
+
+stdout | tests/bags.test.ts > bean bag physics > stays on a 20° slope and slides off a 50° one
+  20°: moved 0.11 in, 50°: moved 4.99 in
+
+stdout | tests/bags.test.ts > bean bag physics > drapes over an edge: stays with 40 % overhanging, falls with 75 %
+  40% overhang: z 3.05 in, flap 24°; 75%: z 1.84 in
+
+stdout | tests/bags.test.ts > bean bag physics > a 38-bag pile dropped from 6 in settles without explosions, faster than real time
+  pile: worst |qvel| 11.1, final max speed 0.000 m/s, 0.9x real time
+
+ ✓ tests/bags.test.ts (7 tests) 6256ms
+   ✓ bean bag physics > a stack of 4 on L2 stays put and scores 24  738ms
+   ✓ bean bag physics > a 38-bag pile dropped from 6 in settles without explosions, faster than real time  4511ms
+ ✓ tests/loader.test.ts (6 tests) 7515ms
+   ✓ auto-loader (SG7) > parked match loads rest on the driver-station tables and are not scored  918ms
+   ✓ auto-loader (SG7) > realistic: waits ~1.2 s, then loads one bag per zone; never a second while one is there  2703ms
+   ✓ auto-loader (SG7) > loads all 8 and then stops; bags land flat and still  1749ms
+   ✓ auto-loader (SG7) > manual: nothing until requested; requests refused while the zone is occupied  922ms
+   ✓ auto-loader (SG7) > skills: red zone only, alternating red/blue (RSC3)  425ms
+   ✓ auto-loader (SG7) > waits while a robot is in the zone  771ms
+ ✓ tests/autonomous-safety.test.ts (8 tests) 4909ms
+   ✓ requires 100 continuous milliseconds of possession through the actual runner loop  4896ms
+ ✓ tests/field.test.ts (14 tests) 596ms
+ ✓ tests/physics-clock.test.ts (4 tests) 400ms
+   ✓ physics time follows elapsed time at 30 FPS without rounding drift  343ms
+ ✓ tests/ui.test.ts (44 tests) 27ms
+ ✓ tests/referee.test.ts (25 tests) 14ms
+ ✓ tests/rules.test.ts (13 tests) 7ms
+ ✓ tests/match.test.ts (10 tests) 12ms
+ ✓ tests/input.test.ts (15 tests) 35ms
+ ✓ tests/autonomous-library.test.ts (3 tests) 12ms
+ ✓ tests/autonomous-code.test.ts (2 tests) 10ms
+ ✓ tests/team.test.ts (2 tests) 7ms
+ ✓ tests/nativeIQ.test.ts (1 test) 9ms
+ ✓ tests/hidJoystick.test.ts (1 test) 4ms
+ ✓ tests/controller-state.test.ts (1 test) 6ms
+
+ Test Files  30 passed (30)
+      Tests  325 passed (325)
+   Start at  09:29:47
+   Duration  1639.46s (transform 1.99s, setup 0ms, collect 7.40s, tests 1621.69s, environment 7ms, prepare 3.20s)
+
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

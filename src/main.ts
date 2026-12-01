@@ -181,7 +181,7 @@ function openMenu() {
   runner?.sim.dispose();
   runner = null; // the field keeps showing the last match frozen behind the menu
   rig.set('overview');
-  showMainMenu({ robots: ROBOTS.map((r) => ({ id: r.id, name: r.name, available: r.available })), onStart: (setup, lan) => { hideMainMenu(); if (setup.mode === 'auto-skills') { workspace = new AutonomousWorkspace(() => { workspace = undefined; openMenu(); }, renderAutonomousPreview, setup); } else if (setup.mode === 'teamwork-online') void hostOnline(setup, lan); else void startMatch(setup); },
+  showMainMenu({ robots: ROBOTS.map((r) => ({ id: r.id, name: r.name, available: r.available, description: r.description })), onStart: (setup, lan) => { hideMainMenu(); if (setup.mode === 'auto-skills') { workspace = new AutonomousWorkspace(() => { workspace = undefined; openMenu(); }, renderAutonomousPreview, setup); } else if (setup.mode === 'teamwork-online') void hostOnline(setup, lan); else void startMatch(setup); },
     onAutonomous: () => {
       hideMainMenu();
       workspace = new AutonomousWorkspace(() => { workspace = undefined; openMenu(); }, renderAutonomousPreview);

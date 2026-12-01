@@ -16,7 +16,7 @@ const ONE = new THREE.Vector3(1, 1, 1);
 
 type RobotLayout = {
   robot: string;
-  ids: { chassis: number; arm?: number; wheels: Record<string, number>; rollers: Record<string, number> };
+  ids: { chassis: number; arm?: number; wheels: Record<string, number>; rollers: Record<string, number>; mech?: Record<string, number> };
   q: { arm?: number; wheels: Record<string, number>; rollers: Record<string, number> };
   joints: Record<string, number>;
 };
@@ -120,13 +120,8 @@ export class MatchView {
     if (this.weave !== weave) { this.bagMeshes.forEach(b => b.setWeave(weave)); this.weave=weave; }
     this.updateContacts(xp);
     this.bagMeshes.forEach((m, i) => m.update(xp, xq, this.bagBodyIds[i]));
-    const put = (o: THREE.Object3D | undefined, b: number | undefined) => {
-      if (!o || b === undefined) return;
-      o.position.set(xp[3 * b], xp[3 * b + 1], xp[3 * b + 2]);
-      o.quaternion.set(xq[4 * b + 1], xq[4 * b + 2], xq[4 * b + 3], xq[4 * b]);
-    };
     for (const { visual, ids, q, joints } of this.robots) {
-      put(visual.chassis, ids.chassis);
+      poseRobotBodies(visual, ids, frame);
       if (visual.poseJoints) {
         const vals: Record<string, number> = {};
         for (const [k, a] of Object.entries(joints)) vals[k] = qpos[a];
@@ -134,9 +129,6 @@ export class MatchView {
         continue;
       }
       if (visual.mounts) { this.rig(visual, q, qpos); continue; }
-      put(visual.arm, ids.arm);
-      for (const [n, g] of Object.entries(visual.wheels)) put(g, ids.wheels[n]);
-      for (const [n, g] of Object.entries(visual.rollers)) put(g, ids.rollers[n]);
     }
   }
 
@@ -221,4 +213,21 @@ function tables(): THREE.Group {
     void edge;
   }
   return g;
+}
+
+/** Copy the same physics snapshot for every independent visual body. qpos may already be one
+ * integration tick ahead of xpos; closed-loop visuals must not mix those two instants. */
+export function poseRobotBodies(visual: RobotVisual, ids: RobotLayout['ids'], frame: ViewFrame) {
+  const {xpos: xp, xquat: xq} = frame;
+  const put = (o: THREE.Object3D | undefined, b: number | undefined) => {
+    if (!o || b === undefined) return;
+    o.position.set(xp[3*b], xp[3*b+1], xp[3*b+2]);
+    o.quaternion.set(xq[4*b+1], xq[4*b+2], xq[4*b+3], xq[4*b]);
+  };
+  put(visual.chassis, ids.chassis);
+  if (visual.poseJoints || visual.mounts) return;
+  put(visual.arm, ids.arm);
+  for (const [n,g] of Object.entries(visual.wheels)) put(g,ids.wheels[n]);
+  for (const [n,g] of Object.entries(visual.rollers)) put(g,ids.rollers[n]);
+  for (const [n,g] of Object.entries(visual.mechanisms ?? {})) put(g,ids.mech?.[n]);
 }

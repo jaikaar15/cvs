@@ -1,0 +1,358 @@
+normal start a 0.15000000000000002
+until forward 0.508 1 2.0500000000000007
+turn 0 3.949999999999994
+until x 0.30479999999999996 1 13.900000000000063
+turn -90 16.050000000000093
+until pickup 0.2667 1 43.19999999999968
+until back 0.6095999999999999 1 52.499999999999154
+until arm 0.65 1 54.949999999999015
+turn 0 56.549999999998924
+until x 0.4572 1 59.74999999999874
+SKILLS RUN COMPLETE
+Driving Skills
+Six-bar L4 (prototype)
+FINAL SCORE
+0
+judged once everything came to rest (SC1)
+RED ZONE LOADS
+0 / 8
+4 red + 4 blue (RSC3)
+STOP TIME
+Not recorded
+opt in from the menu before a run (RSC8)
+RULE WARNINGS
+0
+clean run
+Breakdown
+LEVEL	BAGS	EACH	POINTS
+Floor	0 ×	1	0
+L1	0 ×	3	0
+L2	0 ×	6	0
+L3	0 ×	12	0
+L4	0 ×	16	0
+Total	0		0
+Rule warnings
+
+No rule warnings. Clean run.
+
+Warnings only: CVS doesn’t disqualify or remove points yet.
+
+Skills record · this event
+
+Driving attempt 1 of 3 at this event (T15).
+
+BEST DRIVING
+0
+0 s Stop Time · 2 left
+BEST AUTO
+–
+no attempt yet · 3 left
+COMBINED
+0
+ranking score (T17) · 0 s Stop Time
+RUN	TYPE	SCORE	STOP TIME
+#1	Driving	0	–	best
+Ties: best Auto, 2nd-best Auto, 2nd-best Driving, then Stop Times (T17).
+New event (reset attempts)
+Menu
+Run again
+{
+  setup: {
+    mode: 'driving-skills',
+    robots: [ [Object] ],
+    loader: 'manual',
+    stopTimeOptIn: false
+  },
+  phase: 'ended',
+  elapsed: 60.049999999998725,
+  paused: false,
+  pose: {
+    x: 0.4226092739041126,
+    y: 0.7956821393603455,
+    heading: 0.048725794764815034,
+    speed: 2.104847226381837e-11,
+    spin: 7.071740579372119e-11
+  },
+  arm: 0.6701658070331886,
+  score: {
+    total: 0,
+    byKind: { floor: 0, L1: 0, L2: 0, L3: 0, L4: 0 },
+    perBag: {
+      'skills-blue-1': [Object],
+      'skills-blue-2': [Object],
+      'skills-blue-3': [Object],
+      'skills-blue-4': [Object],
+      'skills-blue-5': [Object],
+      'skills-blue-6': [Object],
+      'skills-blue-7': [Object],
+      'skills-blue-8': [Object],
+      'skills-red-1': [Object],
+      'skills-red-2': [Object],
+      'skills-red-3': [Object],
+      'skills-red-4': [Object],
+      'skills-red-5': [Object],
+      'skills-red-6': [Object],
+      'skills-red-7': [Object],
+      'skills-red-8': [Object],
+      'skills-yellow-1': [Object],
+      'skills-yellow-2': [Object],
+      'skills-yellow-3': [Object],
+      'skills-yellow-4': [Object],
+      'preload-red': [Object],
+      'load-red-1': [Object],
+      'load-red-2': [Object],
+      'load-red-3': [Object],
+      'load-red-4': [Object],
+      'load-red-5': [Object],
+      'load-red-6': [Object],
+      'load-red-7': [Object],
+      'load-red-8': [Object]
+    }
+  },
+  spawnBags: [
+    {
+      id: 'skills-blue-1',
+      color: 'blue',
+      x: -0.9144,
+      y: -0.30479999999999996,
+      yawDeg: 90
+    },
+    {
+      id: 'skills-blue-2',
+      color: 'blue',
+      x: -0.9144,
+      y: 0,
+      yawDeg: 90
+    },
+    {
+      id: 'skills-blue-3',
+      color: 'blue',
+      x: -0.9144,
+      y: 0.30479999999999996,
+      yawDeg: 90
+    },
+    {
+      id: 'skills-blue-4',
+      color: 'blue',
+      x: -0.762,
+      y: -0.762,
+      yawDeg: 90
+    },
+    {
+      id: 'skills-blue-5',
+      color: 'blue',
+      x: -0.4572,
+      y: -0.762,
+      yawDeg: 90
+    },
+    {
+      id: 'skills-blue-6',
+      color: 'blue',
+      x: -0.4572,
+      y: 0,
+      yawDeg: 90
+    },
+    {
+      id: 'skills-blue-7',
+      color: 'blue',
+      x: -0.4572,
+      y: 0.762,
+      yawDeg: 90
+    },
+    {
+      id: 'skills-blue-8',
+      color: 'blue',
+      x: -0,
+      y: 0.15239999999999998,
+      yawDeg: 90
+    },
+    {
+      id: 'skills-red-1',
+      color: 'red',
+      x: 0.9144,
+      y: -0.30479999999999996,
+      yawDeg: 90
+    },
+    { id: 'skills-red-2', color: 'red', x: 0.9144, y: 0, yawDeg: 90 },
+    {
+      id: 'skills-red-3',
+      color: 'red',
+      x: 0.9144,
+      y: 0.30479999999999996,
+      yawDeg: 90
+    },
+    {
+      id: 'skills-red-4',
+      color: 'red',
+      x: 0.762,
+      y: 0.762,
+      yawDeg: 90
+    },
+    {
+      id: 'skills-red-5',
+      color: 'red',
+      x: 0.4572,
+      y: -0.762,
+      yawDeg: 90
+    },
+    { id: 'skills-red-6', color: 'red', x: 0.4572, y: 0, yawDeg: 90 },
+    {
+      id: 'skills-red-7',
+      color: 'red',
+      x: 0.4572,
+      y: 0.762,
+      yawDeg: 90
+    },
+    {
+      id: 'skills-red-8',
+      color: 'red',
+      x: -0,
+      y: -0.15239999999999998,
+      yawDeg: 90
+    },
+    {
+      id: 'skills-yellow-1',
+      color: 'yellow',
+      x: -0.15239999999999998,
+      y: -0.15239999999999998,
+      yawDeg: 90
+    },
+    {
+      id: 'skills-yellow-2',
+      color: 'yellow',
+      x: -0.15239999999999998,
+      y: 0.15239999999999998,
+      yawDeg: 90
+    },
+    {
+      id: 'skills-yellow-3',
+      color: 'yellow',
+      x: 0.15239999999999998,
+      y: -0.15239999999999998,
+      yawDeg: 90
+    },
+    {
+      id: 'skills-yellow-4',
+      color: 'yellow',
+      x: 0.15239999999999998,
+      y: 0.15239999999999998,
+      yawDeg: 90
+    },
+    {
+      id: 'preload-red',
+      color: 'yellow',
+      x: 1.6077921388315058e-17,
+      y: 0.3973276175055676,
+      z: 0.04191000000000005,
+      yawDeg: -90
+    },
+    {
+      id: 'load-red-1',
+      color: 'red',
+      x: 1.3207999999999998,
+      y: 0.83312,
+      z: 0.09216999999999999,
+      yawDeg: 0
+    },
+    {
+      id: 'load-red-2',
+      color: 'blue',
+      x: 1.4223999999999999,
+      y: 0.83312,
+      z: 0.09216999999999999,
+      yawDeg: 0
+    },
+    {
+      id: 'load-red-3',
+      color: 'red',
+      x: 1.3207999999999998,
+      y: 0.73914,
+      z: 0.09216999999999999,
+      yawDeg: 0
+    },
+    {
+      id: 'load-red-4',
+      color: 'blue',
+      x: 1.4223999999999999,
+      y: 0.73914,
+      z: 0.09216999999999999,
+      yawDeg: 0
+    },
+    {
+      id: 'load-red-5',
+      color: 'red',
+      x: 1.3207999999999998,
+      y: 0.64516,
+      z: 0.09216999999999999,
+      yawDeg: 0
+    },
+    {
+      id: 'load-red-6',
+      color: 'blue',
+      x: 1.4223999999999999,
+      y: 0.64516,
+      z: 0.09216999999999999,
+      yawDeg: 0
+    },
+    {
+      id: 'load-red-7',
+      color: 'red',
+      x: 1.3207999999999998,
+      y: 0.55118,
+      z: 0.09216999999999999,
+      yawDeg: 0
+    },
+    {
+      id: 'load-red-8',
+      color: 'blue',
+      x: 1.4223999999999999,
+      y: 0.55118,
+      z: 0.09216999999999999,
+      yawDeg: 0
+    }
+  ],
+  bagPositions: [
+    { id: 'skills-blue-1', pos: [Array] },
+    { id: 'skills-blue-2', pos: [Array] },
+    { id: 'skills-blue-3', pos: [Array] },
+    { id: 'skills-blue-4', pos: [Array] },
+    { id: 'skills-blue-5', pos: [Array] },
+    { id: 'skills-blue-6', pos: [Array] },
+    { id: 'skills-blue-7', pos: [Array] },
+    { id: 'skills-blue-8', pos: [Array] },
+    { id: 'skills-red-1', pos: [Array] },
+    { id: 'skills-red-2', pos: [Array] },
+    { id: 'skills-red-3', pos: [Array] },
+    { id: 'skills-red-4', pos: [Array] },
+    { id: 'skills-red-5', pos: [Array] },
+    { id: 'skills-red-6', pos: [Array] },
+    { id: 'skills-red-7', pos: [Array] },
+    { id: 'skills-red-8', pos: [Array] },
+    { id: 'skills-yellow-1', pos: [Array] },
+    { id: 'skills-yellow-2', pos: [Array] },
+    { id: 'skills-yellow-3', pos: [Array] },
+    { id: 'skills-yellow-4', pos: [Array] },
+    { id: 'preload-red', pos: [Array] },
+    { id: 'load-red-1', pos: [Array] },
+    { id: 'load-red-2', pos: [Array] },
+    { id: 'load-red-3', pos: [Array] },
+    { id: 'load-red-4', pos: [Array] },
+    { id: 'load-red-5', pos: [Array] },
+    { id: 'load-red-6', pos: [Array] },
+    { id: 'load-red-7', pos: [Array] },
+    { id: 'load-red-8', pos: [Array] }
+  ],
+  touching: []
+}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.waitForFunction: Timeout 180000ms exceeded.
+    at until (/workspace/cvs-sixbar-app/scripts/browser-sixbar-app.mjs:26:13)
+    at async file:///workspace/cvs-sixbar-app/scripts/browser-sixbar-app.mjs:56:35 {
+  log: [],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3

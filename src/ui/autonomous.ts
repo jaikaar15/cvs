@@ -15,7 +15,7 @@ import { readLibrary, saveProject, deleteProject } from '../autonomous/library';
 
 const blankPlan: Plan = { version: 1, kind: 'plan', name: 'My route', robot: 'robohive', scenario: 'basic', outcome: 'motion', waypoints: [] };
 const OUTCOMES: Record<Outcome, string> = { motion: 'Measured movement', possession: 'Pick up a bag', score: 'Score a bag' };
-const ROBOTS: Record<Robot, string> = { robohive: 'RoboHive', flop: 'Flop' };
+const ROBOTS: Record<Robot, string> = { robohive: 'RoboHive', flop: 'Flop', sixbar: 'Six-bar L4 (prototype)' };
 const actionKinds: Action['kind'][] = ['intake', 'arm', 'wait', 'possession', 'fire', 'wind', 'stm'];
 const commandKinds = Object.keys(COMMANDS) as Command['kind'][];
 const formatIn = (m: number) => (m / IN).toFixed(1);
@@ -374,7 +374,7 @@ export class AutonomousWorkspace {
       skills: SCENARIOS.skills, basic: SCENARIOS.basic, pickup: SCENARIOS.pickup,
     };
     const chosenRobot = (robot: Robot) => this.editMetadata({
-      robot, scenario: robot === 'flop' && ['stm', 'l4'].includes(project.scenario) ? 'basic' : project.scenario,
+      robot, scenario: robot !== 'robohive' && ['stm', 'l4'].includes(project.scenario) ? 'basic' : project.scenario,
     });
     const controls = h('div', { class: 'auto-settings' },
       field('Name', h('input', { value: project.name, maxlength: 80, onchange: (e: Event) => this.editMetadata({ name: (e.target as HTMLInputElement).value }) })),
@@ -567,7 +567,7 @@ export class AutonomousWorkspace {
       h('h2', { text: 'Commands' }),
       h('p', { class: 'auto-muted' }, this.routineFromPlan ? 'Generated from the board. Routine edits are independent of the route.' :
         'Positive distance drives forward. Heading 0° faces +X and positive angles turn counterclockwise.'),
-      !supports('fire', this.routine.robot) && h('p', { class: 'auto-muted' }, 'Slingshot commands are unavailable on Flop.'),
+      !supports('fire', this.routine.robot) && h('p', { class: 'auto-muted' }, `Slingshot commands are unavailable on ${ROBOTS[this.routine.robot]}.`),
       h('div', { class: 'auto-row' }, field('Example routine', examples),
         btn('Load example', () => {
           this.updateRoutine(exampleRoutine(examples.value as Scenario));

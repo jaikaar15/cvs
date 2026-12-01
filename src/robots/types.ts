@@ -145,6 +145,9 @@ export interface MechBodyDef {
  *  non-linear linkages. Names are joint names after `robot:<id>:` (e.g. 'cradle', 'arm', 'roller:c2'). */
 export interface CouplingDef { joint: string; to: string; ratio: number; poly?: [number, number, number] }
 
+/** Physical pin closing a linkage loop; anchor is in body1's local start-pose frame. */
+export interface PinConnectionDef { name: string; body1: string; body2: string; anchor: V3 }
+
 export interface RobotPhysicsSpec {
   id: string;
   /** collision boxes of the chassis in chassis frame */
@@ -155,6 +158,7 @@ export interface RobotPhysicsSpec {
   /** extra moving bodies (tree under the chassis / arm), see MechBodyDef */
   mechanisms?: MechBodyDef[];
   couplings?: CouplingDef[];
+  pinConnections?: PinConnectionDef[];
   /** intake command used while the driver's intake command is 0 (e.g. 1 = the conveyor always runs inward);
    *  RobotController applies it only while `autoIntake` is on */
   intakeDefault?: number;

@@ -1,0 +1,6951 @@
+{
+  "sourceCommit": "14bcdd2e4dcc41b3ecad69befab5d743a96b9e6d",
+  "browser": "156.0.8078.79",
+  "scope": "both-side-matches-and-controls",
+  "status": "passed",
+  "results": [
+    {
+      "goal": "a",
+      "target": "skills-yellow-4",
+      "initial": {
+        "setup": {
+          "mode": "driving-skills",
+          "robots": [
+            {
+              "team": "red",
+              "robot": "sixbar",
+              "driver": "player1"
+            }
+          ],
+          "loader": "manual",
+          "stopTimeOptIn": false
+        },
+        "phase": "running",
+        "elapsed": 0.15000000000000002,
+        "paused": false,
+        "pose": {
+          "x": 3.233957033994685e-7,
+          "y": 0.6600639244696026,
+          "heading": -1.5707934422957797,
+          "speed": 0.000008590608962872391,
+          "spin": -2.9959634645252136e-7
+        },
+        "arm": -0.0003975489518733546,
+        "score": {
+          "total": 0,
+          "byKind": {
+            "floor": 0,
+            "L1": 0,
+            "L2": 0,
+            "L3": 0,
+            "L4": 0
+          },
+          "perBag": {
+            "skills-blue-1": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-blue-2": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-blue-3": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-blue-4": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-blue-5": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-blue-6": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-blue-7": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-blue-8": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-1": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-2": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-3": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-4": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-5": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-6": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-7": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-8": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-yellow-1": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-yellow-2": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-yellow-3": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-yellow-4": {
+              "goal": null,
+              "points": 0
+            },
+            "preload-red": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-1": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-2": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-3": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-4": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-5": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-6": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-7": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-8": {
+              "goal": null,
+              "points": 0
+            }
+          }
+        },
+        "spawnBags": [
+          {
+            "id": "skills-blue-1",
+            "color": "blue",
+            "x": -0.9144,
+            "y": -0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-blue-2",
+            "color": "blue",
+            "x": -0.9144,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-blue-3",
+            "color": "blue",
+            "x": -0.9144,
+            "y": 0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-blue-4",
+            "color": "blue",
+            "x": -0.762,
+            "y": -0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-blue-5",
+            "color": "blue",
+            "x": -0.4572,
+            "y": -0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-blue-6",
+            "color": "blue",
+            "x": -0.4572,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-blue-7",
+            "color": "blue",
+            "x": -0.4572,
+            "y": 0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-blue-8",
+            "color": "blue",
+            "x": 0,
+            "y": 0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-1",
+            "color": "red",
+            "x": 0.9144,
+            "y": -0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-2",
+            "color": "red",
+            "x": 0.9144,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-3",
+            "color": "red",
+            "x": 0.9144,
+            "y": 0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-4",
+            "color": "red",
+            "x": 0.762,
+            "y": 0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-5",
+            "color": "red",
+            "x": 0.4572,
+            "y": -0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-6",
+            "color": "red",
+            "x": 0.4572,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-7",
+            "color": "red",
+            "x": 0.4572,
+            "y": 0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-8",
+            "color": "red",
+            "x": 0,
+            "y": -0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-yellow-1",
+            "color": "yellow",
+            "x": -0.15239999999999998,
+            "y": -0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-yellow-2",
+            "color": "yellow",
+            "x": -0.15239999999999998,
+            "y": 0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-yellow-3",
+            "color": "yellow",
+            "x": 0.15239999999999998,
+            "y": -0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-yellow-4",
+            "color": "yellow",
+            "x": 0.15239999999999998,
+            "y": 0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "preload-red",
+            "color": "yellow",
+            "x": 1.6077921388315058e-17,
+            "y": 0.3973276175055676,
+            "z": 0.04191000000000005,
+            "yawDeg": -90
+          },
+          {
+            "id": "load-red-1",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.83312,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-2",
+            "color": "blue",
+            "x": 1.4223999999999999,
+            "y": 0.83312,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-3",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.73914,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-4",
+            "color": "blue",
+            "x": 1.4223999999999999,
+            "y": 0.73914,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-5",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.64516,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-6",
+            "color": "blue",
+            "x": 1.4223999999999999,
+            "y": 0.64516,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-7",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.55118,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-8",
+            "color": "blue",
+            "x": 1.4223999999999999,
+            "y": 0.55118,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          }
+        ],
+        "bagPositions": [
+          {
+            "id": "skills-blue-1",
+            "pos": [
+              -0.9143999996850362,
+              -0.3047999999999975,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "skills-blue-2",
+            "pos": [
+              -0.914399999681836,
+              -6.346673879901545e-17,
+              0.013948052477145529
+            ]
+          },
+          {
+            "id": "skills-blue-3",
+            "pos": [
+              -0.9144000003184458,
+              0.30479999999999996,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "skills-blue-4",
+            "pos": [
+              -0.7619999996818845,
+              -0.7619999999999947,
+              0.01394805247714553
+            ]
+          },
+          {
+            "id": "skills-blue-5",
+            "pos": [
+              -0.45719999968078406,
+              -0.762,
+              0.01394805247714553
+            ]
+          },
+          {
+            "id": "skills-blue-6",
+            "pos": [
+              -0.45719999967792124,
+              1.3693870834478275e-15,
+              0.013948052477145536
+            ]
+          },
+          {
+            "id": "skills-blue-7",
+            "pos": [
+              -0.45719999968195746,
+              0.7620000000000017,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "skills-blue-8",
+            "pos": [
+              3.222149882672029e-10,
+              0.15239999999999881,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "skills-red-1",
+            "pos": [
+              0.9144000003149638,
+              -0.3047999999999975,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "skills-red-2",
+            "pos": [
+              0.9144000003194966,
+              -2.9441699936634084e-15,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "skills-red-3",
+            "pos": [
+              0.9144000003182892,
+              0.30479999999999996,
+              0.013948052477145529
+            ]
+          },
+          {
+            "id": "skills-red-4",
+            "pos": [
+              0.7620000003184902,
+              0.762,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "skills-red-5",
+            "pos": [
+              0.4572000003187176,
+              -0.762,
+              0.01394805247714553
+            ]
+          },
+          {
+            "id": "skills-red-6",
+            "pos": [
+              0.4571999996810081,
+              3.393478441692603e-15,
+              0.013948052477145537
+            ]
+          },
+          {
+            "id": "skills-red-7",
+            "pos": [
+              0.4571999996786602,
+              0.7619999999999973,
+              0.013948052477145536
+            ]
+          },
+          {
+            "id": "skills-red-8",
+            "pos": [
+              3.211990945544489e-10,
+              -0.15240000000000525,
+              0.01394805247714553
+            ]
+          },
+          {
+            "id": "skills-yellow-1",
+            "pos": [
+              -0.1524000003199267,
+              -0.15239999999999998,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "skills-yellow-2",
+            "pos": [
+              -0.15240000032046022,
+              0.15240000000000248,
+              0.013948052477145529
+            ]
+          },
+          {
+            "id": "skills-yellow-3",
+            "pos": [
+              0.15240000031866133,
+              -0.1524000000000005,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "skills-yellow-4",
+            "pos": [
+              0.1523999996807596,
+              0.15239999999999998,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "preload-red",
+            "pos": [
+              0.0001390225195751438,
+              0.3904034837116099,
+              0.029375857629222638
+            ]
+          },
+          {
+            "id": "load-red-1",
+            "pos": [
+              1.3207999999999998,
+              0.8331199996796739,
+              0.09014805247714555
+            ]
+          },
+          {
+            "id": "load-red-2",
+            "pos": [
+              1.4223999999999999,
+              0.8331199996786719,
+              0.09014805247714552
+            ]
+          },
+          {
+            "id": "load-red-3",
+            "pos": [
+              1.3208000000000073,
+              0.7391399996833115,
+              0.09014805247714557
+            ]
+          },
+          {
+            "id": "load-red-4",
+            "pos": [
+              1.4223999999999999,
+              0.7391400003161125,
+              0.09014805247714557
+            ]
+          },
+          {
+            "id": "load-red-5",
+            "pos": [
+              1.3207999999999998,
+              0.6451599996789884,
+              0.09014805247714551
+            ]
+          },
+          {
+            "id": "load-red-6",
+            "pos": [
+              1.4223999999999999,
+              0.645159999683935,
+              0.09014805247714551
+            ]
+          },
+          {
+            "id": "load-red-7",
+            "pos": [
+              1.3208000000000026,
+              0.5511799996795251,
+              0.09014805247714552
+            ]
+          },
+          {
+            "id": "load-red-8",
+            "pos": [
+              1.4223999999999999,
+              0.5511800003185157,
+              0.09014805247714555
+            ]
+          }
+        ],
+        "touching": [
+          "preload-red"
+        ]
+      },
+      "carried": {
+        "setup": {
+          "mode": "driving-skills",
+          "robots": [
+            {
+              "team": "red",
+              "robot": "sixbar",
+              "driver": "player1"
+            }
+          ],
+          "loader": "manual",
+          "stopTimeOptIn": false
+        },
+        "phase": "running",
+        "elapsed": 31.100000000000307,
+        "paused": false,
+        "pose": {
+          "x": 0.1683955092624785,
+          "y": 0.6217003491927492,
+          "heading": -1.6296461331938648,
+          "speed": 0.00004363215311318067,
+          "spin": -0.0000016139551578349354
+        },
+        "arm": 0.6697562381403547,
+        "score": {
+          "total": 0,
+          "byKind": {
+            "floor": 0,
+            "L1": 0,
+            "L2": 0,
+            "L3": 0,
+            "L4": 0
+          },
+          "perBag": {
+            "skills-blue-1": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-blue-2": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-blue-3": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-blue-4": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-blue-5": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-blue-6": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-blue-7": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-blue-8": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-1": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-2": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-3": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-4": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-5": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-6": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-7": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-8": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-yellow-1": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-yellow-2": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-yellow-3": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-yellow-4": {
+              "goal": null,
+              "points": 0
+            },
+            "preload-red": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-1": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-2": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-3": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-4": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-5": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-6": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-7": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-8": {
+              "goal": null,
+              "points": 0
+            }
+          }
+        },
+        "spawnBags": [
+          {
+            "id": "skills-blue-1",
+            "color": "blue",
+            "x": -0.9144,
+            "y": -0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-blue-2",
+            "color": "blue",
+            "x": -0.9144,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-blue-3",
+            "color": "blue",
+            "x": -0.9144,
+            "y": 0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-blue-4",
+            "color": "blue",
+            "x": -0.762,
+            "y": -0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-blue-5",
+            "color": "blue",
+            "x": -0.4572,
+            "y": -0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-blue-6",
+            "color": "blue",
+            "x": -0.4572,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-blue-7",
+            "color": "blue",
+            "x": -0.4572,
+            "y": 0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-blue-8",
+            "color": "blue",
+            "x": 0,
+            "y": 0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-1",
+            "color": "red",
+            "x": 0.9144,
+            "y": -0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-2",
+            "color": "red",
+            "x": 0.9144,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-3",
+            "color": "red",
+            "x": 0.9144,
+            "y": 0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-4",
+            "color": "red",
+            "x": 0.762,
+            "y": 0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-5",
+            "color": "red",
+            "x": 0.4572,
+            "y": -0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-6",
+            "color": "red",
+            "x": 0.4572,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-7",
+            "color": "red",
+            "x": 0.4572,
+            "y": 0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-8",
+            "color": "red",
+            "x": 0,
+            "y": -0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-yellow-1",
+            "color": "yellow",
+            "x": -0.15239999999999998,
+            "y": -0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-yellow-2",
+            "color": "yellow",
+            "x": -0.15239999999999998,
+            "y": 0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-yellow-3",
+            "color": "yellow",
+            "x": 0.15239999999999998,
+            "y": -0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-yellow-4",
+            "color": "yellow",
+            "x": 0.15239999999999998,
+            "y": 0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "preload-red",
+            "color": "yellow",
+            "x": 1.6077921388315058e-17,
+            "y": 0.3973276175055676,
+            "z": 0.04191000000000005,
+            "yawDeg": -90
+          },
+          {
+            "id": "load-red-1",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.83312,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-2",
+            "color": "blue",
+            "x": 1.4223999999999999,
+            "y": 0.83312,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-3",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.73914,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-4",
+            "color": "blue",
+            "x": 1.4223999999999999,
+            "y": 0.73914,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-5",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.64516,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-6",
+            "color": "blue",
+            "x": 1.4223999999999999,
+            "y": 0.64516,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-7",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.55118,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-8",
+            "color": "blue",
+            "x": 1.4223999999999999,
+            "y": 0.55118,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          }
+        ],
+        "bagPositions": [
+          {
+            "id": "skills-blue-1",
+            "pos": [
+              -0.9143999956080837,
+              -0.3047999999999975,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "skills-blue-2",
+            "pos": [
+              -0.914399995605787,
+              -6.77308727538538e-17,
+              0.013948052477145529
+            ]
+          },
+          {
+            "id": "skills-blue-3",
+            "pos": [
+              -0.9144000043964209,
+              0.30479999999999996,
+              0.013948052477145536
+            ]
+          },
+          {
+            "id": "skills-blue-4",
+            "pos": [
+              -0.7619999956049999,
+              -0.7619999999999947,
+              0.01394805247714553
+            ]
+          },
+          {
+            "id": "skills-blue-5",
+            "pos": [
+              -0.4571999956044949,
+              -0.762,
+              0.01394805247714553
+            ]
+          },
+          {
+            "id": "skills-blue-6",
+            "pos": [
+              -0.4571999956021441,
+              1.4003333893251936e-15,
+              0.013948052477145537
+            ]
+          },
+          {
+            "id": "skills-blue-7",
+            "pos": [
+              -0.4571999956064535,
+              0.7620000000000017,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "skills-blue-8",
+            "pos": [
+              -0.05789418397186584,
+              0.06566084569393706,
+              0.013948052477145555
+            ]
+          },
+          {
+            "id": "skills-red-1",
+            "pos": [
+              0.9144000043919163,
+              -0.3047999999999975,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "skills-red-2",
+            "pos": [
+              0.9144000043964058,
+              -2.9509982252475642e-15,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "skills-red-3",
+            "pos": [
+              0.9144000043945066,
+              0.30479999999999996,
+              0.013948052477145529
+            ]
+          },
+          {
+            "id": "skills-red-4",
+            "pos": [
+              0.7620000043951876,
+              0.762,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "skills-red-5",
+            "pos": [
+              0.4572000043945175,
+              -0.762,
+              0.013948052477145536
+            ]
+          },
+          {
+            "id": "skills-red-6",
+            "pos": [
+              0.4571999956061731,
+              3.3913970720408612e-15,
+              0.013948052477145536
+            ]
+          },
+          {
+            "id": "skills-red-7",
+            "pos": [
+              0.5266316288140801,
+              0.8225432506642425,
+              0.013948052477145548
+            ]
+          },
+          {
+            "id": "skills-red-8",
+            "pos": [
+              4.39718366996814e-9,
+              -0.15240000000000525,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "skills-yellow-1",
+            "pos": [
+              -0.15240000439626739,
+              -0.15239999999999998,
+              0.013948052477145537
+            ]
+          },
+          {
+            "id": "skills-yellow-2",
+            "pos": [
+              -0.15240000439590784,
+              0.15240000000000248,
+              0.013948052477145529
+            ]
+          },
+          {
+            "id": "skills-yellow-3",
+            "pos": [
+              0.15240000439495657,
+              -0.1524000000000005,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "skills-yellow-4",
+            "pos": [
+              0.17594966681655252,
+              0.2963617020316916,
+              0.3513620567447937
+            ]
+          },
+          {
+            "id": "preload-red",
+            "pos": [
+              0.00958423263718637,
+              0.14077670350074553,
+              0.013948052477145556
+            ]
+          },
+          {
+            "id": "load-red-1",
+            "pos": [
+              1.3207999999999998,
+              0.8331199956014994,
+              0.09014805247714555
+            ]
+          },
+          {
+            "id": "load-red-2",
+            "pos": [
+              1.4223999999999999,
+              0.8331199956042121,
+              0.0901480524771456
+            ]
+          },
+          {
+            "id": "load-red-3",
+            "pos": [
+              1.3208000000000073,
+              0.7391399956063737,
+              0.09014805247714551
+            ]
+          },
+          {
+            "id": "load-red-4",
+            "pos": [
+              1.4223999999999999,
+              0.7391400043939697,
+              0.09014805247714551
+            ]
+          },
+          {
+            "id": "load-red-5",
+            "pos": [
+              1.3207999999999998,
+              0.6451599956021337,
+              0.09014805247714552
+            ]
+          },
+          {
+            "id": "load-red-6",
+            "pos": [
+              1.4223999999999999,
+              0.6451599956068086,
+              0.09014805247714552
+            ]
+          },
+          {
+            "id": "load-red-7",
+            "pos": [
+              1.3208000000000026,
+              0.5511799956024,
+              0.0901480524771455
+            ]
+          },
+          {
+            "id": "load-red-8",
+            "pos": [
+              1.4223999999999999,
+              0.5511800043951643,
+              0.09014805247714554
+            ]
+          }
+        ],
+        "touching": [
+          "skills-yellow-4"
+        ]
+      },
+      "scored": {
+        "setup": {
+          "mode": "driving-skills",
+          "robots": [
+            {
+              "team": "red",
+              "robot": "sixbar",
+              "driver": "player1"
+            }
+          ],
+          "loader": "manual",
+          "stopTimeOptIn": false
+        },
+        "phase": "running",
+        "elapsed": 51.099999999999234,
+        "paused": false,
+        "pose": {
+          "x": 0.31017912213015075,
+          "y": 0.4566690920342787,
+          "heading": -1.5630604121392166,
+          "speed": 1.7601209856501818e-12,
+          "spin": 1.9834336267347373e-13
+        },
+        "arm": 1.4119089765835742,
+        "score": {
+          "total": 16,
+          "byKind": {
+            "floor": 0,
+            "L1": 0,
+            "L2": 0,
+            "L3": 0,
+            "L4": 16
+          },
+          "perBag": {
+            "skills-blue-1": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-blue-2": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-blue-3": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-blue-4": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-blue-5": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-blue-6": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-blue-7": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-blue-8": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-1": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-2": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-3": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-4": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-5": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-6": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-7": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-8": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-yellow-1": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-yellow-2": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-yellow-3": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-yellow-4": {
+              "goal": "L4-a",
+              "points": 16
+            },
+            "preload-red": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-1": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-2": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-3": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-4": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-5": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-6": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-7": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-8": {
+              "goal": null,
+              "points": 0
+            }
+          }
+        },
+        "spawnBags": [
+          {
+            "id": "skills-blue-1",
+            "color": "blue",
+            "x": -0.9144,
+            "y": -0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-blue-2",
+            "color": "blue",
+            "x": -0.9144,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-blue-3",
+            "color": "blue",
+            "x": -0.9144,
+            "y": 0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-blue-4",
+            "color": "blue",
+            "x": -0.762,
+            "y": -0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-blue-5",
+            "color": "blue",
+            "x": -0.4572,
+            "y": -0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-blue-6",
+            "color": "blue",
+            "x": -0.4572,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-blue-7",
+            "color": "blue",
+            "x": -0.4572,
+            "y": 0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-blue-8",
+            "color": "blue",
+            "x": 0,
+            "y": 0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-1",
+            "color": "red",
+            "x": 0.9144,
+            "y": -0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-2",
+            "color": "red",
+            "x": 0.9144,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-3",
+            "color": "red",
+            "x": 0.9144,
+            "y": 0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-4",
+            "color": "red",
+            "x": 0.762,
+            "y": 0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-5",
+            "color": "red",
+            "x": 0.4572,
+            "y": -0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-6",
+            "color": "red",
+            "x": 0.4572,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-7",
+            "color": "red",
+            "x": 0.4572,
+            "y": 0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-8",
+            "color": "red",
+            "x": 0,
+            "y": -0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-yellow-1",
+            "color": "yellow",
+            "x": -0.15239999999999998,
+            "y": -0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-yellow-2",
+            "color": "yellow",
+            "x": -0.15239999999999998,
+            "y": 0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-yellow-3",
+            "color": "yellow",
+            "x": 0.15239999999999998,
+            "y": -0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-yellow-4",
+            "color": "yellow",
+            "x": 0.15239999999999998,
+            "y": 0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "preload-red",
+            "color": "yellow",
+            "x": 1.6077921388315058e-17,
+            "y": 0.3973276175055676,
+            "z": 0.04191000000000005,
+            "yawDeg": -90
+          },
+          {
+            "id": "load-red-1",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.83312,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-2",
+            "color": "blue",
+            "x": 1.4223999999999999,
+            "y": 0.83312,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-3",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.73914,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-4",
+            "color": "blue",
+            "x": 1.4223999999999999,
+            "y": 0.73914,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-5",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.64516,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-6",
+            "color": "blue",
+            "x": 1.4223999999999999,
+            "y": 0.64516,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-7",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.55118,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-8",
+            "color": "blue",
+            "x": 1.4223999999999999,
+            "y": 0.55118,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          }
+        ],
+        "bagPositions": [
+          {
+            "id": "skills-blue-1",
+            "pos": [
+              -0.9143999929748439,
+              -0.3047999999999975,
+              0.013948052477145529
+            ]
+          },
+          {
+            "id": "skills-blue-2",
+            "pos": [
+              -0.9143999929714649,
+              -1.3989693181569304e-16,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "skills-blue-3",
+            "pos": [
+              -0.9144000070321876,
+              0.30479999999999996,
+              0.013948052477145536
+            ]
+          },
+          {
+            "id": "skills-blue-4",
+            "pos": [
+              -0.7619999929699254,
+              -0.7619999999999947,
+              0.013948052477145537
+            ]
+          },
+          {
+            "id": "skills-blue-5",
+            "pos": [
+              -0.45719999297288255,
+              -0.762,
+              0.01394805247714553
+            ]
+          },
+          {
+            "id": "skills-blue-6",
+            "pos": [
+              -0.45719999297051483,
+              1.397955519641025e-15,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "skills-blue-7",
+            "pos": [
+              -0.4571999929721725,
+              0.7620000000000017,
+              0.013948052477145536
+            ]
+          },
+          {
+            "id": "skills-blue-8",
+            "pos": [
+              -0.05789418659529932,
+              0.06566084549326581,
+              0.013948052477145555
+            ]
+          },
+          {
+            "id": "skills-red-1",
+            "pos": [
+              0.9144000070251561,
+              -0.3047999999999975,
+              0.013948052477145529
+            ]
+          },
+          {
+            "id": "skills-red-2",
+            "pos": [
+              0.9144000070319259,
+              -2.8887423553030867e-15,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "skills-red-3",
+            "pos": [
+              0.9144000070292145,
+              0.30479999999999996,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "skills-red-4",
+            "pos": [
+              0.7620000070307013,
+              0.762,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "skills-red-5",
+            "pos": [
+              0.4572000070266073,
+              -0.762,
+              0.013948052477145536
+            ]
+          },
+          {
+            "id": "skills-red-6",
+            "pos": [
+              0.45719999297124203,
+              3.212618347550966e-15,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "skills-red-7",
+            "pos": [
+              0.35574330430981665,
+              0.28690411805570987,
+              0.013948052807485664
+            ]
+          },
+          {
+            "id": "skills-red-8",
+            "pos": [
+              7.030593620500043e-9,
+              -0.15240000000000525,
+              0.013948052477145536
+            ]
+          },
+          {
+            "id": "skills-yellow-1",
+            "pos": [
+              -0.15240000703004816,
+              -0.15239999999999998,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "skills-yellow-2",
+            "pos": [
+              -0.15240000703035503,
+              0.15240000000000248,
+              0.013948052477145536
+            ]
+          },
+          {
+            "id": "skills-yellow-3",
+            "pos": [
+              0.15240000702745168,
+              -0.1524000000000005,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "skills-yellow-4",
+            "pos": [
+              0.34066082029930805,
+              0.13305271523505877,
+              0.6235395053968144
+            ]
+          },
+          {
+            "id": "preload-red",
+            "pos": [
+              0.00958423516473148,
+              0.14077670423648783,
+              0.013948052477145562
+            ]
+          },
+          {
+            "id": "load-red-1",
+            "pos": [
+              1.3207999999999998,
+              0.8331199929681051,
+              0.09014805247714552
+            ]
+          },
+          {
+            "id": "load-red-2",
+            "pos": [
+              1.4223999999999999,
+              0.8331199929701497,
+              0.09014805247714554
+            ]
+          },
+          {
+            "id": "load-red-3",
+            "pos": [
+              1.3208000000000073,
+              0.7391399929747982,
+              0.0901480524771455
+            ]
+          },
+          {
+            "id": "load-red-4",
+            "pos": [
+              1.4223999999999999,
+              0.7391400070284772,
+              0.09014805247714554
+            ]
+          },
+          {
+            "id": "load-red-5",
+            "pos": [
+              1.3207999999999998,
+              0.6451599929700996,
+              0.09014805247714547
+            ]
+          },
+          {
+            "id": "load-red-6",
+            "pos": [
+              1.4223999999999999,
+              0.6451599929731853,
+              0.0901480524771455
+            ]
+          },
+          {
+            "id": "load-red-7",
+            "pos": [
+              1.3208000000000026,
+              0.5511799929700716,
+              0.0901480524771456
+            ]
+          },
+          {
+            "id": "load-red-8",
+            "pos": [
+              1.4223999999999999,
+              0.5511800070290388,
+              0.09014805247714552
+            ]
+          }
+        ],
+        "touching": []
+      },
+      "ended": {
+        "setup": {
+          "mode": "driving-skills",
+          "robots": [
+            {
+              "team": "red",
+              "robot": "sixbar",
+              "driver": "player1"
+            }
+          ],
+          "loader": "manual",
+          "stopTimeOptIn": false
+        },
+        "phase": "ended",
+        "elapsed": 60.049999999998725,
+        "paused": false,
+        "pose": {
+          "x": 0.3101791221301938,
+          "y": 0.4566690920372315,
+          "heading": -1.5630604121389393,
+          "speed": 4.120503113617131e-12,
+          "spin": -5.8893796304240864e-15
+        },
+        "arm": 1.4119089765830826,
+        "score": {
+          "total": 16,
+          "byKind": {
+            "floor": 0,
+            "L1": 0,
+            "L2": 0,
+            "L3": 0,
+            "L4": 16
+          },
+          "perBag": {
+            "skills-blue-1": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-blue-2": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-blue-3": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-blue-4": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-blue-5": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-blue-6": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-blue-7": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-blue-8": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-1": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-2": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-3": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-4": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-5": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-6": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-7": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-8": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-yellow-1": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-yellow-2": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-yellow-3": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-yellow-4": {
+              "goal": "L4-a",
+              "points": 16
+            },
+            "preload-red": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-1": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-2": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-3": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-4": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-5": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-6": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-7": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-8": {
+              "goal": null,
+              "points": 0
+            }
+          }
+        },
+        "spawnBags": [
+          {
+            "id": "skills-blue-1",
+            "color": "blue",
+            "x": -0.9144,
+            "y": -0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-blue-2",
+            "color": "blue",
+            "x": -0.9144,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-blue-3",
+            "color": "blue",
+            "x": -0.9144,
+            "y": 0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-blue-4",
+            "color": "blue",
+            "x": -0.762,
+            "y": -0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-blue-5",
+            "color": "blue",
+            "x": -0.4572,
+            "y": -0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-blue-6",
+            "color": "blue",
+            "x": -0.4572,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-blue-7",
+            "color": "blue",
+            "x": -0.4572,
+            "y": 0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-blue-8",
+            "color": "blue",
+            "x": 0,
+            "y": 0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-1",
+            "color": "red",
+            "x": 0.9144,
+            "y": -0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-2",
+            "color": "red",
+            "x": 0.9144,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-3",
+            "color": "red",
+            "x": 0.9144,
+            "y": 0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-4",
+            "color": "red",
+            "x": 0.762,
+            "y": 0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-5",
+            "color": "red",
+            "x": 0.4572,
+            "y": -0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-6",
+            "color": "red",
+            "x": 0.4572,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-7",
+            "color": "red",
+            "x": 0.4572,
+            "y": 0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-8",
+            "color": "red",
+            "x": 0,
+            "y": -0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-yellow-1",
+            "color": "yellow",
+            "x": -0.15239999999999998,
+            "y": -0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-yellow-2",
+            "color": "yellow",
+            "x": -0.15239999999999998,
+            "y": 0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-yellow-3",
+            "color": "yellow",
+            "x": 0.15239999999999998,
+            "y": -0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-yellow-4",
+            "color": "yellow",
+            "x": 0.15239999999999998,
+            "y": 0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "preload-red",
+            "color": "yellow",
+            "x": 1.6077921388315058e-17,
+            "y": 0.3973276175055676,
+            "z": 0.04191000000000005,
+            "yawDeg": -90
+          },
+          {
+            "id": "load-red-1",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.83312,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-2",
+            "color": "blue",
+            "x": 1.4223999999999999,
+            "y": 0.83312,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-3",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.73914,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-4",
+            "color": "blue",
+            "x": 1.4223999999999999,
+            "y": 0.73914,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-5",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.64516,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-6",
+            "color": "blue",
+            "x": 1.4223999999999999,
+            "y": 0.64516,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-7",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.55118,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-8",
+            "color": "blue",
+            "x": 1.4223999999999999,
+            "y": 0.55118,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          }
+        ],
+        "bagPositions": [
+          {
+            "id": "skills-blue-1",
+            "pos": [
+              -0.9143999917039767,
+              -0.3047999999999975,
+              0.013948052477145529
+            ]
+          },
+          {
+            "id": "skills-blue-2",
+            "pos": [
+              -0.9143999917005844,
+              -1.3672577828302055e-16,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "skills-blue-3",
+            "pos": [
+              -0.9144000083014964,
+              0.30479999999999996,
+              0.01394805247714552
+            ]
+          },
+          {
+            "id": "skills-blue-4",
+            "pos": [
+              -0.7619999916994917,
+              -0.7619999999999947,
+              0.013948052477145537
+            ]
+          },
+          {
+            "id": "skills-blue-5",
+            "pos": [
+              -0.45719999170102116,
+              -0.762,
+              0.01394805247714553
+            ]
+          },
+          {
+            "id": "skills-blue-6",
+            "pos": [
+              -0.45719999170099246,
+              1.4029861815648323e-15,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "skills-blue-7",
+            "pos": [
+              -0.4571999916995692,
+              0.7620000000000017,
+              0.013948052477145536
+            ]
+          },
+          {
+            "id": "skills-blue-8",
+            "pos": [
+              -0.0578941878627598,
+              0.06566084539631546,
+              0.013948052477145544
+            ]
+          },
+          {
+            "id": "skills-red-1",
+            "pos": [
+              0.9144000082960233,
+              -0.3047999999999975,
+              0.013948052477145529
+            ]
+          },
+          {
+            "id": "skills-red-2",
+            "pos": [
+              0.9144000083021994,
+              -2.8824719047643954e-15,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "skills-red-3",
+            "pos": [
+              0.9144000083000846,
+              0.30479999999999996,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "skills-red-4",
+            "pos": [
+              0.7620000082998726,
+              0.762,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "skills-red-5",
+            "pos": [
+              0.4572000082974167,
+              -0.762,
+              0.013948052477145536
+            ]
+          },
+          {
+            "id": "skills-red-6",
+            "pos": [
+              0.45719999170020026,
+              3.2099851283341293e-15,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "skills-red-7",
+            "pos": [
+              0.35574598104177907,
+              0.2869046076343379,
+              0.013948052559134509
+            ]
+          },
+          {
+            "id": "skills-red-8",
+            "pos": [
+              8.302101041549694e-9,
+              -0.15240000000000525,
+              0.013948052477145536
+            ]
+          },
+          {
+            "id": "skills-yellow-1",
+            "pos": [
+              -0.15240000830177416,
+              -0.15239999999999998,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "skills-yellow-2",
+            "pos": [
+              -0.15240000830135572,
+              0.15240000000000248,
+              0.013948052477145536
+            ]
+          },
+          {
+            "id": "skills-yellow-3",
+            "pos": [
+              0.15240000830052605,
+              -0.1524000000000005,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "skills-yellow-4",
+            "pos": [
+              0.34066075542689495,
+              0.13305280963477448,
+              0.6235395053777236
+            ]
+          },
+          {
+            "id": "preload-red",
+            "pos": [
+              0.00958423638523629,
+              0.14077670459176334,
+              0.013948052477145593
+            ]
+          },
+          {
+            "id": "load-red-1",
+            "pos": [
+              1.3207999999999998,
+              0.833119991696858,
+              0.09014805247714552
+            ]
+          },
+          {
+            "id": "load-red-2",
+            "pos": [
+              1.4223999999999999,
+              0.8331199916992083,
+              0.09014805247714552
+            ]
+          },
+          {
+            "id": "load-red-3",
+            "pos": [
+              1.3208000000000073,
+              0.7391399917041717,
+              0.09014805247714552
+            ]
+          },
+          {
+            "id": "load-red-4",
+            "pos": [
+              1.4223999999999999,
+              0.7391400082975412,
+              0.09014805247714554
+            ]
+          },
+          {
+            "id": "load-red-5",
+            "pos": [
+              1.3207999999999998,
+              0.6451599917006801,
+              0.09014805247714558
+            ]
+          },
+          {
+            "id": "load-red-6",
+            "pos": [
+              1.4223999999999999,
+              0.6451599916997581,
+              0.09014805247714555
+            ]
+          },
+          {
+            "id": "load-red-7",
+            "pos": [
+              1.3208000000000026,
+              0.5511799916977024,
+              0.09014805247714552
+            ]
+          },
+          {
+            "id": "load-red-8",
+            "pos": [
+              1.4223999999999999,
+              0.5511800082995922,
+              0.09014805247714555
+            ]
+          }
+        ],
+        "touching": []
+      },
+      "reset": {
+        "setup": {
+          "mode": "driving-skills",
+          "robots": [
+            {
+              "team": "red",
+              "robot": "sixbar",
+              "driver": "player1"
+            }
+          ],
+          "loader": "manual",
+          "stopTimeOptIn": false
+        },
+        "phase": "running",
+        "elapsed": 0.15000000000000002,
+        "paused": false,
+        "pose": {
+          "x": 3.233957033994685e-7,
+          "y": 0.6600639244696026,
+          "heading": -1.5707934422957797,
+          "speed": 0.000008590608962872391,
+          "spin": -2.9959634645252136e-7
+        },
+        "arm": -0.0003975489518733546,
+        "score": {
+          "total": 0,
+          "byKind": {
+            "floor": 0,
+            "L1": 0,
+            "L2": 0,
+            "L3": 0,
+            "L4": 0
+          },
+          "perBag": {
+            "skills-blue-1": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-blue-2": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-blue-3": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-blue-4": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-blue-5": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-blue-6": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-blue-7": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-blue-8": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-1": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-2": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-3": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-4": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-5": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-6": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-7": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-red-8": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-yellow-1": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-yellow-2": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-yellow-3": {
+              "goal": null,
+              "points": 0
+            },
+            "skills-yellow-4": {
+              "goal": null,
+              "points": 0
+            },
+            "preload-red": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-1": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-2": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-3": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-4": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-5": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-6": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-7": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-8": {
+              "goal": null,
+              "points": 0
+            }
+          }
+        },
+        "spawnBags": [
+          {
+            "id": "skills-blue-1",
+            "color": "blue",
+            "x": -0.9144,
+            "y": -0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-blue-2",
+            "color": "blue",
+            "x": -0.9144,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-blue-3",
+            "color": "blue",
+            "x": -0.9144,
+            "y": 0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-blue-4",
+            "color": "blue",
+            "x": -0.762,
+            "y": -0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-blue-5",
+            "color": "blue",
+            "x": -0.4572,
+            "y": -0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-blue-6",
+            "color": "blue",
+            "x": -0.4572,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-blue-7",
+            "color": "blue",
+            "x": -0.4572,
+            "y": 0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-blue-8",
+            "color": "blue",
+            "x": 0,
+            "y": 0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-1",
+            "color": "red",
+            "x": 0.9144,
+            "y": -0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-2",
+            "color": "red",
+            "x": 0.9144,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-3",
+            "color": "red",
+            "x": 0.9144,
+            "y": 0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-4",
+            "color": "red",
+            "x": 0.762,
+            "y": 0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-5",
+            "color": "red",
+            "x": 0.4572,
+            "y": -0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-6",
+            "color": "red",
+            "x": 0.4572,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-7",
+            "color": "red",
+            "x": 0.4572,
+            "y": 0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-red-8",
+            "color": "red",
+            "x": 0,
+            "y": -0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-yellow-1",
+            "color": "yellow",
+            "x": -0.15239999999999998,
+            "y": -0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-yellow-2",
+            "color": "yellow",
+            "x": -0.15239999999999998,
+            "y": 0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-yellow-3",
+            "color": "yellow",
+            "x": 0.15239999999999998,
+            "y": -0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "skills-yellow-4",
+            "color": "yellow",
+            "x": 0.15239999999999998,
+            "y": 0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "preload-red",
+            "color": "yellow",
+            "x": 1.6077921388315058e-17,
+            "y": 0.3973276175055676,
+            "z": 0.04191000000000005,
+            "yawDeg": -90
+          },
+          {
+            "id": "load-red-1",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.83312,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-2",
+            "color": "blue",
+            "x": 1.4223999999999999,
+            "y": 0.83312,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-3",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.73914,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-4",
+            "color": "blue",
+            "x": 1.4223999999999999,
+            "y": 0.73914,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-5",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.64516,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-6",
+            "color": "blue",
+            "x": 1.4223999999999999,
+            "y": 0.64516,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-7",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.55118,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-8",
+            "color": "blue",
+            "x": 1.4223999999999999,
+            "y": 0.55118,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          }
+        ],
+        "bagPositions": [
+          {
+            "id": "skills-blue-1",
+            "pos": [
+              -0.9143999996850362,
+              -0.3047999999999975,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "skills-blue-2",
+            "pos": [
+              -0.914399999681836,
+              -6.346673879901545e-17,
+              0.013948052477145529
+            ]
+          },
+          {
+            "id": "skills-blue-3",
+            "pos": [
+              -0.9144000003184458,
+              0.30479999999999996,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "skills-blue-4",
+            "pos": [
+              -0.7619999996818845,
+              -0.7619999999999947,
+              0.01394805247714553
+            ]
+          },
+          {
+            "id": "skills-blue-5",
+            "pos": [
+              -0.45719999968078406,
+              -0.762,
+              0.01394805247714553
+            ]
+          },
+          {
+            "id": "skills-blue-6",
+            "pos": [
+              -0.45719999967792124,
+              1.3693870834478275e-15,
+              0.013948052477145536
+            ]
+          },
+          {
+            "id": "skills-blue-7",
+            "pos": [
+              -0.45719999968195746,
+              0.7620000000000017,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "skills-blue-8",
+            "pos": [
+              3.222149882672029e-10,
+              0.15239999999999881,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "skills-red-1",
+            "pos": [
+              0.9144000003149638,
+              -0.3047999999999975,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "skills-red-2",
+            "pos": [
+              0.9144000003194966,
+              -2.9441699936634084e-15,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "skills-red-3",
+            "pos": [
+              0.9144000003182892,
+              0.30479999999999996,
+              0.013948052477145529
+            ]
+          },
+          {
+            "id": "skills-red-4",
+            "pos": [
+              0.7620000003184902,
+              0.762,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "skills-red-5",
+            "pos": [
+              0.4572000003187176,
+              -0.762,
+              0.01394805247714553
+            ]
+          },
+          {
+            "id": "skills-red-6",
+            "pos": [
+              0.4571999996810081,
+              3.393478441692603e-15,
+              0.013948052477145537
+            ]
+          },
+          {
+            "id": "skills-red-7",
+            "pos": [
+              0.4571999996786602,
+              0.7619999999999973,
+              0.013948052477145536
+            ]
+          },
+          {
+            "id": "skills-red-8",
+            "pos": [
+              3.211990945544489e-10,
+              -0.15240000000000525,
+              0.01394805247714553
+            ]
+          },
+          {
+            "id": "skills-yellow-1",
+            "pos": [
+              -0.1524000003199267,
+              -0.15239999999999998,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "skills-yellow-2",
+            "pos": [
+              -0.15240000032046022,
+              0.15240000000000248,
+              0.013948052477145529
+            ]
+          },
+          {
+            "id": "skills-yellow-3",
+            "pos": [
+              0.15240000031866133,
+              -0.1524000000000005,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "skills-yellow-4",
+            "pos": [
+              0.1523999996807596,
+              0.15239999999999998,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "preload-red",
+            "pos": [
+              0.0001390225195751438,
+              0.3904034837116099,
+              0.029375857629222638
+            ]
+          },
+          {
+            "id": "load-red-1",
+            "pos": [
+              1.3207999999999998,
+              0.8331199996796739,
+              0.09014805247714555
+            ]
+          },
+          {
+            "id": "load-red-2",
+            "pos": [
+              1.4223999999999999,
+              0.8331199996786719,
+              0.09014805247714552
+            ]
+          },
+          {
+            "id": "load-red-3",
+            "pos": [
+              1.3208000000000073,
+              0.7391399996833115,
+              0.09014805247714557
+            ]
+          },
+          {
+            "id": "load-red-4",
+            "pos": [
+              1.4223999999999999,
+              0.7391400003161125,
+              0.09014805247714557
+            ]
+          },
+          {
+            "id": "load-red-5",
+            "pos": [
+              1.3207999999999998,
+              0.6451599996789884,
+              0.09014805247714551
+            ]
+          },
+          {
+            "id": "load-red-6",
+            "pos": [
+              1.4223999999999999,
+              0.645159999683935,
+              0.09014805247714551
+            ]
+          },
+          {
+            "id": "load-red-7",
+            "pos": [
+              1.3208000000000026,
+              0.5511799996795251,
+              0.09014805247714552
+            ]
+          },
+          {
+            "id": "load-red-8",
+            "pos": [
+              1.4223999999999999,
+              0.5511800003185157,
+              0.09014805247714555
+            ]
+          }
+        ],
+        "touching": [
+          "preload-red"
+        ]
+      }
+    },
+    {
+      "goal": "b",
+      "target": "yellow-1",
+      "initial": {
+        "setup": {
+          "mode": "teamwork-solo",
+          "robots": [
+            {
+              "team": "red",
+              "robot": "sixbar",
+              "driver": "player1"
+            }
+          ],
+          "loader": "manual"
+        },
+        "phase": "running",
+        "elapsed": 0.1,
+        "paused": false,
+        "pose": {
+          "x": 2.8268183517621353e-7,
+          "y": -0.6600523160312194,
+          "heading": 1.570791445771174,
+          "speed": 0.000006594453474889084,
+          "spin": 2.0445697843142124e-7
+        },
+        "arm": -0.0004014612554827415,
+        "score": {
+          "total": 0,
+          "byKind": {
+            "floor": 0,
+            "L1": 0,
+            "L2": 0,
+            "L3": 0,
+            "L4": 0
+          },
+          "perBag": {
+            "blue-1": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-2": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-3": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-4": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-5": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-6": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-7": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-8": {
+              "goal": null,
+              "points": 0
+            },
+            "red-1": {
+              "goal": null,
+              "points": 0
+            },
+            "red-2": {
+              "goal": null,
+              "points": 0
+            },
+            "red-3": {
+              "goal": null,
+              "points": 0
+            },
+            "red-4": {
+              "goal": null,
+              "points": 0
+            },
+            "red-5": {
+              "goal": null,
+              "points": 0
+            },
+            "red-6": {
+              "goal": null,
+              "points": 0
+            },
+            "red-7": {
+              "goal": null,
+              "points": 0
+            },
+            "red-8": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-1": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-2": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-3": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-4": {
+              "goal": null,
+              "points": 0
+            },
+            "preload-red": {
+              "goal": null,
+              "points": 0
+            },
+            "preload-blue": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-1": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-2": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-3": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-4": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-5": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-6": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-7": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-8": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-1": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-2": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-3": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-4": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-5": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-6": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-7": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-8": {
+              "goal": null,
+              "points": 0
+            }
+          }
+        },
+        "spawnBags": [
+          {
+            "id": "blue-1",
+            "color": "blue",
+            "x": -0.9144,
+            "y": -0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "blue-2",
+            "color": "blue",
+            "x": -0.9144,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "blue-3",
+            "color": "blue",
+            "x": -0.9144,
+            "y": 0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "blue-4",
+            "color": "blue",
+            "x": -0.762,
+            "y": -0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "blue-5",
+            "color": "blue",
+            "x": -0.4572,
+            "y": -0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "blue-6",
+            "color": "blue",
+            "x": -0.4572,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "blue-7",
+            "color": "blue",
+            "x": -0.4572,
+            "y": 0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "blue-8",
+            "color": "blue",
+            "x": 0,
+            "y": 0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-1",
+            "color": "red",
+            "x": 0.9144,
+            "y": -0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-2",
+            "color": "red",
+            "x": 0.9144,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-3",
+            "color": "red",
+            "x": 0.9144,
+            "y": 0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-4",
+            "color": "red",
+            "x": 0.762,
+            "y": 0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-5",
+            "color": "red",
+            "x": 0.4572,
+            "y": -0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-6",
+            "color": "red",
+            "x": 0.4572,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-7",
+            "color": "red",
+            "x": 0.4572,
+            "y": 0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-8",
+            "color": "red",
+            "x": 0,
+            "y": -0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "yellow-1",
+            "color": "yellow",
+            "x": -0.15239999999999998,
+            "y": -0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "yellow-2",
+            "color": "yellow",
+            "x": -0.15239999999999998,
+            "y": 0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "yellow-3",
+            "color": "yellow",
+            "x": 0.15239999999999998,
+            "y": -0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "yellow-4",
+            "color": "yellow",
+            "x": 0.15239999999999998,
+            "y": 0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "preload-red",
+            "color": "yellow",
+            "x": 1.6077921388315058e-17,
+            "y": -0.3973276175055676,
+            "z": 0.04191000000000005,
+            "yawDeg": 90
+          },
+          {
+            "id": "preload-blue",
+            "color": "yellow",
+            "x": -1.1429999999999998,
+            "y": -0.6858,
+            "z": 0.01597,
+            "yawDeg": 90
+          },
+          {
+            "id": "load-red-1",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.83312,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-2",
+            "color": "red",
+            "x": 1.4223999999999999,
+            "y": 0.83312,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-3",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.73914,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-4",
+            "color": "red",
+            "x": 1.4223999999999999,
+            "y": 0.73914,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-5",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.64516,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-6",
+            "color": "red",
+            "x": 1.4223999999999999,
+            "y": 0.64516,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-7",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.55118,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-8",
+            "color": "red",
+            "x": 1.4223999999999999,
+            "y": 0.55118,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-1",
+            "color": "blue",
+            "x": -1.4223999999999999,
+            "y": -0.83312,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-2",
+            "color": "blue",
+            "x": -1.3207999999999998,
+            "y": -0.83312,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-3",
+            "color": "blue",
+            "x": -1.4223999999999999,
+            "y": -0.73914,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-4",
+            "color": "blue",
+            "x": -1.3207999999999998,
+            "y": -0.73914,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-5",
+            "color": "blue",
+            "x": -1.4223999999999999,
+            "y": -0.64516,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-6",
+            "color": "blue",
+            "x": -1.3207999999999998,
+            "y": -0.64516,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-7",
+            "color": "blue",
+            "x": -1.4223999999999999,
+            "y": -0.55118,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-8",
+            "color": "blue",
+            "x": -1.3207999999999998,
+            "y": -0.55118,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          }
+        ],
+        "bagPositions": [
+          {
+            "id": "blue-1",
+            "pos": [
+              -0.9143999996917174,
+              -0.3047999999999975,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "blue-2",
+            "pos": [
+              -0.914399999688379,
+              -6.338899123760632e-17,
+              0.013948052477145529
+            ]
+          },
+          {
+            "id": "blue-3",
+            "pos": [
+              -0.9144000003117516,
+              0.30479999999999996,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "blue-4",
+            "pos": [
+              -0.7619999996885216,
+              -0.7619999999999947,
+              0.01394805247714553
+            ]
+          },
+          {
+            "id": "blue-5",
+            "pos": [
+              -0.4571999996874614,
+              -0.762,
+              0.01394805247714553
+            ]
+          },
+          {
+            "id": "blue-6",
+            "pos": [
+              -0.4571999996847343,
+              1.3689135406940721e-15,
+              0.013948052477145536
+            ]
+          },
+          {
+            "id": "blue-7",
+            "pos": [
+              -0.4571999996887114,
+              0.7620000000000017,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "blue-8",
+            "pos": [
+              3.1536254196397046e-10,
+              0.15239999999999881,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "red-1",
+            "pos": [
+              0.9144000003082826,
+              -0.3047999999999975,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "red-2",
+            "pos": [
+              0.9144000003127312,
+              -2.944468334093167e-15,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "red-3",
+            "pos": [
+              0.9144000003118884,
+              0.30479999999999996,
+              0.013948052477145529
+            ]
+          },
+          {
+            "id": "red-4",
+            "pos": [
+              0.7620000003121622,
+              0.762,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "red-5",
+            "pos": [
+              0.4572000003125122,
+              -0.762,
+              0.01394805247714553
+            ]
+          },
+          {
+            "id": "red-6",
+            "pos": [
+              0.4571999996874208,
+              3.3932896327801435e-15,
+              0.013948052477145537
+            ]
+          },
+          {
+            "id": "red-7",
+            "pos": [
+              0.45719999968519925,
+              0.7619999999999973,
+              0.013948052477145536
+            ]
+          },
+          {
+            "id": "red-8",
+            "pos": [
+              3.147133357387096e-10,
+              -0.15240000000000525,
+              0.01394805247714553
+            ]
+          },
+          {
+            "id": "yellow-1",
+            "pos": [
+              -0.1524000003132904,
+              -0.15239999999999998,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "yellow-2",
+            "pos": [
+              -0.1524000003139276,
+              0.15240000000000248,
+              0.013948052477145529
+            ]
+          },
+          {
+            "id": "yellow-3",
+            "pos": [
+              0.15240000031242687,
+              -0.1524000000000005,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "yellow-4",
+            "pos": [
+              0.15239999968769097,
+              0.15239999999999998,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "preload-red",
+            "pos": [
+              0.00014670739016531552,
+              -0.3906075457372914,
+              0.029417081210954654
+            ]
+          },
+          {
+            "id": "preload-blue",
+            "pos": [
+              -1.142999999689524,
+              -0.6857999999999992,
+              0.013948052477145529
+            ]
+          },
+          {
+            "id": "load-red-1",
+            "pos": [
+              1.3207999999999998,
+              0.833119999686295,
+              0.09014805247714555
+            ]
+          },
+          {
+            "id": "load-red-2",
+            "pos": [
+              1.4223999999999999,
+              0.8331199996854911,
+              0.09014805247714552
+            ]
+          },
+          {
+            "id": "load-red-3",
+            "pos": [
+              1.3208000000000073,
+              0.7391399996895712,
+              0.0901480524771456
+            ]
+          },
+          {
+            "id": "load-red-4",
+            "pos": [
+              1.4223999999999999,
+              0.7391400003098316,
+              0.09014805247714557
+            ]
+          },
+          {
+            "id": "load-red-5",
+            "pos": [
+              1.3207999999999998,
+              0.6451599996854974,
+              0.09014805247714551
+            ]
+          },
+          {
+            "id": "load-red-6",
+            "pos": [
+              1.4223999999999999,
+              0.6451599996900734,
+              0.09014805247714552
+            ]
+          },
+          {
+            "id": "load-red-7",
+            "pos": [
+              1.3208000000000026,
+              0.551179999686072,
+              0.09014805247714552
+            ]
+          },
+          {
+            "id": "load-red-8",
+            "pos": [
+              1.4223999999999999,
+              0.5511800003115399,
+              0.09014805247714555
+            ]
+          },
+          {
+            "id": "load-blue-1",
+            "pos": [
+              -1.4223999999999999,
+              -0.833120000309091,
+              0.0901480524771455
+            ]
+          },
+          {
+            "id": "load-blue-2",
+            "pos": [
+              -1.3207999999999998,
+              -0.8331200003118724,
+              0.09014805247714554
+            ]
+          },
+          {
+            "id": "load-blue-3",
+            "pos": [
+              -1.4223999999999999,
+              -0.7391399996864377,
+              0.09014805247714551
+            ]
+          },
+          {
+            "id": "load-blue-4",
+            "pos": [
+              -1.3208000000000026,
+              -0.7391400003138905,
+              0.0901480524771455
+            ]
+          },
+          {
+            "id": "load-blue-5",
+            "pos": [
+              -1.422400000000008,
+              -0.6451600003074695,
+              0.0901480524771455
+            ]
+          },
+          {
+            "id": "load-blue-6",
+            "pos": [
+              -1.3207999999999998,
+              -0.6451600003123323,
+              0.0901480524771456
+            ]
+          },
+          {
+            "id": "load-blue-7",
+            "pos": [
+              -1.4223999999999999,
+              -0.5511800003145874,
+              0.09014805247714554
+            ]
+          },
+          {
+            "id": "load-blue-8",
+            "pos": [
+              -1.3207999999999938,
+              -0.5511799996858463,
+              0.0901480524771455
+            ]
+          }
+        ],
+        "touching": [
+          "preload-red"
+        ]
+      },
+      "carried": {
+        "setup": {
+          "mode": "teamwork-solo",
+          "robots": [
+            {
+              "team": "red",
+              "robot": "sixbar",
+              "driver": "player1"
+            }
+          ],
+          "loader": "manual"
+        },
+        "phase": "running",
+        "elapsed": 31.600000000000314,
+        "paused": false,
+        "pose": {
+          "x": -0.16902434291311802,
+          "y": -0.6222059205663325,
+          "heading": 1.5108941518773717,
+          "speed": 0.00005685144685891637,
+          "spin": 4.0087810193511423e-7
+        },
+        "arm": 0.669754769432398,
+        "score": {
+          "total": 0,
+          "byKind": {
+            "floor": 0,
+            "L1": 0,
+            "L2": 0,
+            "L3": 0,
+            "L4": 0
+          },
+          "perBag": {
+            "blue-1": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-2": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-3": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-4": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-5": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-6": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-7": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-8": {
+              "goal": null,
+              "points": 0
+            },
+            "red-1": {
+              "goal": null,
+              "points": 0
+            },
+            "red-2": {
+              "goal": null,
+              "points": 0
+            },
+            "red-3": {
+              "goal": null,
+              "points": 0
+            },
+            "red-4": {
+              "goal": null,
+              "points": 0
+            },
+            "red-5": {
+              "goal": null,
+              "points": 0
+            },
+            "red-6": {
+              "goal": null,
+              "points": 0
+            },
+            "red-7": {
+              "goal": null,
+              "points": 0
+            },
+            "red-8": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-1": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-2": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-3": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-4": {
+              "goal": null,
+              "points": 0
+            },
+            "preload-red": {
+              "goal": null,
+              "points": 0
+            },
+            "preload-blue": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-1": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-2": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-3": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-4": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-5": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-6": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-7": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-8": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-1": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-2": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-3": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-4": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-5": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-6": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-7": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-8": {
+              "goal": null,
+              "points": 0
+            }
+          }
+        },
+        "spawnBags": [
+          {
+            "id": "blue-1",
+            "color": "blue",
+            "x": -0.9144,
+            "y": -0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "blue-2",
+            "color": "blue",
+            "x": -0.9144,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "blue-3",
+            "color": "blue",
+            "x": -0.9144,
+            "y": 0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "blue-4",
+            "color": "blue",
+            "x": -0.762,
+            "y": -0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "blue-5",
+            "color": "blue",
+            "x": -0.4572,
+            "y": -0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "blue-6",
+            "color": "blue",
+            "x": -0.4572,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "blue-7",
+            "color": "blue",
+            "x": -0.4572,
+            "y": 0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "blue-8",
+            "color": "blue",
+            "x": 0,
+            "y": 0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-1",
+            "color": "red",
+            "x": 0.9144,
+            "y": -0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-2",
+            "color": "red",
+            "x": 0.9144,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-3",
+            "color": "red",
+            "x": 0.9144,
+            "y": 0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-4",
+            "color": "red",
+            "x": 0.762,
+            "y": 0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-5",
+            "color": "red",
+            "x": 0.4572,
+            "y": -0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-6",
+            "color": "red",
+            "x": 0.4572,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-7",
+            "color": "red",
+            "x": 0.4572,
+            "y": 0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-8",
+            "color": "red",
+            "x": 0,
+            "y": -0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "yellow-1",
+            "color": "yellow",
+            "x": -0.15239999999999998,
+            "y": -0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "yellow-2",
+            "color": "yellow",
+            "x": -0.15239999999999998,
+            "y": 0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "yellow-3",
+            "color": "yellow",
+            "x": 0.15239999999999998,
+            "y": -0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "yellow-4",
+            "color": "yellow",
+            "x": 0.15239999999999998,
+            "y": 0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "preload-red",
+            "color": "yellow",
+            "x": 1.6077921388315058e-17,
+            "y": -0.3973276175055676,
+            "z": 0.04191000000000005,
+            "yawDeg": 90
+          },
+          {
+            "id": "preload-blue",
+            "color": "yellow",
+            "x": -1.1429999999999998,
+            "y": -0.6858,
+            "z": 0.01597,
+            "yawDeg": 90
+          },
+          {
+            "id": "load-red-1",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.83312,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-2",
+            "color": "red",
+            "x": 1.4223999999999999,
+            "y": 0.83312,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-3",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.73914,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-4",
+            "color": "red",
+            "x": 1.4223999999999999,
+            "y": 0.73914,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-5",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.64516,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-6",
+            "color": "red",
+            "x": 1.4223999999999999,
+            "y": 0.64516,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-7",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.55118,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-8",
+            "color": "red",
+            "x": 1.4223999999999999,
+            "y": 0.55118,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-1",
+            "color": "blue",
+            "x": -1.4223999999999999,
+            "y": -0.83312,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-2",
+            "color": "blue",
+            "x": -1.3207999999999998,
+            "y": -0.83312,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-3",
+            "color": "blue",
+            "x": -1.4223999999999999,
+            "y": -0.73914,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-4",
+            "color": "blue",
+            "x": -1.3207999999999998,
+            "y": -0.73914,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-5",
+            "color": "blue",
+            "x": -1.4223999999999999,
+            "y": -0.64516,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-6",
+            "color": "blue",
+            "x": -1.3207999999999998,
+            "y": -0.64516,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-7",
+            "color": "blue",
+            "x": -1.4223999999999999,
+            "y": -0.55118,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-8",
+            "color": "blue",
+            "x": -1.3207999999999998,
+            "y": -0.55118,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          }
+        ],
+        "bagPositions": [
+          {
+            "id": "blue-1",
+            "pos": [
+              -0.9143999955430857,
+              -0.3047999999999975,
+              0.013948052477145529
+            ]
+          },
+          {
+            "id": "blue-2",
+            "pos": [
+              -0.9143999955400759,
+              -5.756238751157039e-17,
+              0.013948052477145537
+            ]
+          },
+          {
+            "id": "blue-3",
+            "pos": [
+              -0.9144000044598639,
+              0.30479999999999996,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "blue-4",
+            "pos": [
+              -0.7619999955396178,
+              -0.7619999999999947,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "blue-5",
+            "pos": [
+              -0.5274782563135004,
+              -0.8235259507087177,
+              0.013948052477145518
+            ]
+          },
+          {
+            "id": "blue-6",
+            "pos": [
+              -0.45719999553745966,
+              1.4684393015245936e-15,
+              0.013948052477145536
+            ]
+          },
+          {
+            "id": "blue-7",
+            "pos": [
+              -0.4571999955404004,
+              0.7620000000000017,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "blue-8",
+            "pos": [
+              4.462904314791415e-9,
+              0.15239999999999881,
+              0.013948052477145537
+            ]
+          },
+          {
+            "id": "red-1",
+            "pos": [
+              0.9144000044569143,
+              -0.3047999999999975,
+              0.013948052477145529
+            ]
+          },
+          {
+            "id": "red-2",
+            "pos": [
+              0.9144000044625353,
+              -2.946055368159063e-15,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "red-3",
+            "pos": [
+              0.9144000044615603,
+              0.30479999999999996,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "red-4",
+            "pos": [
+              0.7620000044611845,
+              0.762,
+              0.013948052477145537
+            ]
+          },
+          {
+            "id": "red-5",
+            "pos": [
+              0.4572000044618353,
+              -0.762,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "red-6",
+            "pos": [
+              0.45719999553932217,
+              3.4013712595482127e-15,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "red-7",
+            "pos": [
+              0.4571999955357497,
+              0.7619999999999973,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "red-8",
+            "pos": [
+              0.0580107479460289,
+              -0.0672799781454579,
+              0.013948052477145539
+            ]
+          },
+          {
+            "id": "yellow-1",
+            "pos": [
+              -0.17526332755862256,
+              -0.29638749459889435,
+              0.3511920182966378
+            ]
+          },
+          {
+            "id": "yellow-2",
+            "pos": [
+              -0.15240000446376098,
+              0.15240000000000248,
+              0.01394805247714553
+            ]
+          },
+          {
+            "id": "yellow-3",
+            "pos": [
+              0.15240000445973984,
+              -0.1524000000000005,
+              0.013948052477145537
+            ]
+          },
+          {
+            "id": "yellow-4",
+            "pos": [
+              0.1523999955396332,
+              0.15239999999999998,
+              0.013948052477145536
+            ]
+          },
+          {
+            "id": "preload-red",
+            "pos": [
+              -0.008917916169834932,
+              -0.14163885709023563,
+              0.013948052477145523
+            ]
+          },
+          {
+            "id": "preload-blue",
+            "pos": [
+              -1.1429999955401604,
+              -0.6857999999999992,
+              0.013948052477145529
+            ]
+          },
+          {
+            "id": "load-red-1",
+            "pos": [
+              1.3207999999999998,
+              0.8331199955364669,
+              0.09014805247714552
+            ]
+          },
+          {
+            "id": "load-red-2",
+            "pos": [
+              1.4223999999999999,
+              0.8331199955386505,
+              0.09014805247714552
+            ]
+          },
+          {
+            "id": "load-red-3",
+            "pos": [
+              1.3208000000000073,
+              0.7391399955401081,
+              0.09014805247714552
+            ]
+          },
+          {
+            "id": "load-red-4",
+            "pos": [
+              1.4223999999999999,
+              0.7391400044594997,
+              0.09014805247714551
+            ]
+          },
+          {
+            "id": "load-red-5",
+            "pos": [
+              1.3207999999999998,
+              0.6451599955386117,
+              0.0901480524771455
+            ]
+          },
+          {
+            "id": "load-red-6",
+            "pos": [
+              1.4223999999999999,
+              0.6451599955399987,
+              0.09014805247714548
+            ]
+          },
+          {
+            "id": "load-red-7",
+            "pos": [
+              1.3208000000000026,
+              0.5511799955381561,
+              0.09014805247714554
+            ]
+          },
+          {
+            "id": "load-red-8",
+            "pos": [
+              1.4223999999999999,
+              0.5511800044605831,
+              0.09014805247714551
+            ]
+          },
+          {
+            "id": "load-blue-1",
+            "pos": [
+              -1.4223999999999999,
+              -0.8331200044571582,
+              0.09014805247714558
+            ]
+          },
+          {
+            "id": "load-blue-2",
+            "pos": [
+              -1.3207999999999998,
+              -0.8331200044602278,
+              0.09014805247714548
+            ]
+          },
+          {
+            "id": "load-blue-3",
+            "pos": [
+              -1.4223999999999999,
+              -0.7391399955382669,
+              0.09014805247714547
+            ]
+          },
+          {
+            "id": "load-blue-4",
+            "pos": [
+              -1.3208000000000026,
+              -0.7391400044621604,
+              0.09014805247714551
+            ]
+          },
+          {
+            "id": "load-blue-5",
+            "pos": [
+              -1.422400000000008,
+              -0.645160004456753,
+              0.09014805247714551
+            ]
+          },
+          {
+            "id": "load-blue-6",
+            "pos": [
+              -1.3207999999999998,
+              -0.6451600044614114,
+              0.09014805247714551
+            ]
+          },
+          {
+            "id": "load-blue-7",
+            "pos": [
+              -1.4223999999999999,
+              -0.5511800044637528,
+              0.09014805247714555
+            ]
+          },
+          {
+            "id": "load-blue-8",
+            "pos": [
+              -1.3207999999999938,
+              -0.551179995537137,
+              0.09014805247714552
+            ]
+          }
+        ],
+        "touching": [
+          "yellow-1"
+        ]
+      },
+      "scored": {
+        "setup": {
+          "mode": "teamwork-solo",
+          "robots": [
+            {
+              "team": "red",
+              "robot": "sixbar",
+              "driver": "player1"
+            }
+          ],
+          "loader": "manual"
+        },
+        "phase": "running",
+        "elapsed": 51.6499999999992,
+        "paused": false,
+        "pose": {
+          "x": -0.30659476951153253,
+          "y": -0.455846838326289,
+          "heading": 1.591406627223239,
+          "speed": 2.870620390888904e-12,
+          "spin": 7.080448926422364e-14
+        },
+        "arm": 1.4119408167139644,
+        "score": {
+          "total": 16,
+          "byKind": {
+            "floor": 0,
+            "L1": 0,
+            "L2": 0,
+            "L3": 0,
+            "L4": 16
+          },
+          "perBag": {
+            "blue-1": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-2": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-3": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-4": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-5": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-6": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-7": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-8": {
+              "goal": null,
+              "points": 0
+            },
+            "red-1": {
+              "goal": null,
+              "points": 0
+            },
+            "red-2": {
+              "goal": null,
+              "points": 0
+            },
+            "red-3": {
+              "goal": null,
+              "points": 0
+            },
+            "red-4": {
+              "goal": null,
+              "points": 0
+            },
+            "red-5": {
+              "goal": null,
+              "points": 0
+            },
+            "red-6": {
+              "goal": null,
+              "points": 0
+            },
+            "red-7": {
+              "goal": null,
+              "points": 0
+            },
+            "red-8": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-1": {
+              "goal": "L4-b",
+              "points": 16
+            },
+            "yellow-2": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-3": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-4": {
+              "goal": null,
+              "points": 0
+            },
+            "preload-red": {
+              "goal": null,
+              "points": 0
+            },
+            "preload-blue": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-1": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-2": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-3": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-4": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-5": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-6": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-7": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-8": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-1": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-2": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-3": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-4": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-5": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-6": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-7": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-8": {
+              "goal": null,
+              "points": 0
+            }
+          }
+        },
+        "spawnBags": [
+          {
+            "id": "blue-1",
+            "color": "blue",
+            "x": -0.9144,
+            "y": -0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "blue-2",
+            "color": "blue",
+            "x": -0.9144,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "blue-3",
+            "color": "blue",
+            "x": -0.9144,
+            "y": 0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "blue-4",
+            "color": "blue",
+            "x": -0.762,
+            "y": -0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "blue-5",
+            "color": "blue",
+            "x": -0.4572,
+            "y": -0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "blue-6",
+            "color": "blue",
+            "x": -0.4572,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "blue-7",
+            "color": "blue",
+            "x": -0.4572,
+            "y": 0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "blue-8",
+            "color": "blue",
+            "x": 0,
+            "y": 0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-1",
+            "color": "red",
+            "x": 0.9144,
+            "y": -0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-2",
+            "color": "red",
+            "x": 0.9144,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-3",
+            "color": "red",
+            "x": 0.9144,
+            "y": 0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-4",
+            "color": "red",
+            "x": 0.762,
+            "y": 0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-5",
+            "color": "red",
+            "x": 0.4572,
+            "y": -0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-6",
+            "color": "red",
+            "x": 0.4572,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-7",
+            "color": "red",
+            "x": 0.4572,
+            "y": 0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-8",
+            "color": "red",
+            "x": 0,
+            "y": -0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "yellow-1",
+            "color": "yellow",
+            "x": -0.15239999999999998,
+            "y": -0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "yellow-2",
+            "color": "yellow",
+            "x": -0.15239999999999998,
+            "y": 0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "yellow-3",
+            "color": "yellow",
+            "x": 0.15239999999999998,
+            "y": -0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "yellow-4",
+            "color": "yellow",
+            "x": 0.15239999999999998,
+            "y": 0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "preload-red",
+            "color": "yellow",
+            "x": 1.6077921388315058e-17,
+            "y": -0.3973276175055676,
+            "z": 0.04191000000000005,
+            "yawDeg": 90
+          },
+          {
+            "id": "preload-blue",
+            "color": "yellow",
+            "x": -1.1429999999999998,
+            "y": -0.6858,
+            "z": 0.01597,
+            "yawDeg": 90
+          },
+          {
+            "id": "load-red-1",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.83312,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-2",
+            "color": "red",
+            "x": 1.4223999999999999,
+            "y": 0.83312,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-3",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.73914,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-4",
+            "color": "red",
+            "x": 1.4223999999999999,
+            "y": 0.73914,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-5",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.64516,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-6",
+            "color": "red",
+            "x": 1.4223999999999999,
+            "y": 0.64516,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-7",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.55118,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-8",
+            "color": "red",
+            "x": 1.4223999999999999,
+            "y": 0.55118,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-1",
+            "color": "blue",
+            "x": -1.4223999999999999,
+            "y": -0.83312,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-2",
+            "color": "blue",
+            "x": -1.3207999999999998,
+            "y": -0.83312,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-3",
+            "color": "blue",
+            "x": -1.4223999999999999,
+            "y": -0.73914,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-4",
+            "color": "blue",
+            "x": -1.3207999999999998,
+            "y": -0.73914,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-5",
+            "color": "blue",
+            "x": -1.4223999999999999,
+            "y": -0.64516,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-6",
+            "color": "blue",
+            "x": -1.3207999999999998,
+            "y": -0.64516,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-7",
+            "color": "blue",
+            "x": -1.4223999999999999,
+            "y": -0.55118,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-8",
+            "color": "blue",
+            "x": -1.3207999999999998,
+            "y": -0.55118,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          }
+        ],
+        "bagPositions": [
+          {
+            "id": "blue-1",
+            "pos": [
+              -0.9143999929027137,
+              -0.3047999999999975,
+              0.013948052477145529
+            ]
+          },
+          {
+            "id": "blue-2",
+            "pos": [
+              -0.9143999928986588,
+              -3.3569178717251644e-17,
+              0.013948052477145529
+            ]
+          },
+          {
+            "id": "blue-3",
+            "pos": [
+              -0.914400007100965,
+              0.30479999999999996,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "blue-4",
+            "pos": [
+              -0.7619999928977115,
+              -0.7619999999999947,
+              0.013948052477145537
+            ]
+          },
+          {
+            "id": "blue-5",
+            "pos": [
+              -0.3526210848251194,
+              -0.2867158086110765,
+              0.013948052702602461
+            ]
+          },
+          {
+            "id": "blue-6",
+            "pos": [
+              -0.4571999928958069,
+              1.225829720937602e-15,
+              0.013948052477145529
+            ]
+          },
+          {
+            "id": "blue-7",
+            "pos": [
+              -0.4571999929005041,
+              0.7620000000000017,
+              0.013948052477145529
+            ]
+          },
+          {
+            "id": "blue-8",
+            "pos": [
+              7.10315829644697e-9,
+              0.15239999999999881,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "red-1",
+            "pos": [
+              0.9144000070972863,
+              -0.3047999999999975,
+              0.013948052477145529
+            ]
+          },
+          {
+            "id": "red-2",
+            "pos": [
+              0.9144000071023091,
+              -2.8328295014339815e-15,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "red-3",
+            "pos": [
+              0.9144000071009261,
+              0.30479999999999996,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "red-4",
+            "pos": [
+              0.7620000071029811,
+              0.762,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "red-5",
+            "pos": [
+              0.4572000071022611,
+              -0.762,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "red-6",
+            "pos": [
+              0.4571999928980971,
+              3.338530384063889e-15,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "red-7",
+            "pos": [
+              0.4571999928940123,
+              0.7619999999999973,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "red-8",
+            "pos": [
+              0.05801075057464385,
+              -0.067279977906192,
+              0.013948052477145537
+            ]
+          },
+          {
+            "id": "yellow-1",
+            "pos": [
+              -0.33901273892024697,
+              -0.13295931338430325,
+              0.6235380586317468
+            ]
+          },
+          {
+            "id": "yellow-2",
+            "pos": [
+              -0.1524000071004502,
+              0.15240000000000248,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "yellow-3",
+            "pos": [
+              0.1524000071004037,
+              -0.1524000000000005,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "yellow-4",
+            "pos": [
+              0.15239999290004222,
+              0.15239999999999998,
+              0.01394805247714553
+            ]
+          },
+          {
+            "id": "preload-red",
+            "pos": [
+              -0.00891791364656705,
+              -0.14163885631442563,
+              0.013948052477145536
+            ]
+          },
+          {
+            "id": "preload-blue",
+            "pos": [
+              -1.1429999928998535,
+              -0.6857999999999992,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "load-red-1",
+            "pos": [
+              1.3207999999999998,
+              0.8331199928960215,
+              0.09014805247714555
+            ]
+          },
+          {
+            "id": "load-red-2",
+            "pos": [
+              1.4223999999999999,
+              0.8331199928968466,
+              0.0901480524771455
+            ]
+          },
+          {
+            "id": "load-red-3",
+            "pos": [
+              1.3208000000000073,
+              0.739139992899849,
+              0.09014805247714548
+            ]
+          },
+          {
+            "id": "load-red-4",
+            "pos": [
+              1.4223999999999999,
+              0.7391400071001569,
+              0.0901480524771455
+            ]
+          },
+          {
+            "id": "load-red-5",
+            "pos": [
+              1.3207999999999998,
+              0.6451599928962587,
+              0.09014805247714554
+            ]
+          },
+          {
+            "id": "load-red-6",
+            "pos": [
+              1.4223999999999999,
+              0.6451599928993833,
+              0.09014805247714555
+            ]
+          },
+          {
+            "id": "load-red-7",
+            "pos": [
+              1.3208000000000026,
+              0.551179992897033,
+              0.09014805247714551
+            ]
+          },
+          {
+            "id": "load-red-8",
+            "pos": [
+              1.4223999999999999,
+              0.5511800071002411,
+              0.09014805247714555
+            ]
+          },
+          {
+            "id": "load-blue-1",
+            "pos": [
+              -1.4223999999999999,
+              -0.8331200070981006,
+              0.09014805247714552
+            ]
+          },
+          {
+            "id": "load-blue-2",
+            "pos": [
+              -1.3207999999999998,
+              -0.8331200071015753,
+              0.09014805247714552
+            ]
+          },
+          {
+            "id": "load-blue-3",
+            "pos": [
+              -1.4223999999999999,
+              -0.7391399928977038,
+              0.09014805247714548
+            ]
+          },
+          {
+            "id": "load-blue-4",
+            "pos": [
+              -1.3208000000000026,
+              -0.7391400071034102,
+              0.09014805247714558
+            ]
+          },
+          {
+            "id": "load-blue-5",
+            "pos": [
+              -1.422400000000008,
+              -0.6451600070980176,
+              0.09014805247714547
+            ]
+          },
+          {
+            "id": "load-blue-6",
+            "pos": [
+              -1.3207999999999998,
+              -0.645160007101744,
+              0.09014805247714551
+            ]
+          },
+          {
+            "id": "load-blue-7",
+            "pos": [
+              -1.4223999999999999,
+              -0.5511800071042579,
+              0.09014805247714554
+            ]
+          },
+          {
+            "id": "load-blue-8",
+            "pos": [
+              -1.3207999999999938,
+              -0.5511799928957967,
+              0.09014805247714551
+            ]
+          }
+        ],
+        "touching": []
+      },
+      "ended": {
+        "setup": {
+          "mode": "teamwork-solo",
+          "robots": [
+            {
+              "team": "red",
+              "robot": "sixbar",
+              "driver": "player1"
+            }
+          ],
+          "loader": "manual"
+        },
+        "phase": "ended",
+        "elapsed": 60.049999999998725,
+        "paused": false,
+        "pose": {
+          "x": -0.30659476951149256,
+          "y": -0.4558468383262984,
+          "heading": 1.5914066272230933,
+          "speed": 3.5397208718423364e-11,
+          "spin": 1.5389461865227006e-13
+        },
+        "arm": 1.411940816710028,
+        "score": {
+          "total": 16,
+          "byKind": {
+            "floor": 0,
+            "L1": 0,
+            "L2": 0,
+            "L3": 0,
+            "L4": 16
+          },
+          "perBag": {
+            "blue-1": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-2": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-3": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-4": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-5": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-6": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-7": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-8": {
+              "goal": null,
+              "points": 0
+            },
+            "red-1": {
+              "goal": null,
+              "points": 0
+            },
+            "red-2": {
+              "goal": null,
+              "points": 0
+            },
+            "red-3": {
+              "goal": null,
+              "points": 0
+            },
+            "red-4": {
+              "goal": null,
+              "points": 0
+            },
+            "red-5": {
+              "goal": null,
+              "points": 0
+            },
+            "red-6": {
+              "goal": null,
+              "points": 0
+            },
+            "red-7": {
+              "goal": null,
+              "points": 0
+            },
+            "red-8": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-1": {
+              "goal": "L4-b",
+              "points": 16
+            },
+            "yellow-2": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-3": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-4": {
+              "goal": null,
+              "points": 0
+            },
+            "preload-red": {
+              "goal": null,
+              "points": 0
+            },
+            "preload-blue": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-1": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-2": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-3": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-4": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-5": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-6": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-7": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-8": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-1": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-2": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-3": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-4": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-5": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-6": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-7": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-8": {
+              "goal": null,
+              "points": 0
+            }
+          }
+        },
+        "spawnBags": [
+          {
+            "id": "blue-1",
+            "color": "blue",
+            "x": -0.9144,
+            "y": -0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "blue-2",
+            "color": "blue",
+            "x": -0.9144,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "blue-3",
+            "color": "blue",
+            "x": -0.9144,
+            "y": 0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "blue-4",
+            "color": "blue",
+            "x": -0.762,
+            "y": -0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "blue-5",
+            "color": "blue",
+            "x": -0.4572,
+            "y": -0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "blue-6",
+            "color": "blue",
+            "x": -0.4572,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "blue-7",
+            "color": "blue",
+            "x": -0.4572,
+            "y": 0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "blue-8",
+            "color": "blue",
+            "x": 0,
+            "y": 0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-1",
+            "color": "red",
+            "x": 0.9144,
+            "y": -0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-2",
+            "color": "red",
+            "x": 0.9144,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-3",
+            "color": "red",
+            "x": 0.9144,
+            "y": 0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-4",
+            "color": "red",
+            "x": 0.762,
+            "y": 0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-5",
+            "color": "red",
+            "x": 0.4572,
+            "y": -0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-6",
+            "color": "red",
+            "x": 0.4572,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-7",
+            "color": "red",
+            "x": 0.4572,
+            "y": 0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-8",
+            "color": "red",
+            "x": 0,
+            "y": -0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "yellow-1",
+            "color": "yellow",
+            "x": -0.15239999999999998,
+            "y": -0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "yellow-2",
+            "color": "yellow",
+            "x": -0.15239999999999998,
+            "y": 0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "yellow-3",
+            "color": "yellow",
+            "x": 0.15239999999999998,
+            "y": -0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "yellow-4",
+            "color": "yellow",
+            "x": 0.15239999999999998,
+            "y": 0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "preload-red",
+            "color": "yellow",
+            "x": 1.6077921388315058e-17,
+            "y": -0.3973276175055676,
+            "z": 0.04191000000000005,
+            "yawDeg": 90
+          },
+          {
+            "id": "preload-blue",
+            "color": "yellow",
+            "x": -1.1429999999999998,
+            "y": -0.6858,
+            "z": 0.01597,
+            "yawDeg": 90
+          },
+          {
+            "id": "load-red-1",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.83312,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-2",
+            "color": "red",
+            "x": 1.4223999999999999,
+            "y": 0.83312,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-3",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.73914,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-4",
+            "color": "red",
+            "x": 1.4223999999999999,
+            "y": 0.73914,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-5",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.64516,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-6",
+            "color": "red",
+            "x": 1.4223999999999999,
+            "y": 0.64516,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-7",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.55118,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-8",
+            "color": "red",
+            "x": 1.4223999999999999,
+            "y": 0.55118,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-1",
+            "color": "blue",
+            "x": -1.4223999999999999,
+            "y": -0.83312,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-2",
+            "color": "blue",
+            "x": -1.3207999999999998,
+            "y": -0.83312,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-3",
+            "color": "blue",
+            "x": -1.4223999999999999,
+            "y": -0.73914,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-4",
+            "color": "blue",
+            "x": -1.3207999999999998,
+            "y": -0.73914,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-5",
+            "color": "blue",
+            "x": -1.4223999999999999,
+            "y": -0.64516,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-6",
+            "color": "blue",
+            "x": -1.3207999999999998,
+            "y": -0.64516,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-7",
+            "color": "blue",
+            "x": -1.4223999999999999,
+            "y": -0.55118,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-8",
+            "color": "blue",
+            "x": -1.3207999999999998,
+            "y": -0.55118,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          }
+        ],
+        "bagPositions": [
+          {
+            "id": "blue-1",
+            "pos": [
+              -0.9143999917041196,
+              -0.3047999999999975,
+              0.013948052477145529
+            ]
+          },
+          {
+            "id": "blue-2",
+            "pos": [
+              -0.9143999917005546,
+              -4.043215080067501e-17,
+              0.013948052477145529
+            ]
+          },
+          {
+            "id": "blue-3",
+            "pos": [
+              -0.9144000082993214,
+              0.30479999999999996,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "blue-4",
+            "pos": [
+              -0.7619999916994399,
+              -0.7619999999999947,
+              0.013948052477145537
+            ]
+          },
+          {
+            "id": "blue-5",
+            "pos": [
+              -0.35262174883957587,
+              -0.2867159962730008,
+              0.013948052555260328
+            ]
+          },
+          {
+            "id": "blue-6",
+            "pos": [
+              -0.4571999916967372,
+              1.216668607240605e-15,
+              0.013948052477145529
+            ]
+          },
+          {
+            "id": "blue-7",
+            "pos": [
+              -0.4571999917032665,
+              0.7620000000000017,
+              0.013948052477145529
+            ]
+          },
+          {
+            "id": "blue-8",
+            "pos": [
+              8.302946348622296e-9,
+              0.15239999999999881,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "red-1",
+            "pos": [
+              0.9144000082958804,
+              -0.3047999999999975,
+              0.013948052477145529
+            ]
+          },
+          {
+            "id": "red-2",
+            "pos": [
+              0.9144000083025751,
+              -2.835609449303342e-15,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "red-3",
+            "pos": [
+              0.9144000083013324,
+              0.30479999999999996,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "red-4",
+            "pos": [
+              0.7620000082999693,
+              0.762,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "red-5",
+            "pos": [
+              0.457200008300683,
+              -0.762,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "red-6",
+            "pos": [
+              0.457199991700257,
+              3.3414828581365535e-15,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "red-7",
+            "pos": [
+              0.45719999169719766,
+              0.7619999999999973,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "red-8",
+            "pos": [
+              0.058010751769685155,
+              -0.06727997779741576,
+              0.013948052477145523
+            ]
+          },
+          {
+            "id": "yellow-1",
+            "pos": [
+              -0.33901285634883055,
+              -0.13295931024948132,
+              0.6235380586318173
+            ]
+          },
+          {
+            "id": "yellow-2",
+            "pos": [
+              -0.15240000829993358,
+              0.15240000000000248,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "yellow-3",
+            "pos": [
+              0.15240000829894657,
+              -0.1524000000000005,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "yellow-4",
+            "pos": [
+              0.1523999917008841,
+              0.15239999999999998,
+              0.01394805247714553
+            ]
+          },
+          {
+            "id": "preload-red",
+            "pos": [
+              -0.008917912499825533,
+              -0.14163885596184633,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "preload-blue",
+            "pos": [
+              -1.1429999917008635,
+              -0.6857999999999992,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "load-red-1",
+            "pos": [
+              1.3207999999999998,
+              0.8331199916974503,
+              0.09014805247714548
+            ]
+          },
+          {
+            "id": "load-red-2",
+            "pos": [
+              1.4223999999999999,
+              0.8331199916987099,
+              0.09014805247714551
+            ]
+          },
+          {
+            "id": "load-red-3",
+            "pos": [
+              1.3208000000000073,
+              0.7391399917005598,
+              0.09014805247714554
+            ]
+          },
+          {
+            "id": "load-red-4",
+            "pos": [
+              1.4223999999999999,
+              0.7391400082974827,
+              0.09014805247714551
+            ]
+          },
+          {
+            "id": "load-red-5",
+            "pos": [
+              1.3207999999999998,
+              0.6451599916980033,
+              0.09014805247714555
+            ]
+          },
+          {
+            "id": "load-red-6",
+            "pos": [
+              1.4223999999999999,
+              0.6451599917012281,
+              0.0901480524771455
+            ]
+          },
+          {
+            "id": "load-red-7",
+            "pos": [
+              1.3208000000000026,
+              0.5511799916987067,
+              0.09014805247714552
+            ]
+          },
+          {
+            "id": "load-red-8",
+            "pos": [
+              1.4223999999999999,
+              0.5511800082986409,
+              0.09014805247714554
+            ]
+          },
+          {
+            "id": "load-blue-1",
+            "pos": [
+              -1.4223999999999999,
+              -0.8331200082970327,
+              0.09014805247714552
+            ]
+          },
+          {
+            "id": "load-blue-2",
+            "pos": [
+              -1.3207999999999998,
+              -0.8331200082994668,
+              0.09014805247714552
+            ]
+          },
+          {
+            "id": "load-blue-3",
+            "pos": [
+              -1.4223999999999999,
+              -0.7391399916983684,
+              0.09014805247714554
+            ]
+          },
+          {
+            "id": "load-blue-4",
+            "pos": [
+              -1.3208000000000026,
+              -0.7391400083014384,
+              0.09014805247714552
+            ]
+          },
+          {
+            "id": "load-blue-5",
+            "pos": [
+              -1.422400000000008,
+              -0.6451600082968432,
+              0.09014805247714552
+            ]
+          },
+          {
+            "id": "load-blue-6",
+            "pos": [
+              -1.3207999999999998,
+              -0.6451600083008706,
+              0.09014805247714552
+            ]
+          },
+          {
+            "id": "load-blue-7",
+            "pos": [
+              -1.4223999999999999,
+              -0.5511800083033409,
+              0.09014805247714554
+            ]
+          },
+          {
+            "id": "load-blue-8",
+            "pos": [
+              -1.3207999999999938,
+              -0.5511799916983499,
+              0.09014805247714557
+            ]
+          }
+        ],
+        "touching": []
+      },
+      "reset": {
+        "setup": {
+          "mode": "teamwork-solo",
+          "robots": [
+            {
+              "team": "red",
+              "robot": "sixbar",
+              "driver": "player1"
+            }
+          ],
+          "loader": "manual"
+        },
+        "phase": "running",
+        "elapsed": 0.1,
+        "paused": false,
+        "pose": {
+          "x": 2.8268183517621353e-7,
+          "y": -0.6600523160312194,
+          "heading": 1.570791445771174,
+          "speed": 0.000006594453474889084,
+          "spin": 2.0445697843142124e-7
+        },
+        "arm": -0.0004014612554827415,
+        "score": {
+          "total": 0,
+          "byKind": {
+            "floor": 0,
+            "L1": 0,
+            "L2": 0,
+            "L3": 0,
+            "L4": 0
+          },
+          "perBag": {
+            "blue-1": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-2": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-3": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-4": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-5": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-6": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-7": {
+              "goal": null,
+              "points": 0
+            },
+            "blue-8": {
+              "goal": null,
+              "points": 0
+            },
+            "red-1": {
+              "goal": null,
+              "points": 0
+            },
+            "red-2": {
+              "goal": null,
+              "points": 0
+            },
+            "red-3": {
+              "goal": null,
+              "points": 0
+            },
+            "red-4": {
+              "goal": null,
+              "points": 0
+            },
+            "red-5": {
+              "goal": null,
+              "points": 0
+            },
+            "red-6": {
+              "goal": null,
+              "points": 0
+            },
+            "red-7": {
+              "goal": null,
+              "points": 0
+            },
+            "red-8": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-1": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-2": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-3": {
+              "goal": null,
+              "points": 0
+            },
+            "yellow-4": {
+              "goal": null,
+              "points": 0
+            },
+            "preload-red": {
+              "goal": null,
+              "points": 0
+            },
+            "preload-blue": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-1": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-2": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-3": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-4": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-5": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-6": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-7": {
+              "goal": null,
+              "points": 0
+            },
+            "load-red-8": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-1": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-2": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-3": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-4": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-5": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-6": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-7": {
+              "goal": null,
+              "points": 0
+            },
+            "load-blue-8": {
+              "goal": null,
+              "points": 0
+            }
+          }
+        },
+        "spawnBags": [
+          {
+            "id": "blue-1",
+            "color": "blue",
+            "x": -0.9144,
+            "y": -0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "blue-2",
+            "color": "blue",
+            "x": -0.9144,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "blue-3",
+            "color": "blue",
+            "x": -0.9144,
+            "y": 0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "blue-4",
+            "color": "blue",
+            "x": -0.762,
+            "y": -0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "blue-5",
+            "color": "blue",
+            "x": -0.4572,
+            "y": -0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "blue-6",
+            "color": "blue",
+            "x": -0.4572,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "blue-7",
+            "color": "blue",
+            "x": -0.4572,
+            "y": 0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "blue-8",
+            "color": "blue",
+            "x": 0,
+            "y": 0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-1",
+            "color": "red",
+            "x": 0.9144,
+            "y": -0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-2",
+            "color": "red",
+            "x": 0.9144,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-3",
+            "color": "red",
+            "x": 0.9144,
+            "y": 0.30479999999999996,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-4",
+            "color": "red",
+            "x": 0.762,
+            "y": 0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-5",
+            "color": "red",
+            "x": 0.4572,
+            "y": -0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-6",
+            "color": "red",
+            "x": 0.4572,
+            "y": 0,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-7",
+            "color": "red",
+            "x": 0.4572,
+            "y": 0.762,
+            "yawDeg": 90
+          },
+          {
+            "id": "red-8",
+            "color": "red",
+            "x": 0,
+            "y": -0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "yellow-1",
+            "color": "yellow",
+            "x": -0.15239999999999998,
+            "y": -0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "yellow-2",
+            "color": "yellow",
+            "x": -0.15239999999999998,
+            "y": 0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "yellow-3",
+            "color": "yellow",
+            "x": 0.15239999999999998,
+            "y": -0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "yellow-4",
+            "color": "yellow",
+            "x": 0.15239999999999998,
+            "y": 0.15239999999999998,
+            "yawDeg": 90
+          },
+          {
+            "id": "preload-red",
+            "color": "yellow",
+            "x": 1.6077921388315058e-17,
+            "y": -0.3973276175055676,
+            "z": 0.04191000000000005,
+            "yawDeg": 90
+          },
+          {
+            "id": "preload-blue",
+            "color": "yellow",
+            "x": -1.1429999999999998,
+            "y": -0.6858,
+            "z": 0.01597,
+            "yawDeg": 90
+          },
+          {
+            "id": "load-red-1",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.83312,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-2",
+            "color": "red",
+            "x": 1.4223999999999999,
+            "y": 0.83312,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-3",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.73914,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-4",
+            "color": "red",
+            "x": 1.4223999999999999,
+            "y": 0.73914,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-5",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.64516,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-6",
+            "color": "red",
+            "x": 1.4223999999999999,
+            "y": 0.64516,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-7",
+            "color": "red",
+            "x": 1.3207999999999998,
+            "y": 0.55118,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-red-8",
+            "color": "red",
+            "x": 1.4223999999999999,
+            "y": 0.55118,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-1",
+            "color": "blue",
+            "x": -1.4223999999999999,
+            "y": -0.83312,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-2",
+            "color": "blue",
+            "x": -1.3207999999999998,
+            "y": -0.83312,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-3",
+            "color": "blue",
+            "x": -1.4223999999999999,
+            "y": -0.73914,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-4",
+            "color": "blue",
+            "x": -1.3207999999999998,
+            "y": -0.73914,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-5",
+            "color": "blue",
+            "x": -1.4223999999999999,
+            "y": -0.64516,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-6",
+            "color": "blue",
+            "x": -1.3207999999999998,
+            "y": -0.64516,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-7",
+            "color": "blue",
+            "x": -1.4223999999999999,
+            "y": -0.55118,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          },
+          {
+            "id": "load-blue-8",
+            "color": "blue",
+            "x": -1.3207999999999998,
+            "y": -0.55118,
+            "z": 0.09216999999999999,
+            "yawDeg": 0
+          }
+        ],
+        "bagPositions": [
+          {
+            "id": "blue-1",
+            "pos": [
+              -0.9143999996917174,
+              -0.3047999999999975,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "blue-2",
+            "pos": [
+              -0.914399999688379,
+              -6.338899123760632e-17,
+              0.013948052477145529
+            ]
+          },
+          {
+            "id": "blue-3",
+            "pos": [
+              -0.9144000003117516,
+              0.30479999999999996,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "blue-4",
+            "pos": [
+              -0.7619999996885216,
+              -0.7619999999999947,
+              0.01394805247714553
+            ]
+          },
+          {
+            "id": "blue-5",
+            "pos": [
+              -0.4571999996874614,
+              -0.762,
+              0.01394805247714553
+            ]
+          },
+          {
+            "id": "blue-6",
+            "pos": [
+              -0.4571999996847343,
+              1.3689135406940721e-15,
+              0.013948052477145536
+            ]
+          },
+          {
+            "id": "blue-7",
+            "pos": [
+              -0.4571999996887114,
+              0.7620000000000017,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "blue-8",
+            "pos": [
+              3.1536254196397046e-10,
+              0.15239999999999881,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "red-1",
+            "pos": [
+              0.9144000003082826,
+              -0.3047999999999975,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "red-2",
+            "pos": [
+              0.9144000003127312,
+              -2.944468334093167e-15,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "red-3",
+            "pos": [
+              0.9144000003118884,
+              0.30479999999999996,
+              0.013948052477145529
+            ]
+          },
+          {
+            "id": "red-4",
+            "pos": [
+              0.7620000003121622,
+              0.762,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "red-5",
+            "pos": [
+              0.4572000003125122,
+              -0.762,
+              0.01394805247714553
+            ]
+          },
+          {
+            "id": "red-6",
+            "pos": [
+              0.4571999996874208,
+              3.3932896327801435e-15,
+              0.013948052477145537
+            ]
+          },
+          {
+            "id": "red-7",
+            "pos": [
+              0.45719999968519925,
+              0.7619999999999973,
+              0.013948052477145536
+            ]
+          },
+          {
+            "id": "red-8",
+            "pos": [
+              3.147133357387096e-10,
+              -0.15240000000000525,
+              0.01394805247714553
+            ]
+          },
+          {
+            "id": "yellow-1",
+            "pos": [
+              -0.1524000003132904,
+              -0.15239999999999998,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "yellow-2",
+            "pos": [
+              -0.1524000003139276,
+              0.15240000000000248,
+              0.013948052477145529
+            ]
+          },
+          {
+            "id": "yellow-3",
+            "pos": [
+              0.15240000031242687,
+              -0.1524000000000005,
+              0.013948052477145534
+            ]
+          },
+          {
+            "id": "yellow-4",
+            "pos": [
+              0.15239999968769097,
+              0.15239999999999998,
+              0.013948052477145532
+            ]
+          },
+          {
+            "id": "preload-red",
+            "pos": [
+              0.00014670739016531552,
+              -0.3906075457372914,
+              0.029417081210954654
+            ]
+          },
+          {
+            "id": "preload-blue",
+            "pos": [
+              -1.142999999689524,
+              -0.6857999999999992,
+              0.013948052477145529
+            ]
+          },
+          {
+            "id": "load-red-1",
+            "pos": [
+              1.3207999999999998,
+              0.833119999686295,
+              0.09014805247714555
+            ]
+          },
+          {
+            "id": "load-red-2",
+            "pos": [
+              1.4223999999999999,
+              0.8331199996854911,
+              0.09014805247714552
+            ]
+          },
+          {
+            "id": "load-red-3",
+            "pos": [
+              1.3208000000000073,
+              0.7391399996895712,
+              0.0901480524771456
+            ]
+          },
+          {
+            "id": "load-red-4",
+            "pos": [
+              1.4223999999999999,
+              0.7391400003098316,
+              0.09014805247714557
+            ]
+          },
+          {
+            "id": "load-red-5",
+            "pos": [
+              1.3207999999999998,
+              0.6451599996854974,
+              0.09014805247714551
+            ]
+          },
+          {
+            "id": "load-red-6",
+            "pos": [
+              1.4223999999999999,
+              0.6451599996900734,
+              0.09014805247714552
+            ]
+          },
+          {
+            "id": "load-red-7",
+            "pos": [
+              1.3208000000000026,
+              0.551179999686072,
+              0.09014805247714552
+            ]
+          },
+          {
+            "id": "load-red-8",
+            "pos": [
+              1.4223999999999999,
+              0.5511800003115399,
+              0.09014805247714555
+            ]
+          },
+          {
+            "id": "load-blue-1",
+            "pos": [
+              -1.4223999999999999,
+              -0.833120000309091,
+              0.0901480524771455
+            ]
+          },
+          {
+            "id": "load-blue-2",
+            "pos": [
+              -1.3207999999999998,
+              -0.8331200003118724,
+              0.09014805247714554
+            ]
+          },
+          {
+            "id": "load-blue-3",
+            "pos": [
+              -1.4223999999999999,
+              -0.7391399996864377,
+              0.09014805247714551
+            ]
+          },
+          {
+            "id": "load-blue-4",
+            "pos": [
+              -1.3208000000000026,
+              -0.7391400003138905,
+              0.0901480524771455
+            ]
+          },
+          {
+            "id": "load-blue-5",
+            "pos": [
+              -1.422400000000008,
+              -0.6451600003074695,
+              0.0901480524771455
+            ]
+          },
+          {
+            "id": "load-blue-6",
+            "pos": [
+              -1.3207999999999998,
+              -0.6451600003123323,
+              0.0901480524771456
+            ]
+          },
+          {
+            "id": "load-blue-7",
+            "pos": [
+              -1.4223999999999999,
+              -0.5511800003145874,
+              0.09014805247714554
+            ]
+          },
+          {
+            "id": "load-blue-8",
+            "pos": [
+              -1.3207999999999938,
+              -0.5511799996858463,
+              0.0901480524771455
+            ]
+          }
+        ],
+        "touching": [
+          "preload-red"
+        ]
+      }
+    }
+  ],
+  "errors": [],
+  "checks": [
+    "Normal unseeded match layouts, real field bags and real keyboard only",
+    "Both goals retain score through full match and reset on results Retry",
+    "Team save/reload, cancel edit, Practice and Retry",
+    "Lift preset cancelled by manual input; pause freezes match",
+    "Normal Coding Skills six-bar entry, run/pause/resume/stop"
+  ]
+}

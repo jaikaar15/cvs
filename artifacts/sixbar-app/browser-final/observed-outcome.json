@@ -1,0 +1,29 @@
+{
+  "status": "failed",
+  "sourceCommit": "ec69d1e68f517cd3de8037b19d6ed90147168a4d",
+  "provenance": "Summary of normal-browser-partial.log and screenshots; the first script version did not persist per-case telemetry before a later failure.",
+  "drivingSkills": {
+    "target": "skills-yellow-4",
+    "goal": "L4-a",
+    "points": 16,
+    "completeMatchElapsed": 60.049999999998725,
+    "retryPoints": 0,
+    "status": "passed"
+  },
+  "teamworkSolo": {
+    "target": "yellow-1",
+    "status": "failed",
+    "phase": "turn to 180 after floor pickup and lift",
+    "elapsedAtFailure": 55.04999999999901,
+    "headingRadians": 3.108426699037908,
+    "speedMps": 0.0008563626840723314,
+    "touching": [
+      "blue-5",
+      "yellow-1"
+    ],
+    "points": 0,
+    "timeoutMs": 180000
+  },
+  "productionChangesAfterTest": false,
+  "gate": "Retain draft/research gate: both-side normal browser match and start-envelope requirements are unmet."
+}

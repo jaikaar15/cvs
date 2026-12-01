@@ -1,0 +1,171 @@
+{
+  "qaCodeCommit": "7058162f871249bd6d0fb40f23674cc9f68ed312",
+  "unchangedProductionRuntime": "14bcdd2e4dcc41b3ecad69befab5d743a96b9e6d",
+  "runtimeChanges": false,
+  "geometryChanges": false,
+  "scoringOrWarningChanges": false,
+  "productionBundleFilesIdentical": 106,
+  "officialRuleSources": [
+    "https://manuals.vex.com/iq/level-up/v2.1/game/",
+    "https://manuals.vex.com/iq/level-up/v2.1/definitions/",
+    "https://events.vex.com/faqs/50/printable"
+  ],
+  "traces": [
+    {
+      "trace": "baseline-a-60.jsonl",
+      "endedTime": 60.01666666666454,
+      "score": {
+        "goal": "L4-a",
+        "points": 16
+      },
+      "sg6Samples": 16,
+      "firstSG6Time": 26.666666666666433,
+      "otherBag": "skills-red-7",
+      "maxOtherBagDisplacementIn": 19.191203469296497,
+      "maxMonitorDistanceIn": 26.85052164598204
+    },
+    {
+      "trace": "baseline-b-60.jsonl",
+      "endedTime": 60.01666666666454,
+      "score": {
+        "goal": "L4-b",
+        "points": 16
+      },
+      "sg6Samples": 17,
+      "firstSG6Time": 26.13333333333313,
+      "otherBag": "blue-5",
+      "maxOtherBagDisplacementIn": 19.193046946066595,
+      "maxMonitorDistanceIn": 26.54954847368159
+    },
+    {
+      "trace": "retreat22-a-60.jsonl",
+      "endedTime": 60.01666666666454,
+      "score": {
+        "goal": "L4-a",
+        "points": 16
+      },
+      "sg6Samples": 0,
+      "firstSG6Time": null,
+      "otherBag": "skills-red-7",
+      "maxOtherBagDisplacementIn": 7.559394764329549,
+      "maxMonitorDistanceIn": 8.69692948111249
+    },
+    {
+      "trace": "retreat22-b-60.jsonl",
+      "endedTime": 60.01666666666454,
+      "score": {
+        "goal": "L4-b",
+        "points": 16
+      },
+      "sg6Samples": 0,
+      "firstSG6Time": null,
+      "otherBag": "blue-5",
+      "maxOtherBagDisplacementIn": 7.3374221515867175,
+      "maxMonitorDistanceIn": 8.004627301612743
+    },
+    {
+      "trace": "retreat21_5-a-60.jsonl",
+      "endedTime": 60.01666666666454,
+      "score": {
+        "goal": "L4-a",
+        "points": 16
+      },
+      "sg6Samples": 0,
+      "firstSG6Time": null,
+      "otherBag": "skills-red-7",
+      "maxOtherBagDisplacementIn": 7.358835520285178,
+      "maxMonitorDistanceIn": 8.301125882116523
+    },
+    {
+      "trace": "retreat22_5-b-60.jsonl",
+      "endedTime": 60.01666666666454,
+      "score": {
+        "goal": "L4-b",
+        "points": 16
+      },
+      "sg6Samples": 0,
+      "firstSG6Time": null,
+      "otherBag": "blue-5",
+      "maxOtherBagDisplacementIn": 7.551134292786144,
+      "maxMonitorDistanceIn": 8.850466700531666
+    }
+  ],
+  "targetedTests": {
+    "passed": 13,
+    "total": 13,
+    "cleanCompleteMatches": 10,
+    "sg6PositiveControlMatches": 1,
+    "otherIntegrationChecks": 2,
+    "fps": [
+      30,
+      60,
+      120
+    ],
+    "cleanRetreatLinesIn": [
+      21.5,
+      22,
+      22.5
+    ],
+    "positiveControlRetreatLineIn": 24,
+    "workers": 1,
+    "timeoutChanges": false
+  },
+  "browser": {
+    "sourceCommit": "7058162f871249bd6d0fb40f23674cc9f68ed312",
+    "version": "156.0.8078.79",
+    "status": "passed",
+    "completeMatches": 2,
+    "retreatIn": 22,
+    "matches": [
+      {
+        "goal": "a",
+        "fieldBags": 29,
+        "points": 16,
+        "elapsed": 60.049999999998725,
+        "warnings": [],
+        "resetPoints": 0
+      },
+      {
+        "goal": "b",
+        "fieldBags": 38,
+        "points": 16,
+        "elapsed": 60.049999999998725,
+        "warnings": [],
+        "resetPoints": 0
+      }
+    ],
+    "checks": [
+      "Normal unseeded match layouts, real field bags and real keyboard only",
+      "Both goals retain score through full match and reset on results Retry",
+      "Team save/reload, cancel edit, Practice and Retry",
+      "Lift preset cancelled by manual input; pause freezes match",
+      "Normal Coding Skills six-bar entry, run/pause/resume/stop"
+    ],
+    "errors": [],
+    "screenshotsInspected": [
+      "a-complete-match.png",
+      "b-complete-match.png",
+      "a-field-bag-carried.png",
+      "b-scored.png",
+      "autonomous-stop.png"
+    ]
+  },
+  "productionBuild": "passed",
+  "previousFullSuite": {
+    "sourceCommit": "14bcdd2e4dcc41b3ecad69befab5d743a96b9e6d",
+    "passed": 328,
+    "total": 328,
+    "files": 31,
+    "rerunThisCheckpoint": false,
+    "reason": "No production changes; rebuilt bundle hashes identical; newly changed route assertions covered by 13 targeted tests"
+  },
+  "promotion": "keep PR9 draft, no production promotion",
+  "limits": [
+    "Monitor contacts sampled about every 0.25s, not exhaustive substeps",
+    "Old stall is intermittent; 10 clean route cases and two keyboard matches are bounded evidence",
+    "SG6 distance history persists over contact gaps; no rules correction justified by these plowing traces",
+    "Physical build fidelity, native packaging/storage upgrade/signing, USB and official diagonal A-brace clearance unverified",
+    "Last dedicated strict performance result 1.842x remains below required >3x; no new benchmark or release claim"
+  ],
+  "logNormalization": "Retained console logs have only trailing horizontal whitespace removed; raw traces and browser JSON unchanged"
+}

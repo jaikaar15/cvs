@@ -23,11 +23,11 @@ describe('six-bar research floor-to-L4 cycle',()=>{
   const step=(seconds:number,codes:string[])=>{rc.setCommand(commandFromInput(mapKeys(new Set(codes),PLAYER1_KEYS)));for(let n=0;n<Math.round(seconds*fps);n++)sim.advance(1/fps);};
   const lift=(angle:number)=>{for(let t=0;t<5&&rc.armAngle<angle;t+=1/fps)step(1/fps,['KeyR','KeyQ']);expect(rc.armAngle).toBeGreaterThanOrEqual(angle);step(.3,['KeyQ']);};
   try{
-   step(.2,[]);step(1.4,['ShiftLeft','KeyW','KeyQ']);step(.5,['KeyQ']);step(.8,['ShiftLeft','KeyS','KeyQ']);
+   step(.2,[]);step(1.6,['ShiftLeft','KeyW','KeyQ']);step(.5,['KeyQ']);step(.8,['ShiftLeft','KeyS','KeyQ']);
    lift(.65);step(.4,['ShiftLeft','KeyS','KeyQ']);step(.4,['ShiftLeft','KeyW','KeyQ']);step(.5,['KeyQ']);
    const carried=pos();console.log('carry',{fps,goal,yaw,carried});expect(carried[2]).toBeGreaterThan(.15);expect(judge.snapshot().find(b=>b.id==='research')?.touchingRobot).toBe(true);
    lift(1.37);
-   for(let t=0;t<8&&side*sim.data.xpos[ch*3+1]>13.5*IN;t+=1/fps)step(1/fps,['ShiftLeft','KeyW','KeyQ']);
+   for(let t=0;t<8&&side*sim.data.xpos[ch*3+1]>12.8*IN;t+=1/fps)step(1/fps,['ShiftLeft','KeyW','KeyQ']);
    step(.3,['KeyQ']);step(1,['KeyE']);step(.5,[]);step(1,['ShiftLeft','KeyS']);step(3,[]);
    const score=scoreBags(judge.snapshot(),GOALS);console.log('floor-to-L4',{fps,goal,yaw,bag:pos(),score:score.perBag.research,time:sim.data.time});
    expect(score.perBag.research.goal).toBe(`L4-${goal}`);expect(score.perBag.research.points).toBe(16);

@@ -16,6 +16,8 @@ export interface RobotVisual {
   arm?: THREE.Group;
   wheels: Record<string, THREE.Group>;
   rollers: Record<string, THREE.Group>;
+  /** Independent body groups copied directly from compiled physics poses (closed-loop prototypes). */
+  mechanisms?: Record<string, THREE.Group>;
   /**
    * Where each moving part mounts on the real robot (metres, from the instructions). When present, the renderer
    * poses the model from the chassis pose + joint angles using these mounts, so the model always holds together

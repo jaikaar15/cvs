@@ -1,0 +1,113 @@
+{
+  "branch": "feat/sixbar-app-prototype",
+  "pullRequest": "https://github.com/jaikaar15/cvs/pull/9",
+  "base": "53d14f47fea060716d0fcb222db3193b80356da6",
+  "mainUnchanged": "9df158abdafbeb8218a32ed7e3acc6acc9740fa1",
+  "functionalTestCommit": "ec69d1e68f517cd3de8037b19d6ed90147168a4d",
+  "finalRuntimeCommit": "9b5921120db8ccb755a644a87c2e977a3e6c409b",
+  "finalRuntimeDelta": "One presentation line: Autonomous Lab capability hint names the selected robot. All physics/control code unchanged.",
+  "functional": {
+    "command": "npx vitest run --maxWorkers=1 --minWorkers=1",
+    "filesPassed": 30,
+    "testsPassed": 325,
+    "durationSeconds": 1639.46,
+    "performanceGateIncluded": false,
+    "log": "functional-suite.log"
+  },
+  "productionBuild": {
+    "status": "passed",
+    "commit": "9b5921120db8ccb755a644a87c2e977a3e6c409b",
+    "command": "npm run build",
+    "log": "final-production-build.log"
+  },
+  "researchTypes": {
+    "status": "passed",
+    "command": "npx tsc --project research/tsconfig.json"
+  },
+  "sixbarNormalMatchTests": {
+    "status": "passed",
+    "cases": 6,
+    "sides": [
+      "L4-a",
+      "L4-b"
+    ],
+    "fps": [
+      30,
+      60,
+      120
+    ],
+    "checks": [
+      "unseeded default MatchRunner layouts",
+      "original floor bag pickup and carry",
+      "physical L4 scoring",
+      "score held through full match and reset to zero on restart"
+    ],
+    "warnings": "All six routes record SG6 two-bag contact/possession warnings; these are not clean competition runs."
+  },
+  "visualAndControlUnitTests": {
+    "status": "passed",
+    "cases": 2,
+    "checks": [
+      "two-slot pin-loop independence",
+      "compiled body/visual pose agreement within 20 micrometers",
+      "team persistence",
+      "manual preset cancellation",
+      "pause/resume",
+      "supported routine stop"
+    ]
+  },
+  "researchRegression": {
+    "status": "passed",
+    "cases": 46,
+    "approachMatrix": 36
+  },
+  "normalBrowserMatch": {
+    "status": "failed",
+    "completedCases": 1,
+    "attemptedCases": 2,
+    "evidence": "browser-final/observed-outcome.json",
+    "failure": "Second-side turn blocked near blue-5 with held yellow-1; unchanged 180-second timeout. No collision or scoring changes."
+  },
+  "savedPlansBrowser": {
+    "status": "passed",
+    "checks": 5,
+    "evidence": "saved-plans/browser-results.json"
+  },
+  "existingL3Browser": {
+    "status": "passed",
+    "checks": 2,
+    "evidence": "l3/browser-l3.json"
+  },
+  "controlsBrowser": {
+    "status": "passed",
+    "commit": "ec69d1e68f517cd3de8037b19d6ed90147168a4d",
+    "evidence": "browser-controls-final/results.json"
+  },
+  "startEnvelopeGate": {
+    "status": "failed",
+    "modeledLengthInches": 21,
+    "limitInches": 20,
+    "disclosedInPicker": true
+  },
+  "mergeStatus": "Draft/research gate retained; no merge or publication.",
+  "releaseBlockers": [
+    "Previously measured integrated-main strict performance 1.842155036x, required >3x; no new performance run",
+    "Official diagonal A-brace clearance still unresolved",
+    "Publishing Mac/native WKWebView storage and packaged upgrade unverified",
+    "Normal signing/Sparkle updater verification unavailable here"
+  ],
+  "untested": [
+    "macOS",
+    "WebKit",
+    "USB hardware",
+    "faithful dimensions of an identified competition six-bar build"
+  ],
+  "finalControlsBrowser": {
+    "status": "passed",
+    "commit": "9b5921120db8ccb755a644a87c2e977a3e6c409b",
+    "checks": 3,
+    "capabilityLabelAssertion": true,
+    "errors": [],
+    "evidence": "browser-controls-labeled/results.json"
+  }
+}

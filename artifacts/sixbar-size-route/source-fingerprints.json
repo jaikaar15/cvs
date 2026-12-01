@@ -1,0 +1,11 @@
+{
+  "testedCommit": "14bcdd2e4dcc41b3ecad69befab5d743a96b9e6d",
+  "geometryCommit": "80f08b514959c50a11f79d469c856fd3a593ffd1",
+  "sha256": {
+    "src/robots/sixbarSpec.ts": "5c7230aff0d254cb2129d067259e519132d1aab4c963d50fd1a81acd47451918",
+    "src/robots/registry.ts": "326888ef10bc086ae1e39d78cca1c865a3429bb0bc4f12acea140042e38950a4",
+    "scripts/browser-sixbar-app.mjs": "b32c8ab5c6cb53b90aeb3a73f4950e019d9fa95c96e9d48af377c3fbd6efbde2",
+    "tests/sixbar-app.test.ts": "b14eddba80a3ad8ba85061e55061bb1149a1973ffa1c3d0f3f6693b2c32bac54",
+    "tests/sixbar-size.test.ts": "99522453ecef0fac6ca3fe74b20bdb267f3fff5e83b46b6ca1c7451be545a35e"
+  }
+}
