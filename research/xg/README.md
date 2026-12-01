@@ -1,5 +1,7 @@
 # Disabled XG mechanism research
 
+Latest: [landing diagnosis and clear-start control trials](../../docs/qa/xg-landing-checkpoint.md) at `3985babee967706d2f3827d2c9104a662f45323b`. Contact briefly scores, then support is lost; six instrumented baseline launches and eight clear-start moving launches still produce zero settled placements. The updated research UI passes four keyboard control checks, all ending at zero. See the [morning handoff](../../docs/qa/morning-handoff.md) for merged versus draft work and release blockers.
+
 This checkpoint is **not a selectable robot, a finished Coming Soon feature, or a release candidate**. The production registry remains unchanged. No production entry imports `research/`; the separate research build is never passed to the native builder.
 
 The creator identifies the XG V2 as using a **gear-only differential PTO shared by claw and catapult**. That mechanism is the basis of this experiment. The supplied V2 still could not be downloaded (HTTP 403), and video access was throttled. We have not observed scaled views, the complete gearing/selector, or a continuous pickup/fire/rearm cycle. We have not retried those blocked routes.
