@@ -41,7 +41,7 @@ Nine deterministic checks pass: disabled registry, bounded input/power balance, 
 
 The separate visual build, production build and TypeScript pass. In the restored Cloud workspace, real Chromium now works. The **built research bundle** passes close/fire/rewind and floor pickup with real Q/X/Z and Shift-W/Q/R keyboard events. Its observed release apex is recorded in `evidence/browser/results.json`; bag position is observed, never set. Screenshots were opened and inspected. This closes the previous environment-only visual blocker, but **does not prove production menu integration, scoring or source fidelity**.
 
-The first development-server attempt failed because a shared node_modules symlink resolved the WASM file outside Vite's root. Serving the ordinary built research bundle resolved that local provisioning issue without broadening Vite access or changing production configuration. The visual harness now supports compiled mesh geoms as well as primitives and uses native field colors for inspection. Current field geoms are primitives; the mesh addition is not a field-physics fix.
+The first development-server attempt failed because a shared node_modules symlink resolved the WASM file outside Vite's root. Serving the ordinary built research bundle resolved that local provisioning issue without broadening Vite access or changing production configuration. The visual harness now supports compiled mesh geoms as well as primitives and uses native field colors for inspection. Current field geoms are primitives; the mesh addition is not a field-physics fix. The collision-only view shows gaps below the existing partial support-plate proxies; it does not claim to render complete field CAD.
 
 Reproduce the browser check separately from the app build:
 

@@ -1,0 +1,23 @@
+vite v8.3.8 building client environment for production...
+transforming...
+[plugin rolldown:vite-resolve] Module "module" has been externalized for browser compatibility, imported by "/workspace/cvs-perf/node_modules/@mujoco/mujoco/mujoco.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+✓ 26 modules transformed.
+rendering chunks...
+computing gzip size...
+research-dist/research/xg/index.html                           1.18 kB │ gzip:     0.73 kB
+research-dist/assets/mujoco-sWiOVBwr.wasm                 11,201.30 kB │ gzip: 2,815.95 kB
+research-dist/assets/__vite-browser-external-CB9T68pL.js       0.10 kB │ gzip:     0.11 kB
+research-dist/assets/rolldown-runtime-WkwZ5CU-.js              0.59 kB │ gzip:     0.36 kB
+research-dist/assets/index-BbyotqZh.js                       703.02 kB │ gzip:   187.55 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 837ms
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
