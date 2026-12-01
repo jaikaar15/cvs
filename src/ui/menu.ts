@@ -160,7 +160,7 @@ export function showMainMenu(opts: MainMenuOptions): void {
         return;
       }
       const group = radioGroup(slotTitle(slot, i), robots.map((r) => r.id), slot.robot,
-        (id) => { const r = robots.find((x) => x.id === id)!; return { name: r.name, line: '', disabled: !r.available, soon: !r.available }; },
+        (id) => { const r = robots.find((x) => x.id === id)!; return { name: r.name, line: r.description ?? '', disabled: !r.available, soon: !r.available }; },
         (id) => { setup.robots[i] = { ...setup.robots[i], robot: id }; if (id !== 'robohive') delete setup.drill; renderOptions(); refreshFooter(); remember(); });
       group.classList.add('cvs-robots');
       parts.push(group);

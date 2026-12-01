@@ -1,6 +1,7 @@
 // Robots available to matches. Each entry pairs the physics spec with its VEX-part 3D model and where its
 // yellow preload starts (robot frame, inches — must touch exactly this robot, SG5).
-import { IN } from '../types';
+import { SIXBAR_PHYSICS, SIXBAR_PRELOAD } from './sixbarSpec';
+import { buildSixbarVisual } from './sixbarVisual';
 import type { RobotPhysicsSpec } from './types';
 import type { RobotControlLabels } from '../ui/settingsModel';
 import { FLOP_PHYSICS, FLOP_PRELOAD } from './flopSpec';
@@ -12,6 +13,7 @@ export interface RobotEntry {
   id: string;
   name: string;
   available: boolean;
+  description?: string;
   physics?: RobotPhysicsSpec;
   buildVisual?: () => Promise<RobotVisual>;
   /** preload bag centre in the robot frame (metres) and yaw relative to the robot */
@@ -27,7 +29,13 @@ export const ROBOTS: RobotEntry[] = [
     preload: FLOP_PRELOAD,
   },
   { id: 'catapult', name: 'Catapult bot', available: false },
-  { id: 'sixbar', name: 'Six-bar L4 bot', available: false },
+  { id: 'sixbar', name: 'Six-bar L4 (prototype)', available: true,
+    description: 'Generic six-bar with estimated dimensions and intake; not a measured competition build.',
+    physics: SIXBAR_PHYSICS, buildVisual: buildSixbarVisual,
+    preload: { pos: [SIXBAR_PRELOAD.x, SIXBAR_PRELOAD.y, SIXBAR_PRELOAD.z], yawDeg: 0 },
+    controls: { intake: 'Rollers in / out · hold inward while carrying', arm: 'Six-bar lift up / down',
+      presets: 'Lift presets 1–3 · 4 L4 clearance (80°)' },
+  },
   { id: 'xg', name: 'XG Bot', available: false },
   {
     // physics + model from the user's build instructions (Quasar-3722U)

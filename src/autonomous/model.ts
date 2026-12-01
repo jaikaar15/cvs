@@ -14,7 +14,7 @@ export const SCENARIOS = {
   l4: 'RoboHive yellow-bag L4 placement',
 } as const;
 export type Scenario = keyof typeof SCENARIOS;
-export type Robot = 'flop' | 'robohive';
+export type Robot = 'flop' | 'robohive' | 'sixbar';
 export type Outcome = 'possession' | 'score' | 'motion';
 export const PRESETS: ArmPreset[] = ['stow', 'L1', 'L2', 'L3', 'top'];
 export const COMMANDS = {
@@ -126,7 +126,7 @@ function readProject(json: string, runnable: boolean): Project {
   if (json.length > 64_000) throw new Error('File exceeds the 64 KB limit.');
   const obj = record(JSON.parse(json));
   if (obj.version !== 1) throw new Error('This file uses an unsupported schema version.');
-  const robot = choice(obj.robot, ['flop', 'robohive'], 'robot');
+  const robot = choice(obj.robot, ['flop', 'robohive', 'sixbar'], 'robot');
   const scenario = choice(obj.scenario, Object.keys(SCENARIOS) as Scenario[], 'scenario');
   if (robot !== 'robohive' && (scenario === 'stm' || scenario === 'l4')) throw new Error('This scenario requires RoboHive.');
   if (typeof obj.name !== 'string' || !obj.name.trim() || obj.name.length > 80) throw new Error('Enter a name of 1–80 characters.');

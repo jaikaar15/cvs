@@ -10,7 +10,7 @@ let mj:Awaited<ReturnType<typeof loadMujoco>>;
 beforeAll(async()=>{mj=await loadMujoco();});
 const floor=fieldMjcf().split('\n').filter(s=>s.includes('name="field:floor"')).join('\n');
 describe('disabled six-bar research',()=>{
- it('keeps the unverified robot unavailable',()=>expect(ROBOTS.find(r=>r.id==='sixbar')?.available).toBe(false));
+ it('labels the integrated generic robot as a prototype',()=>{ const r=ROBOTS.find(r=>r.id==='sixbar')!;expect(r.name).toContain('(prototype)');expect(r.description).toContain('not a measured competition build'); });
  it('lifts a real bag with two closed pin loops and a level carrier',()=>{
   const m=mj.MjModel.from_xml_string(sixbarWorld(floor,[SIXBAR_PRELOAD]));const d=new mj.MjData(m);mj.mj_forward(m,d);
   const rc=new RobotController(mj,m,d,SIXBAR_RESEARCH);const bag=mj.mj_name2id(m,mj.mjtObj.mjOBJ_BODY.value,'bag:research');
