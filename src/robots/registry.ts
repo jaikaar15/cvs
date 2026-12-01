@@ -30,7 +30,7 @@ export const ROBOTS: RobotEntry[] = [
   },
   { id: 'catapult', name: 'Catapult bot', available: false },
   { id: 'sixbar', name: 'Six-bar L4 (prototype)', available: true,
-    description: 'Generic six-bar with estimated dimensions and intake; not a measured competition build. Its 21 in stowed length exceeds the 20 in competition start limit.',
+    description: 'Generic six-bar with estimated dimensions and intake; not a measured competition build. Stowed collision geometry is about 19.9 × 8.7 × 11 in in the simulator.',
     physics: SIXBAR_PHYSICS, buildVisual: buildSixbarVisual,
     preload: { pos: [SIXBAR_PRELOAD.x, SIXBAR_PRELOAD.y, SIXBAR_PRELOAD.z], yawDeg: 0 },
     controls: { intake: 'Intake · hold to carry', arm: 'Lift up / down',

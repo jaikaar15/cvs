@@ -43,7 +43,7 @@ it.each([30,60,120].flatMap(fps=>['a','b'].map(goal=>({fps,goal}))))('physically
   step(.5,['KeyQ']);
   for(let t=0;t<5 && rc.armAngle<1.37;t+=1/fps)step(1/fps,['KeyR','KeyQ']);
   step(.3,['KeyQ']);
-  for(let t=0;t<6 && side*sim.data.xpos[3*ch+1]>13.5*IN;t+=1/fps)step(1/fps,['ShiftLeft','KeyW','KeyQ']);
+  for(let t=0;t<6 && side*sim.data.xpos[3*ch+1]>12.8*IN;t+=1/fps)step(1/fps,['ShiftLeft','KeyW','KeyQ']);
   step(.3,['KeyQ']);step(1,['KeyE']);step(.5,[]);step(.7,['ShiftLeft','KeyS']);step(3,[]);
   const score=scoreBags(judge.snapshot(),GOALS),b=sim.bagBodyIds[0][0];
   console.log('L4 placement',{fps,goal,pose:Array.from(sim.data.xpos.slice(ch*3,ch*3+3)),arm:rc.armAngle,bag:Array.from(sim.data.xpos.slice(b*3,b*3+3)),points:score.total,contacts:score.total?undefined:Array.from({length:sim.data.ncon},(_,i)=>{const c=sim.data.contact.get(i);return[sim.mj.mj_id2name(sim.model,sim.mj.mjtObj.mjOBJ_GEOM.value,c.geom1),sim.mj.mj_id2name(sim.model,sim.mj.mjtObj.mjOBJ_GEOM.value,c.geom2)];}).filter(c=>c.some(n=>n?.startsWith('bag:')))});

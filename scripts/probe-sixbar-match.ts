@@ -15,12 +15,12 @@ try{
  step(3.3);log('start');step(1,['KeyE']);step(.5);log('preload-out');
  until(()=>side*pose().y<=20*IN,['ShiftLeft','KeyW']);step(.2);
  turn(side===1?0:180);until(()=>side*pose().x>=12*IN,['ShiftLeft','KeyW']);step(.2);
- turn(-side*90);until(()=>side*pose().y<=18*IN,['ShiftLeft','KeyW','KeyQ']);step(.5,['KeyQ']);log('acquire');
- until(()=>side*pose().y>=22*IN,['ShiftLeft','KeyS','KeyQ']);
+ turn(-side*90);until(()=>side*(pose().y-bag()[1])<=10.5*IN,['ShiftLeft','KeyW','KeyQ']);step(.5,['KeyQ']);log('acquire');
+ until(()=>side*pose().y>=24*IN,['ShiftLeft','KeyS','KeyQ']);
  until(()=>runner.robots[0].ctrl.armAngle>=.65,['KeyR','KeyQ']);step(.3,['KeyQ']);log('carry');
  turn(side===1?0:180,true);until(()=>side*pose().x>=18*IN,['ShiftLeft','KeyW','KeyQ']);step(.2,['KeyQ']);
  turn(-side*90,true);until(()=>runner.robots[0].ctrl.armAngle>=1.37,['KeyR','KeyQ']);step(.3,['KeyQ']);
- until(()=>side*pose().y<=13.5*IN,['ShiftLeft','KeyW','KeyQ']);step(.3,['KeyQ']);log('approach');
+ until(()=>side*pose().y<=13.2*IN,['ShiftLeft','KeyW','KeyQ']);step(.3,['KeyQ']);log('approach');
  step(1,['KeyE']);step(.5);step(1,['ShiftLeft','KeyS']);step(3);log('score');
  while(runner.phase!=='ended')step(1/fps);log('ended');
 }finally{runner.sim.dispose();}

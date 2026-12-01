@@ -20,10 +20,10 @@ const read=()=>page.evaluate(()=>{
   touching:r.referee.snapshot().filter(b=>b.touchingRobot).map(b=>b.id)};
 });
 async function keys(codes,seconds){const t=(await read()).elapsed;for(const k of codes)await page.keyboard.down(k);await page.waitForFunction(({t,seconds})=>window.cvs.runner.elapsed>=t+seconds,{t,seconds});for(const k of codes)await page.keyboard.up(k);}
-async function until(codes,kind,target,side=1){
+async function until(codes,kind,target,side=1,bagId){
  console.log('until',kind,target,side, (await read()).elapsed);
  for(const k of codes)await page.keyboard.down(k);
- await page.waitForFunction(({kind,target,side})=>{const r=window.cvs.runner,p=r.robotPose();return kind==='arm'?r.robots[0].ctrl.armAngle>=target:kind==='x'?side*p.x>=target:kind==='forward'?side*p.y<=target:side*p.y>=target;},{kind,target,side});
+ await page.waitForFunction(({kind,target,side,bagId})=>{const r=window.cvs.runner,p=r.robotPose();if(kind==='pickup'){const i=r.bags.findIndex(b=>b.id===bagId);return side*(p.y-r.sim.data.xpos[3*r.sim.bagBodyIds[i][0]+1])<=target;}return kind==='arm'?r.robots[0].ctrl.armAngle>=target:kind==='x'?side*p.x>=target:kind==='forward'?side*p.y<=target:side*p.y>=target;},{kind,target,side,bagId});
  for(const k of codes)await page.keyboard.up(k);
 }
 async function turn(deg,holding=false){
@@ -49,13 +49,13 @@ try{
   console.log('normal start',goal,initial.elapsed);await page.screenshot({path:`${out}/${goal}-normal-start.png`});
   await keys(['e'],1);await keys([],.5);await until(['Shift','w'],'forward',20*.0254,side);await keys([],.2);
   await turn(side===1?0:180);await until(['Shift','w'],'x',12*.0254,side);await keys([],.2);
-  await turn(-side*90);await until(['Shift','w','q'],'forward',18*.0254,side);await keys(['q'],.5);
-  await until(['Shift','s','q'],'back',22*.0254,side);await until(['r','q'],'arm',.65);await keys(['q'],.3);
+  await turn(-side*90);await until(['Shift','w','q'],'pickup',10.5*.0254,side,target);await keys(['q'],.5);
+  await until(['Shift','s','q'],'back',24*.0254,side);await until(['r','q'],'arm',.65);await keys(['q'],.3);
   const carried=await read();assert(carried.bagPositions.find(b=>b.id===target).pos[2]>.15);assert(carried.touching.includes(target));
   await page.screenshot({path:`${out}/${goal}-field-bag-carried.png`});
   await turn(side===1?0:180,true);await until(['Shift','w','q'],'x',18*.0254,side);await keys(['q'],.2);
   await turn(-side*90,true);await until(['r','q'],'arm',1.37);await keys(['q'],.3);
-  await until(['Shift','w','q'],'forward',13.5*.0254,side);await keys(['q'],.3);
+  await until(['Shift','w','q'],'forward',13.2*.0254,side);await keys(['q'],.3);
   await keys(['e'],1);await keys([],.5);await keys(['Shift','s'],1);await keys([],3);
   const scored=await read();assert.equal(scored.score.perBag[target].goal,`L4-${goal}`);assert.equal(scored.score.perBag[target].points,16);assert(!scored.touching.includes(target));
   await page.screenshot({path:`${out}/${goal}-scored.png`});

@@ -18,18 +18,19 @@ it.each([30,60,120].flatMap(fps=>[1,-1].map(side=>({fps,side}))))('normal match 
  const pose=()=>r.robotPose(),wrap=(x:number)=>Math.atan2(Math.sin(x),Math.cos(x));
  const until=(test:()=>boolean,keys:string[],max=8)=>{for(let t=0;t<max&&!test();t+=1/fps)step(1/fps,keys);expect(test()).toBe(true);};
  const turn=(deg:number,hold=false)=>{for(let t=0;t<7;t+=1/fps){const e=wrap(deg*Math.PI/180-pose().heading);if(Math.abs(e)<.015)break;step(1/fps,['ShiftLeft',e>0?'KeyA':'KeyD',...(hold?['KeyQ']:[])]);}step(.2,hold?['KeyQ']:[]);};
+ const bagY=()=>r.sim.data.xpos[r.sim.bagBodyIds[r.bags.findIndex(b=>b.id===target)][0]*3+1];
  const bagZ=()=>r.sim.data.xpos[r.sim.bagBodyIds[r.bags.findIndex(b=>b.id===target)][0]*3+2];
  try{
   await r.start(setup);expect(r.bags).toHaveLength(side===1?29:38);expect(r.bags.find(b=>b.id===target)).toMatchObject({x:side*6*IN,y:side*6*IN});
   step(3.3);expect(Math.abs(pose().x)).toBeLessThan(.01);expect(Math.abs(pose().y-side*26*IN)).toBeLessThan(.015);expect(bagZ()).toBeLessThan(.03);
   step(1,['KeyE']);step(.5);until(()=>side*pose().y<=20*IN,['ShiftLeft','KeyW']);step(.2);
   turn(side===1?0:180);until(()=>side*pose().x>=12*IN,['ShiftLeft','KeyW']);step(.2);
-  turn(-side*90);until(()=>side*pose().y<=18*IN,['ShiftLeft','KeyW','KeyQ']);step(.5,['KeyQ']);
-  until(()=>side*pose().y>=22*IN,['ShiftLeft','KeyS','KeyQ']);until(()=>r.robots[0].ctrl.armAngle>=.65,['KeyR','KeyQ']);step(.3,['KeyQ']);
+  turn(-side*90);until(()=>side*(pose().y-bagY())<=10.5*IN,['ShiftLeft','KeyW','KeyQ']);step(.5,['KeyQ']);
+  until(()=>side*pose().y>=24*IN,['ShiftLeft','KeyS','KeyQ']);until(()=>r.robots[0].ctrl.armAngle>=.65,['KeyR','KeyQ']);step(.3,['KeyQ']);
   expect(bagZ()).toBeGreaterThan(.15);expect(r.referee.snapshot().find(b=>b.id===target)?.touchingRobot).toBe(true);
   turn(side===1?0:180,true);until(()=>side*pose().x>=18*IN,['ShiftLeft','KeyW','KeyQ']);step(.2,['KeyQ']);
   turn(-side*90,true);until(()=>r.robots[0].ctrl.armAngle>=1.37,['KeyR','KeyQ']);step(.3,['KeyQ']);
-  until(()=>side*pose().y<=13.5*IN,['ShiftLeft','KeyW','KeyQ']);step(.3,['KeyQ']);step(1,['KeyE']);step(.5);step(1,['ShiftLeft','KeyS']);step(3);
+  until(()=>side*pose().y<=13.2*IN,['ShiftLeft','KeyW','KeyQ']);step(.3,['KeyQ']);step(1,['KeyE']);step(.5);step(1,['ShiftLeft','KeyS']);step(3);
   expect(r.live().score.perBag[target]).toEqual({goal,points:16});expect(r.referee.snapshot().find(b=>b.id===target)?.touchingRobot).toBe(false);
   for(let t=0;t<65&&r.phase!=='ended';t+=1/fps)step(1/fps);
   expect(r.phase).toBe('ended');expect(result?.score.perBag[target]).toEqual({goal,points:16});expect(r.elapsed).toBeGreaterThanOrEqual(60);
