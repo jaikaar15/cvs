@@ -1,6 +1,6 @@
 import { chromium } from 'playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
-const out = process.env.CVS_ARTIFACTS ?? 'artifacts/native-input/waypoint-arm';
+const out = process.env.CVS_ARTIFACTS ?? 'artifacts/native-input/waypoint-replay';
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH ?? '/usr/bin/chromium', args: ['--no-sandbox'] });
 const results = [];

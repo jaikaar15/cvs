@@ -49,8 +49,10 @@ for (const config of cases) {
     const contacts = new Map<string, { first: number; last: number; samples: number; maxNormalZ: number }>();
     const robotBrace = new Set<string>(), series: unknown[] = [], warnings = new Set<string>();
     const before = r.sim.beforeStep;
+    let contactStep = 0;
     r.sim.beforeStep = () => {
       before?.();
+      if (++contactStep % (config.contactEverySteps ?? 1) !== 0) return;
       const list = data.contact;
       for (let i = 0; i < list.size(); i++) {
         const c = list.get(i)!, a = names[c.geom1], b = names[c.geom2];
@@ -70,7 +72,7 @@ for (const config of cases) {
       if (++frame % 3 === 0 && r.phase !== 'countdown') {
         const live = r.live();
         live.warnings.forEach(w => warnings.add(w.message));
-        series.push({ t: r.elapsed, pose: r.robotPose(), bagXYZ: Array.from(data.xpos.slice(3 * body, 3 * body + 3)), bagVelocity: Array.from(data.qvel.slice(dof, dof + 6)), arm: live.mechanisms?.[0]?.armAngleRad, shots: robot.ctrl.shots, state: robot.ctrl.slingshotState, score: live.score.perBag[id] });
+        series.push({ t: r.elapsed, physicsTime: data.time, pose: r.robotPose(), bagXYZ: Array.from(data.xpos.slice(3 * body, 3 * body + 3)), bagQuat: Array.from(data.xquat.slice(4 * body, 4 * body + 4)), bagVelocity: Array.from(data.qvel.slice(dof, dof + 6)), arm: live.mechanisms?.[0]?.armAngleRad, shots: robot.ctrl.shots, state: robot.ctrl.slingshotState, score: live.score.perBag[id] });
       }
     };
     const advance = (s: number) => { for (let n = 0; n < Math.ceil(s * 60); n++) step(); };
@@ -79,6 +81,11 @@ for (const config of cases) {
     key('keydown', 'KeyW', true); const delivered = keyboard.read(0); advance(config.seconds); key('keyup', 'KeyW');
     const afterPickup = r.robotPose();
     for (let n = 0; n < 360 && !robot.ctrl.readySlingshot; n++) step();
+    if (config.loadedMoveSeconds) {
+      const code = config.loadedMoveSeconds > 0 ? 'KeyW' : 'KeyS';
+      key('keydown', code, true); advance(Math.abs(config.loadedMoveSeconds)); key('keyup', code);
+      advance(config.settleAfterMove ?? 0);
+    }
     const atFire = { time: r.elapsed, pose: r.robotPose(), ready: robot.ctrl.readySlingshot, held: robot.ctrl.loadedSlingshot };
     key('keydown', 'KeyX'); advance(.04); key('keyup', 'KeyX'); advance(9);
     const result = { ...config, delivered, afterPickup, atFire, score: r.live().score.perBag[id], total: r.live().score.total, robotBrace: [...robotBrace], warnings: [...warnings], bagContacts: Object.fromEntries(contacts), series };

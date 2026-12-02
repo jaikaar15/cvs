@@ -3,7 +3,7 @@ import { chromium } from 'playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 
-const out = process.env.CVS_ARTIFACTS ?? 'artifacts/native-input/baseline';
+const out = process.env.CVS_ARTIFACTS ?? 'artifacts/native-input/replay';
 const sourceCommit = process.env.CVS_SOURCE_COMMIT ?? execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH ?? '/usr/bin/chromium', args: ['--no-sandbox'] });

@@ -1,0 +1,71 @@
+
+ RUN  v3.2.4 /workspace/cvs-native-input
+
+ ❯ tests/input.test.ts (18 tests | 2 failed) 32ms
+   × KeyboardDriver modifier delivery > uses the Shift flag when focus missed the physical Shift keydown 14ms
+     → expected 1 to be 0.22 // Object.is equality
+   ✓ KeyboardDriver modifier delivery > does not invent a side-specific custom Shift action from the modifier flag 2ms
+   × KeyboardDriver modifier delivery > clears modifier state and held inputs on blur or map changes 1ms
+     → expected 1 to be 0.22 // Object.is equality
+   ✓ deadzone > zeroes small values and rescales 1ms
+   ✓ deadzone > handles NaN 0ms
+   ✓ mapGamepad > inverts Y so up is +1 1ms
+   ✓ mapGamepad > maps buttons 0ms
+   ✓ mapGamepad > returns +0 not -0 at rest 0ms
+   ✓ mapKeys > player 1 sticks and buttons 0ms
+   ✓ mapKeys > opposite keys cancel 1ms
+   ✓ mapKeys > players are independent 1ms
+   ✓ mapKeys > Shift gives precision driving without slowing mechanisms or analog input 5ms
+   ✓ mapKeys > keeps custom Shift bindings and uses the other Shift for precision 0ms
+   ✓ driveMix > tank passes sticks through 1ms
+   ✓ driveMix > arcade forward + turn right desaturates 0ms
+   ✓ driveMix > arcade pivot 0ms
+   ✓ driveMix > split uses right X for turn 0ms
+   ✓ mergeInputs > gamepad overrides only when active 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/input.test.ts > KeyboardDriver modifier delivery > uses the Shift flag when focus missed the physical Shift keydown
+AssertionError: expected 1 to be 0.22 // Object.is equality
+
+- Expected
++ Received
+
+- 0.22
++ 1
+
+ ❯ tests/input.test.ts:23:34
+     21|     const { driver, key } = fixture();
+     22|     key('keydown', 'KeyW', true);
+     23|     expect(driver.read(0).leftY).toBe(KEYBOARD_PRECISION);
+       |                                  ^
+     24|     key('keyup', 'KeyW', true);
+     25|     expect(driver.read(0).leftY).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/input.test.ts > KeyboardDriver modifier delivery > clears modifier state and held inputs on blur or map changes
+AssertionError: expected 1 to be 0.22 // Object.is equality
+
+- Expected
++ Received
+
+- 0.22
++ 1
+
+ ❯ tests/input.test.ts:46:34
+     44|     const { driver, target, key } = fixture();
+     45|     key('keydown', 'KeyW', true);
+     46|     expect(driver.read(0).leftY).toBe(KEYBOARD_PRECISION);
+       |                                  ^
+     47|     target.dispatchEvent(new Event('blur'));
+     48|     expect(driver.read(0)).toEqual(emptyInput());
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 16 passed (18)
+   Start at  01:04:58
+   Duration  832ms (transform 194ms, setup 0ms, collect 205ms, tests 32ms, environment 0ms, prepare 203ms)
+

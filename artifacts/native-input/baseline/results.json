@@ -1,0 +1,1093 @@
+{
+  "sourceCommit": "bc629f3aed9d6155926980a2b2129edf56ec9c2d",
+  "browser": "156.0.8078.79",
+  "timing": "simulation time for manual input duration; STM advances to x=34in; normal production UI and read-only telemetry",
+  "nativeEventDelivery": "not observed: flag-only is an explicit diagnostic input stream, not a claim about CUA on macOS",
+  "results": [
+    {
+      "drill": "manual-l3",
+      "input": "separate-shift",
+      "seconds": 1.6,
+      "stages": [
+        {
+          "label": "before-pickup",
+          "elapsed": 2.000000000000001,
+          "pose": {
+            "x": -1.0929290054093936,
+            "y": 0.10670315920202517,
+            "heading": -1.5708464163252456,
+            "speed": 0.00008640008994211757,
+            "spin": 0.000004623236557555877
+          },
+          "shots": 0,
+          "state": "empty",
+          "held": false,
+          "ready": false,
+          "bag": {
+            "id": "red-1",
+            "color": "red",
+            "x": -1.0958509833310015,
+            "y": -0.27048069398113533,
+            "yawDeg": -0.0005121643881859063,
+            "z": 0.015
+          },
+          "score": {
+            "goal": null,
+            "points": 0
+          },
+          "total": 0,
+          "warnings": [],
+          "stm": "",
+          "inputLabel": "Live inputs. Left stick 0, 0 percent; right stick 0, 0 percent. No buttons pressed."
+        },
+        {
+          "label": "input-held",
+          "elapsed": 2.25,
+          "pose": {
+            "x": -1.0929425338926906,
+            "y": 0.08408777121572349,
+            "heading": -1.5699103668926917,
+            "speed": 0.1923211492722208,
+            "spin": 0.0022083407737116863
+          },
+          "shots": 0,
+          "state": "empty",
+          "held": false,
+          "ready": false,
+          "bag": {
+            "id": "red-1",
+            "color": "red",
+            "x": -1.0958927773896487,
+            "y": -0.270480623001338,
+            "yawDeg": -0.0004138368657563446,
+            "z": 0.015
+          },
+          "score": {
+            "goal": null,
+            "points": 0
+          },
+          "total": 0,
+          "warnings": [],
+          "stm": "",
+          "inputLabel": "Live inputs. Left stick 0, 22 percent; right stick 0, 0 percent. No buttons pressed."
+        },
+        {
+          "label": "input-released",
+          "elapsed": 3.7499999999999947,
+          "pose": {
+            "x": -1.0930259657110155,
+            "y": -0.16685716361683478,
+            "heading": -1.5711153633996258,
+            "speed": 0.004079039642786401,
+            "spin": -0.019562943729501188
+          },
+          "shots": 0,
+          "state": "settling",
+          "held": true,
+          "ready": false,
+          "bag": {
+            "id": "red-1",
+            "color": "red",
+            "x": -1.0789449670692828,
+            "y": -0.0936032530646914,
+            "yawDeg": 1.0331215028989391,
+            "z": 0.015
+          },
+          "score": {
+            "goal": null,
+            "points": 0
+          },
+          "total": 0,
+          "warnings": [],
+          "stm": "",
+          "inputLabel": "Live inputs. Left stick 0, 0 percent; right stick 0, 0 percent. No buttons pressed."
+        },
+        {
+          "label": "before-fire",
+          "elapsed": 4.549999999999992,
+          "pose": {
+            "x": -1.09294905638222,
+            "y": -0.1667545457616826,
+            "heading": -1.5712801869273698,
+            "speed": 0.000015384453237809483,
+            "spin": -7.318649113197113e-8
+          },
+          "shots": 0,
+          "state": "ready",
+          "held": true,
+          "ready": true,
+          "bag": {
+            "id": "red-1",
+            "color": "red",
+            "x": -1.0773227221139021,
+            "y": -0.09460948268237815,
+            "yawDeg": 0.2396209083218229,
+            "z": 0.015
+          },
+          "score": {
+            "goal": null,
+            "points": 0
+          },
+          "total": 0,
+          "warnings": [],
+          "stm": "",
+          "inputLabel": "Live inputs. Left stick 0, 0 percent; right stick 0, 0 percent. No buttons pressed."
+        },
+        {
+          "label": "settled",
+          "elapsed": 13.550000000000058,
+          "pose": {
+            "x": -1.0931658511488282,
+            "y": -0.16530157401147633,
+            "heading": -1.5717212064031474,
+            "speed": 0.00002414246516665588,
+            "spin": -0.0000012770606167056448
+          },
+          "shots": 1,
+          "state": "empty",
+          "held": false,
+          "ready": false,
+          "bag": {
+            "id": "red-1",
+            "color": "red",
+            "x": -1.0664486220197373,
+            "y": 0.840006806015326,
+            "yawDeg": -7.701056865256871,
+            "z": 0.015
+          },
+          "score": {
+            "goal": "red-L3",
+            "points": 12
+          },
+          "total": 12,
+          "warnings": [],
+          "stm": "",
+          "inputLabel": "Live inputs. Left stick 0, 0 percent; right stick 0, 0 percent. No buttons pressed."
+        }
+      ],
+      "errors": [],
+      "scoredL3": true,
+      "events": [
+        {
+          "type": "keydown",
+          "code": "ShiftLeft",
+          "key": "Shift",
+          "shiftKey": true,
+          "repeat": false,
+          "trusted": true,
+          "elapsed": 2.0500000000000007,
+          "target": "BODY"
+        },
+        {
+          "type": "keydown",
+          "code": "KeyW",
+          "key": "w",
+          "shiftKey": true,
+          "repeat": false,
+          "trusted": true,
+          "elapsed": 2.1000000000000005,
+          "target": "BODY"
+        },
+        {
+          "type": "keyup",
+          "code": "KeyW",
+          "key": "w",
+          "shiftKey": true,
+          "repeat": false,
+          "trusted": true,
+          "elapsed": 3.649999999999995,
+          "target": "BODY"
+        },
+        {
+          "type": "keyup",
+          "code": "ShiftLeft",
+          "key": "Shift",
+          "shiftKey": false,
+          "repeat": false,
+          "trusted": true,
+          "elapsed": 3.699999999999995,
+          "target": "BODY"
+        },
+        {
+          "type": "keydown",
+          "code": "KeyX",
+          "key": "x",
+          "shiftKey": false,
+          "repeat": false,
+          "trusted": true,
+          "elapsed": 4.599999999999992,
+          "target": "BODY"
+        },
+        {
+          "type": "keyup",
+          "code": "KeyX",
+          "key": "x",
+          "shiftKey": false,
+          "repeat": false,
+          "trusted": true,
+          "elapsed": 4.749999999999991,
+          "target": "BODY"
+        }
+      ]
+    },
+    {
+      "drill": "manual-l3",
+      "input": "flag-only",
+      "seconds": 1.6,
+      "stages": [
+        {
+          "label": "before-pickup",
+          "elapsed": 2.000000000000001,
+          "pose": {
+            "x": -1.0929290054093936,
+            "y": 0.10670315920202517,
+            "heading": -1.5708464163252456,
+            "speed": 0.00008640008994211757,
+            "spin": 0.000004623236557555877
+          },
+          "shots": 0,
+          "state": "empty",
+          "held": false,
+          "ready": false,
+          "bag": {
+            "id": "red-1",
+            "color": "red",
+            "x": -1.0958509833310015,
+            "y": -0.27048069398113533,
+            "yawDeg": -0.0005121643881859063,
+            "z": 0.015
+          },
+          "score": {
+            "goal": null,
+            "points": 0
+          },
+          "total": 0,
+          "warnings": [],
+          "stm": "",
+          "inputLabel": "Live inputs. Left stick 0, 0 percent; right stick 0, 0 percent. No buttons pressed."
+        },
+        {
+          "label": "input-held",
+          "elapsed": 2.2,
+          "pose": {
+            "x": -1.0928035513192103,
+            "y": 0.046128734717155534,
+            "heading": -1.5618427788480012,
+            "speed": 0.7851198693445641,
+            "spin": 0.0949629954132006
+          },
+          "shots": 0,
+          "state": "empty",
+          "held": false,
+          "ready": false,
+          "bag": {
+            "id": "red-1",
+            "color": "red",
+            "x": -1.0958844250274729,
+            "y": -0.27048069093019117,
+            "yawDeg": -0.0004987506915237118,
+            "z": 0.015
+          },
+          "score": {
+            "goal": null,
+            "points": 0
+          },
+          "total": 0,
+          "warnings": [],
+          "stm": "",
+          "inputLabel": "Live inputs. Left stick 0, 100 percent; right stick 0, 0 percent. No buttons pressed."
+        },
+        {
+          "label": "input-released",
+          "elapsed": 3.699999999999995,
+          "pose": {
+            "x": -1.1000827168813438,
+            "y": -0.6637314808227125,
+            "heading": -1.5743687544610727,
+            "speed": 0.002556303335648753,
+            "spin": -0.011995354781452201
+          },
+          "shots": 0,
+          "state": "settling",
+          "held": true,
+          "ready": false,
+          "bag": {
+            "id": "red-1",
+            "color": "red",
+            "x": -1.089198291958785,
+            "y": -0.6157487365925913,
+            "yawDeg": -0.20465388701978862,
+            "z": 0.015
+          },
+          "score": {
+            "goal": null,
+            "points": 0
+          },
+          "total": 0,
+          "warnings": [
+            {
+              "code": "SG6",
+              "message": "Red robot is controlling 2 bags — max 1 (SG6)"
+            }
+          ],
+          "stm": "",
+          "inputLabel": "Live inputs. Left stick 0, 0 percent; right stick 0, 0 percent. No buttons pressed."
+        },
+        {
+          "label": "before-fire",
+          "elapsed": 4.099999999999993,
+          "pose": {
+            "x": -1.1000865204745613,
+            "y": -0.6637716160399,
+            "heading": -1.5747267204189384,
+            "speed": 0.00002355046724093506,
+            "spin": 0.0001339789643599621
+          },
+          "shots": 0,
+          "state": "ready",
+          "held": true,
+          "ready": true,
+          "bag": {
+            "id": "red-1",
+            "color": "red",
+            "x": -1.0891977238110686,
+            "y": -0.6158366682685378,
+            "yawDeg": -0.2347351447865621,
+            "z": 0.015
+          },
+          "score": {
+            "goal": null,
+            "points": 0
+          },
+          "total": 0,
+          "warnings": [
+            {
+              "code": "SG6",
+              "message": "Red robot is controlling 2 bags — max 1 (SG6)"
+            }
+          ],
+          "stm": "",
+          "inputLabel": "Live inputs. Left stick 0, 0 percent; right stick 0, 0 percent. No buttons pressed."
+        },
+        {
+          "label": "settled",
+          "elapsed": 13.100000000000051,
+          "pose": {
+            "x": -1.1002767801585764,
+            "y": -0.6607728042114814,
+            "heading": -1.5730621705545003,
+            "speed": 0.00007561625076993965,
+            "spin": -0.000020619892456930846
+          },
+          "shots": 1,
+          "state": "empty",
+          "held": false,
+          "ready": false,
+          "bag": {
+            "id": "red-1",
+            "color": "red",
+            "x": -1.0790369293681714,
+            "y": -0.10825404120600164,
+            "yawDeg": -0.4248894713152935,
+            "z": 0.015
+          },
+          "score": {
+            "goal": null,
+            "points": 0
+          },
+          "total": 0,
+          "warnings": [],
+          "stm": "",
+          "inputLabel": "Live inputs. Left stick 0, 0 percent; right stick 0, 0 percent. No buttons pressed."
+        }
+      ],
+      "errors": [],
+      "scoredL3": false,
+      "events": [
+        {
+          "type": "keydown",
+          "code": "KeyW",
+          "key": "W",
+          "shiftKey": true,
+          "repeat": false,
+          "trusted": true,
+          "elapsed": 2.0500000000000007,
+          "target": "BODY"
+        },
+        {
+          "type": "keyup",
+          "code": "KeyW",
+          "key": "w",
+          "shiftKey": false,
+          "repeat": false,
+          "trusted": true,
+          "elapsed": 3.649999999999995,
+          "target": "BODY"
+        },
+        {
+          "type": "keydown",
+          "code": "KeyX",
+          "key": "x",
+          "shiftKey": false,
+          "repeat": false,
+          "trusted": true,
+          "elapsed": 4.149999999999993,
+          "target": "BODY"
+        },
+        {
+          "type": "keyup",
+          "code": "KeyX",
+          "key": "x",
+          "shiftKey": false,
+          "repeat": false,
+          "trusted": true,
+          "elapsed": 4.299999999999993,
+          "target": "BODY"
+        }
+      ]
+    },
+    {
+      "drill": "manual-l3",
+      "input": "flag-only",
+      "seconds": 1.2,
+      "stages": [
+        {
+          "label": "before-pickup",
+          "elapsed": 2.000000000000001,
+          "pose": {
+            "x": -1.0929290054093936,
+            "y": 0.10670315920202517,
+            "heading": -1.5708464163252456,
+            "speed": 0.00008640008994211757,
+            "spin": 0.000004623236557555877
+          },
+          "shots": 0,
+          "state": "empty",
+          "held": false,
+          "ready": false,
+          "bag": {
+            "id": "red-1",
+            "color": "red",
+            "x": -1.0958509833310015,
+            "y": -0.27048069398113533,
+            "yawDeg": -0.0005121643881859063,
+            "z": 0.015
+          },
+          "score": {
+            "goal": null,
+            "points": 0
+          },
+          "total": 0,
+          "warnings": [],
+          "stm": "",
+          "inputLabel": "Live inputs. Left stick 0, 0 percent; right stick 0, 0 percent. No buttons pressed."
+        },
+        {
+          "label": "input-held",
+          "elapsed": 2.2,
+          "pose": {
+            "x": -1.0928035513192103,
+            "y": 0.046128734717155534,
+            "heading": -1.5618427788480012,
+            "speed": 0.7851198693445641,
+            "spin": 0.0949629954132006
+          },
+          "shots": 0,
+          "state": "empty",
+          "held": false,
+          "ready": false,
+          "bag": {
+            "id": "red-1",
+            "color": "red",
+            "x": -1.0958844250274729,
+            "y": -0.27048069093019117,
+            "yawDeg": -0.0004987506915237118,
+            "z": 0.015
+          },
+          "score": {
+            "goal": null,
+            "points": 0
+          },
+          "total": 0,
+          "warnings": [],
+          "stm": "",
+          "inputLabel": "Live inputs. Left stick 0, 100 percent; right stick 0, 0 percent. No buttons pressed."
+        },
+        {
+          "label": "input-released",
+          "elapsed": 3.2999999999999963,
+          "pose": {
+            "x": -1.0925926333740392,
+            "y": -0.6607941803666811,
+            "heading": -1.6081696496212683,
+            "speed": 0.019005661483601225,
+            "spin": 0.21881236868360587
+          },
+          "shots": 0,
+          "state": "settling",
+          "held": true,
+          "ready": false,
+          "bag": {
+            "id": "red-1",
+            "color": "red",
+            "x": -1.0758381128590455,
+            "y": -0.6094988445961529,
+            "yawDeg": 0.492908389979266,
+            "z": 0.015
+          },
+          "score": {
+            "goal": null,
+            "points": 0
+          },
+          "total": 0,
+          "warnings": [
+            {
+              "code": "SG6",
+              "message": "Red robot is controlling 2 bags — max 1 (SG6)"
+            }
+          ],
+          "stm": "",
+          "inputLabel": "Live inputs. Left stick 0, 0 percent; right stick 0, 0 percent. No buttons pressed."
+        },
+        {
+          "label": "before-fire",
+          "elapsed": 4.099999999999993,
+          "pose": {
+            "x": -1.0925170142441016,
+            "y": -0.66146666571315,
+            "heading": -1.6007490265230981,
+            "speed": 0.0015115221081091646,
+            "spin": -0.0029104114622795977
+          },
+          "shots": 0,
+          "state": "ready",
+          "held": true,
+          "ready": true,
+          "bag": {
+            "id": "red-1",
+            "color": "red",
+            "x": -1.0786631054729885,
+            "y": -0.6139121711603378,
+            "yawDeg": -1.6668315523885033,
+            "z": 0.015
+          },
+          "score": {
+            "goal": null,
+            "points": 0
+          },
+          "total": 0,
+          "warnings": [],
+          "stm": "",
+          "inputLabel": "Live inputs. Left stick 0, 0 percent; right stick 0, 0 percent. No buttons pressed."
+        },
+        {
+          "label": "settled",
+          "elapsed": 13.100000000000051,
+          "pose": {
+            "x": -1.0933714328448685,
+            "y": -0.6600807797429727,
+            "heading": -1.5994664601565383,
+            "speed": 0.00001655147351641029,
+            "spin": 0.0000015083640177560087
+          },
+          "shots": 1,
+          "state": "ready",
+          "held": true,
+          "ready": true,
+          "bag": {
+            "id": "red-1",
+            "color": "red",
+            "x": -1.056306581113666,
+            "y": -0.07459573802766628,
+            "yawDeg": 35.62468420990737,
+            "z": 0.015
+          },
+          "score": {
+            "goal": null,
+            "points": 0
+          },
+          "total": 0,
+          "warnings": [],
+          "stm": "",
+          "inputLabel": "Live inputs. Left stick 0, 0 percent; right stick 0, 0 percent. No buttons pressed."
+        }
+      ],
+      "errors": [],
+      "scoredL3": false,
+      "events": [
+        {
+          "type": "keydown",
+          "code": "KeyW",
+          "key": "W",
+          "shiftKey": true,
+          "repeat": false,
+          "trusted": true,
+          "elapsed": 2.0500000000000007,
+          "target": "BODY"
+        },
+        {
+          "type": "keyup",
+          "code": "KeyW",
+          "key": "w",
+          "shiftKey": false,
+          "repeat": false,
+          "trusted": true,
+          "elapsed": 3.2499999999999964,
+          "target": "BODY"
+        },
+        {
+          "type": "keydown",
+          "code": "KeyX",
+          "key": "x",
+          "shiftKey": false,
+          "repeat": false,
+          "trusted": true,
+          "elapsed": 4.149999999999993,
+          "target": "BODY"
+        },
+        {
+          "type": "keyup",
+          "code": "KeyX",
+          "key": "x",
+          "shiftKey": false,
+          "repeat": false,
+          "trusted": true,
+          "elapsed": 4.299999999999993,
+          "target": "BODY"
+        }
+      ]
+    },
+    {
+      "drill": "stm",
+      "input": "separate-shift",
+      "seconds": 1.6,
+      "stages": [
+        {
+          "label": "before-pickup",
+          "elapsed": 2.000000000000001,
+          "pose": {
+            "x": 0.6365474699111555,
+            "y": 0.7318040139979582,
+            "heading": -0.02419143819722227,
+            "speed": 0.0008998450477190167,
+            "spin": 1.3081647894140066e-7
+          },
+          "shots": 0,
+          "state": "empty",
+          "held": false,
+          "ready": false,
+          "bag": {
+            "id": "red-1",
+            "color": "red",
+            "x": 1.0668,
+            "y": 0.7365999996369647,
+            "yawDeg": 89.99999999999999,
+            "z": 0.015
+          },
+          "score": {
+            "goal": null,
+            "points": 0
+          },
+          "total": 0,
+          "warnings": [],
+          "stm": "",
+          "inputLabel": "Live inputs. Left stick 0, 0 percent; right stick 0, 0 percent. No buttons pressed."
+        },
+        {
+          "label": "input-held",
+          "elapsed": 2.25,
+          "pose": {
+            "x": 0.6550105114604846,
+            "y": 0.7315343476510378,
+            "heading": -0.014568260721055428,
+            "speed": 0.14120543371281097,
+            "spin": 0.03373253431362171
+          },
+          "shots": 0,
+          "state": "empty",
+          "held": false,
+          "ready": false,
+          "bag": {
+            "id": "red-1",
+            "color": "red",
+            "x": 1.0668,
+            "y": 0.7365999996141588,
+            "yawDeg": 89.99999999999999,
+            "z": 0.015
+          },
+          "score": {
+            "goal": null,
+            "points": 0
+          },
+          "total": 0,
+          "warnings": [],
+          "stm": "",
+          "inputLabel": "Live inputs. Left stick 0, 22 percent; right stick 0, 0 percent. No buttons pressed."
+        },
+        {
+          "label": "input-released",
+          "elapsed": 3.7999999999999945,
+          "pose": {
+            "x": 0.8688185407330634,
+            "y": 0.7328781396822148,
+            "heading": 0.0792801481702552,
+            "speed": 0.003320705342757062,
+            "spin": -0.004588093150705208
+          },
+          "shots": 0,
+          "state": "empty",
+          "held": false,
+          "ready": false,
+          "bag": {
+            "id": "red-1",
+            "color": "red",
+            "x": 0.9089624717885777,
+            "y": 0.7264812254257753,
+            "yawDeg": 88.46054961384496,
+            "z": 0.015
+          },
+          "score": {
+            "goal": null,
+            "points": 0
+          },
+          "total": 0,
+          "warnings": [],
+          "stm": "",
+          "inputLabel": "Live inputs. Left stick 0, 0 percent; right stick 0, 0 percent. No buttons pressed."
+        },
+        {
+          "label": "before-fire",
+          "elapsed": 5.249999999999989,
+          "pose": {
+            "x": 0.8684118166864191,
+            "y": 0.7319011283871529,
+            "heading": 0.07904273801950124,
+            "speed": 0.000423847663764135,
+            "spin": -0.0004665833620344974
+          },
+          "shots": 0,
+          "state": "ready",
+          "held": true,
+          "ready": true,
+          "bag": {
+            "id": "red-1",
+            "color": "red",
+            "x": 0.7911637892198882,
+            "y": 0.744161632239293,
+            "yawDeg": 94.52933579532257,
+            "z": 0.015
+          },
+          "score": {
+            "goal": null,
+            "points": 0
+          },
+          "total": 0,
+          "warnings": [],
+          "stm": "",
+          "inputLabel": "Live inputs. Left stick 0, 0 percent; right stick 0, 0 percent. No buttons pressed."
+        },
+        {
+          "label": "settled",
+          "elapsed": 14.250000000000068,
+          "pose": {
+            "x": 0.13119007954957093,
+            "y": 0.7358423768612957,
+            "heading": -0.07541147227679537,
+            "speed": 0.00006914980643447599,
+            "spin": 0.0000024688192729737635
+          },
+          "shots": 1,
+          "state": "empty",
+          "held": false,
+          "ready": false,
+          "bag": {
+            "id": "red-1",
+            "color": "red",
+            "x": -1.0948505092789624,
+            "y": 0.8448945410452617,
+            "yawDeg": 82.60754780550492,
+            "z": 0.015
+          },
+          "score": {
+            "goal": "red-L3",
+            "points": 12
+          },
+          "total": 12,
+          "warnings": [],
+          "stm": "",
+          "inputLabel": "Live inputs. Left stick 0, 0 percent; right stick 0, 0 percent. No buttons pressed."
+        }
+      ],
+      "errors": [],
+      "scoredL3": true,
+      "events": [
+        {
+          "type": "keydown",
+          "code": "ShiftLeft",
+          "key": "Shift",
+          "shiftKey": true,
+          "repeat": false,
+          "trusted": true,
+          "elapsed": 2.0500000000000007,
+          "target": "BODY"
+        },
+        {
+          "type": "keydown",
+          "code": "KeyW",
+          "key": "w",
+          "shiftKey": true,
+          "repeat": false,
+          "trusted": true,
+          "elapsed": 2.1000000000000005,
+          "target": "BODY"
+        },
+        {
+          "type": "keyup",
+          "code": "KeyW",
+          "key": "w",
+          "shiftKey": true,
+          "repeat": false,
+          "trusted": true,
+          "elapsed": 3.699999999999995,
+          "target": "BODY"
+        },
+        {
+          "type": "keyup",
+          "code": "ShiftLeft",
+          "key": "Shift",
+          "shiftKey": false,
+          "repeat": false,
+          "trusted": true,
+          "elapsed": 3.7499999999999947,
+          "target": "BODY"
+        },
+        {
+          "type": "keydown",
+          "code": "KeyC",
+          "key": "c",
+          "shiftKey": false,
+          "repeat": false,
+          "trusted": true,
+          "elapsed": 5.299999999999989,
+          "target": "BODY"
+        },
+        {
+          "type": "keyup",
+          "code": "KeyC",
+          "key": "c",
+          "shiftKey": false,
+          "repeat": false,
+          "trusted": true,
+          "elapsed": 5.449999999999989,
+          "target": "BODY"
+        }
+      ]
+    },
+    {
+      "drill": "stm",
+      "input": "flag-only",
+      "seconds": 1.6,
+      "stages": [
+        {
+          "label": "before-pickup",
+          "elapsed": 2.000000000000001,
+          "pose": {
+            "x": 0.6365474699111555,
+            "y": 0.7318040139979582,
+            "heading": -0.02419143819722227,
+            "speed": 0.0008998450477190167,
+            "spin": 1.3081647894140066e-7
+          },
+          "shots": 0,
+          "state": "empty",
+          "held": false,
+          "ready": false,
+          "bag": {
+            "id": "red-1",
+            "color": "red",
+            "x": 1.0668,
+            "y": 0.7365999996369647,
+            "yawDeg": 89.99999999999999,
+            "z": 0.015
+          },
+          "score": {
+            "goal": null,
+            "points": 0
+          },
+          "total": 0,
+          "warnings": [],
+          "stm": "",
+          "inputLabel": "Live inputs. Left stick 0, 0 percent; right stick 0, 0 percent. No buttons pressed."
+        },
+        {
+          "label": "input-held",
+          "elapsed": 2.2,
+          "pose": {
+            "x": 0.6927448565844903,
+            "y": 0.7311189048138595,
+            "heading": -0.005349027370658571,
+            "speed": 0.7126795078911138,
+            "spin": 0.1891792537295696
+          },
+          "shots": 0,
+          "state": "empty",
+          "held": false,
+          "ready": false,
+          "bag": {
+            "id": "red-1",
+            "color": "red",
+            "x": 1.0668,
+            "y": 0.73659999961869,
+            "yawDeg": 89.99999999999999,
+            "z": 0.015
+          },
+          "score": {
+            "goal": null,
+            "points": 0
+          },
+          "total": 0,
+          "warnings": [],
+          "stm": "",
+          "inputLabel": "Live inputs. Left stick 0, 100 percent; right stick 0, 0 percent. No buttons pressed."
+        },
+        {
+          "label": "input-released",
+          "elapsed": 2.5999999999999988,
+          "pose": {
+            "x": 0.897356203895978,
+            "y": 0.7248499654431608,
+            "heading": 0.38727986474606957,
+            "speed": 0.21116441124923604,
+            "spin": 1.9305706421788906
+          },
+          "shots": 0,
+          "state": "empty",
+          "held": false,
+          "ready": false,
+          "bag": {
+            "id": "red-1",
+            "color": "red",
+            "x": 1.1815826157233396,
+            "y": 0.7919804639953267,
+            "yawDeg": 90.09586740565877,
+            "z": 0.015
+          },
+          "score": {
+            "goal": null,
+            "points": 0
+          },
+          "total": 0,
+          "warnings": [],
+          "stm": "",
+          "inputLabel": "Live inputs. Left stick 0, 0 percent; right stick 0, 0 percent. No buttons pressed."
+        },
+        {
+          "label": "before-fire",
+          "elapsed": 8.699999999999989,
+          "pose": {
+            "x": 0.8937103900965262,
+            "y": 0.7178736255288024,
+            "heading": 0.47909746860109786,
+            "speed": 0.0004440995555969738,
+            "spin": -0.0015327048964772947
+          },
+          "shots": 0,
+          "state": "empty",
+          "held": false,
+          "ready": false,
+          "bag": {
+            "id": "red-1",
+            "color": "red",
+            "x": 1.1810996145808863,
+            "y": 0.7944550085461802,
+            "yawDeg": 89.99956378231678,
+            "z": 0.015
+          },
+          "score": {
+            "goal": null,
+            "points": 0
+          },
+          "total": 0,
+          "warnings": [],
+          "stm": "",
+          "inputLabel": "Live inputs. Left stick 0, 0 percent; right stick 0, 0 percent. No buttons pressed."
+        },
+        {
+          "label": "settled",
+          "elapsed": 17.700000000000117,
+          "pose": {
+            "x": 0.8928926528478968,
+            "y": 0.7185270511312799,
+            "heading": 0.47542010788596406,
+            "speed": 0.000014117210317794034,
+            "spin": -0.000056809310495941374
+          },
+          "shots": 0,
+          "state": "empty",
+          "held": false,
+          "ready": false,
+          "bag": {
+            "id": "red-1",
+            "color": "red",
+            "x": 1.1810996133960823,
+            "y": 0.7944550085461802,
+            "yawDeg": 89.99956378231678,
+            "z": 0.015
+          },
+          "score": {
+            "goal": null,
+            "points": 0
+          },
+          "total": 0,
+          "warnings": [],
+          "stm": "Timed out — check the bag and alignment",
+          "inputLabel": "Live inputs. Left stick 0, 0 percent; right stick 0, 0 percent. No buttons pressed."
+        }
+      ],
+      "errors": [],
+      "scoredL3": false,
+      "events": [
+        {
+          "type": "keydown",
+          "code": "KeyW",
+          "key": "W",
+          "shiftKey": true,
+          "repeat": false,
+          "trusted": true,
+          "elapsed": 2.0500000000000007,
+          "target": "BODY"
+        },
+        {
+          "type": "keyup",
+          "code": "KeyW",
+          "key": "w",
+          "shiftKey": false,
+          "repeat": false,
+          "trusted": true,
+          "elapsed": 2.549999999999999,
+          "target": "BODY"
+        },
+        {
+          "type": "keydown",
+          "code": "KeyC",
+          "key": "c",
+          "shiftKey": false,
+          "repeat": false,
+          "trusted": true,
+          "elapsed": 8.74999999999999,
+          "target": "BODY"
+        },
+        {
+          "type": "keyup",
+          "code": "KeyC",
+          "key": "c",
+          "shiftKey": false,
+          "repeat": false,
+          "trusted": true,
+          "elapsed": 8.899999999999991,
+          "target": "BODY"
+        }
+      ]
+    }
+  ]
+}
