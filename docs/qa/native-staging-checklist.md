@@ -1,5 +1,7 @@
 # Publishing Mac staging checklist
 
+**Latest continuation:** `8f4c3db` passes 285/285 functional tests and the unchanged strict >3× gate (5.5×) on the publishing Mac, plus production/native packaging. The new practice layout still needs native gameplay acceptance after a desktop disconnect. The matching Sparkle CLI is now built; persistent upgrade, signed installation, hardware and official clearance checks remain open. See [the exact source and evidence](stm-clear-start-checkpoint.md). Earlier checkpoints below remain historical records.
+
 **Mac follow-up:** The exact integrated main `42c443d` and native metadata fix `1807676` now pass the unchanged canonical >3× gate on the connected Apple M3 Mac. Native packaging and planning UI also ran; native manual scoring, storage/upgrade, signing, physical USB and official diagonal clearance remain open. See [the current Mac checkpoint](publishing-mac-checkpoint.md) for exact SHAs, failures and evidence. The Cloud results below remain historical evidence, not the current Mac speed result.
 
 **Blocked; no release-ready candidate SHA.** The current integrated source to validate is `9df158abdafbeb8218a32ed7e3acc6acc9740fa1` (Strategy Board, Autonomous Lab, team practice, local 2P, Coding Skills and native QA tooling). It passes 271 functional tests and five production Chromium workflows in Cloud, but the unchanged >3× gate fails at 1.086 ms/step / 1.842155036×. Official diagonal-brace clearance and the native checks below remain open. See [integrated-profile.md](integrated-profile.md) for logs, exact commands and current evidence; do not treat browser success as release readiness.
@@ -32,12 +34,13 @@ The narrower merged core/native-QA source is `ac94908cd8b7afa13038e54504b79efb99
    ```sh
    /absolute/path/to/verified/sparkle.app/Contents/MacOS/sparkle \
      /absolute/path/to/test-account/Applications/CVS.app \
-     --check-immediately --feed-url TEST_FEED_URL \
+     --feed-url TEST_FEED_URL \
      --user-agent-name CVS-Staging-QA --verbose --probe
-   # Probe only detects an update; remove --probe to test installation.
+   # Probe only detects an update. For installation, replace --probe with
+   # --check-immediately. Sparkle 2.10.1 rejects combining those two options.
    ```
 
-   **Missing prerequisite:** the pinned 2.10.1 SDK does not include this optional CLI (archive SHA verified: `1a856d2a9edb8e628de88121d7be04cf0e2167f8641650b78fca00b14244cf27`). Build/obtain the matching official test tool on the Mac and verify its help/version. Do not replace the app's framework, alter public distribution or weaken signatures. Record the fixture, selected delta/full archive, logs, restart, resulting version and four-plan preservation. Also exercise CVS's own **Check for Updates…** menu. Manual bundle replacement or CLI probing alone is insufficient. [Sparkle testing guidance](https://sparkle-project.org/documentation/#6-test-sparkle-out).
+   The pinned 2.10.1 SDK does not include this optional CLI (archive SHA verified: `1a856d2a9edb8e628de88121d7be04cf0e2167f8641650b78fca00b14244cf27`). A matching CLI was compiled and its help/argument handling verified on the publishing Mac on 3 December; see [the resumed STM checkpoint](stm-clear-start-checkpoint.md) for its exact path and limitations. Do not replace the app's framework, alter public distribution or weaken signatures. Record the fixture, selected delta/full archive, logs, restart, resulting version and four-plan preservation. Also exercise CVS's own **Check for Updates…** menu. Manual bundle replacement or CLI probing alone is insufficient. [Sparkle testing guidance](https://sparkle-project.org/documentation/#6-test-sparkle-out).
 
 6. **Close installation/hardware gates.** Verify a fresh-account install and unchanged installer behavior with an existing updater-enabled app; record Gatekeeper handling without disabling it globally. Test actual IQ USB controls. Keep Mac, fixture, signing or hardware failures explicitly blocked.
 

@@ -6,7 +6,8 @@ import { execFileSync } from 'node:child_process';
 const out = process.env.CVS_ARTIFACTS ?? 'artifacts/native-input/replay';
 const sourceCommit = process.env.CVS_SOURCE_COMMIT ?? execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 await mkdir(out, { recursive: true });
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH ?? '/usr/bin/chromium', args: ['--no-sandbox'] });
+const browserArgs = JSON.parse(process.env.CVS_BROWSER_ARGS ?? '[]');
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH ?? '/usr/bin/chromium', args: ['--no-sandbox', ...browserArgs] });
 const cases = JSON.parse(process.env.CVS_CASES ?? '[{"drill":"manual-l3","input":"separate-shift","seconds":1.6},{"drill":"manual-l3","input":"flag-only","seconds":1.6},{"drill":"manual-l3","input":"flag-only","seconds":1.2},{"drill":"stm","input":"separate-shift","seconds":1.6},{"drill":"stm","input":"flag-only","seconds":1.6}]');
 const results = [];
 for (let index = 0; index < cases.length; index++) {
@@ -38,19 +39,20 @@ for (let index = 0; index < cases.length; index++) {
     await page.getByRole('radio', { name: config.drill === 'stm' ? /STM → L3/ : /Manual catapult → L3/ }).check();
     await page.getByRole('button', { name: 'Start practice', exact: true }).click();
     await page.locator('.cvs-hud[data-phase="running"]').waitFor();
-    await page.waitForFunction(() => window.cvs.runner.elapsed >= 2);
+    await page.waitForFunction(t => window.cvs.runner.elapsed >= t, config.pre ?? 2);
     const before = await snapshot('before-pickup');
     const cdp = await page.context().newCDPSession(page);
     if (config.input === 'flag-only') await cdp.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', code: 'KeyW', key: 'W', windowsVirtualKeyCode: 87, modifiers: 8 });
     else { await page.keyboard.down('Shift'); await page.keyboard.down('w'); }
     await page.waitForFunction(t => window.cvs.runner.elapsed >= t + .1, before.elapsed);
     await snapshot('input-held');
-    if (config.drill === 'stm') await page.waitForFunction(() => window.cvs.runner.robotPose().x >= 34 * .0254);
+    if (config.drill === 'stm' && !config.timed) await page.waitForFunction(() => window.cvs.runner.robotPose().x >= 34 * .0254);
     else await page.waitForFunction(t => window.cvs.runner.elapsed >= t, before.elapsed + config.seconds);
     if (config.input === 'flag-only') await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', code: 'KeyW', key: 'w', windowsVirtualKeyCode: 87, modifiers: 0 });
     else { await page.keyboard.up('w'); await page.keyboard.up('Shift'); }
     await snapshot('input-released');
     const stop = await page.evaluate(() => window.cvs.runner.elapsed);
+    if (config.waitAfterPickup) await page.waitForFunction(t => window.cvs.runner.elapsed >= t, stop + config.waitAfterPickup);
     await page.waitForFunction(t => window.cvs.runner.robots[0].ctrl.readySlingshot || window.cvs.runner.elapsed > t + 6, stop);
     const ready = await snapshot('before-fire');
     await page.keyboard.down(config.drill === 'stm' ? 'c' : 'x');
@@ -63,7 +65,7 @@ for (let index = 0; index < cases.length; index++) {
   } catch (e) { record.error = String(e); await page.screenshot({ path: `${out}/${name}-error.png` }); }
   record.events = await page.evaluate(() => window.qaKeys);
   results.push(record);
-  await writeFile(`${out}/results.json`, JSON.stringify({ sourceCommit, browser: browser.version(), timing: 'simulation time for manual input duration; STM advances to x=34in; normal production UI and read-only telemetry', nativeEventDelivery: 'not observed: flag-only is an explicit diagnostic input stream, not a claim about CUA on macOS', results }, null, 2));
+  await writeFile(`${out}/results.json`, JSON.stringify({ sourceCommit, browser: browser.version(), browserArgs, timing: 'simulation time for manual/timed pickup duration and optional waits; default STM advances to x=34in; normal production UI and read-only telemetry', nativeEventDelivery: 'not observed: flag-only is an explicit diagnostic input stream, not a claim about CUA on macOS', results }, null, 2));
   await page.close();
 }
 await browser.close();

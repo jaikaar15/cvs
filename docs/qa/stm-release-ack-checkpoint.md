@@ -73,3 +73,6 @@ VITEST_MAX_THREADS=2 VITEST_MIN_THREADS=1 VITEST_MAX_FORKS=2 VITEST_MIN_FORKS=1 
 Reconcile/push the Mac commit and evidence; resolve the practice-start contact and complete native both-side/repeat scoring acceptance. Official diagonal-brace clearance and the reported rebound remain open. Run the disposable-account normal persistent 0.2.1-to-candidate four-plan upgrade, actual signed full/delta Sparkle and fresh installer checks, and physical IQ USB acceptance. No controller was detected in the native UI. Follow `native/qa/README.md` and the existing staging checklist; do not seed the real account.
 
 No signing key was accessed in this run, and none was generated/exported/moved/replaced. No release version, tag, public feed, updater infrastructure or research-robot availability was changed. No merge or publication occurred.
+## Follow-up
+
+The publishing Mac reconnected. The recovered source was reconciled and the delayed practice collision was reproduced natively. A separate practice-only start correction is checkpointed at `8f4c3db`; see [the resumed Mac results and remaining release gates](stm-clear-start-checkpoint.md). The shot acknowledgement change above remains separate.
