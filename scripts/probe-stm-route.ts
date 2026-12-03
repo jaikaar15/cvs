@@ -6,11 +6,14 @@ import { MatchRunner } from '../src/modes/runner';
 import { defaultSetup } from '../src/modes/setup';
 import { emptyInput, mapKeys, PLAYER1_KEYS } from '../src/input/keyboard';
 import { IN } from '../src/types';
+import { BAG_STARTS } from '../src/game/field';
 
 interface Trial {
   name: string; fps?: number; frames?: number[]; pre?: number;
   pickup?: number; x?: number; wait: number; lane?: number; startX?: number;
   beforeTrigger?: { seconds: number; keys: string[] }[];
+  side?: 'red' | 'blue';
+  traceLanding?: boolean;
 }
 const sourceCommit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 const out = process.env.CVS_ARTIFACTS ?? 'artifacts/stm-route';
@@ -25,27 +28,69 @@ const drive = mapKeys(new Set(['ShiftLeft', 'KeyW']), PLAYER1_KEYS);
 const trigger = mapKeys(new Set(['KeyC']), PLAYER1_KEYS);
 const results: unknown[] = [];
 for (const trial of trials) {
+  const wallStarted = performance.now();
+  const side = trial.side ?? 'red', sign = side === 'red' ? 1 : -1;
+  const target = `${side}-1`;
   const r = new MatchRunner(), setup = defaultSetup('practice');
   setup.robots[0].robot = 'robohive'; setup.drill = 'stm';
+  setup.robots[0].team = side;
   await r.start(setup);
   try {
     const { model, data, mj } = r.sim, robot = r.robots[0], ctrl = robot.ctrl;
-    if (trial.lane !== undefined) {
+    // Blue is an explicit pre-countdown diagnostic fixture, not a shipped drill.
+    // Restore the red drill target to its original field pose, and move only the
+    // blue target plus robot to the equivalent approach. No mid-run relocation.
+    if (side === 'blue') {
       const pose = model.jnt_qposadr[model.body_jntadr[ctrl.bodies.chassis]];
-      data.qpos[pose + 1] = trial.lane * IN;
-      if (trial.startX !== undefined) data.qpos[pose] = trial.startX * IN;
-      r.loader.place('red-1', { x: 42 * IN, y: trial.lane * IN, z: .015, yawDeg: 90 });
+      data.qpos[pose] *= -1; data.qpos[pose + 1] *= -1;
+      data.qpos.set([0, 0, 0, 1], pose + 3);
+      r.loader.place('red-1', { ...BAG_STARTS.find(b => b.id === 'red-1')!, z: .015 });
+      r.loader.place(target, { x: -42 * IN, y: -20 * IN, z: .015, yawDeg: 90 });
       mj.mj_forward(model, data);
     }
-    const bag = mj.mj_name2id(model, mj.mjtObj.mjOBJ_BODY.value, 'bag:red-1');
+    if (trial.lane !== undefined) {
+      const pose = model.jnt_qposadr[model.body_jntadr[ctrl.bodies.chassis]];
+      data.qpos[pose + 1] = sign * trial.lane * IN;
+      if (trial.startX !== undefined) data.qpos[pose] = sign * trial.startX * IN;
+      r.loader.place(target, { x: sign * 42 * IN, y: sign * trial.lane * IN, z: .015, yawDeg: 90 });
+      mj.mj_forward(model, data);
+    }
+    const bag = mj.mj_name2id(model, mj.mjtObj.mjOBJ_BODY.value, 'bag:' + target);
     const names = Array.from({ length: model.ngeom }, (_, g) => mj.mj_id2name(model, mj.mjtObj.mjOBJ_GEOM.value, g) ?? '');
     const warnings = new Set<string>();
+    const landing: unknown[] = [];
+    let firstShotPhysics: number | undefined;
+    if (trial.traceLanding) {
+      const previous = r.sim.beforeStep;
+      r.sim.beforeStep = () => {
+        previous?.();
+        if (!ctrl.shots) return;
+        firstShotPhysics ??= data.time;
+        if (data.time - firstShotPhysics > 2.5) return;
+        const list = data.contact, touches: unknown[] = [];
+        for (let k = 0; k < list.size(); k++) {
+          const c = list.get(k)!;
+          const a = names[c.geom1], b = names[c.geom2];
+          if (a.startsWith(`bag:${target}:`) !== b.startsWith(`bag:${target}:`)) {
+            touches.push({ a, b, distance: c.dist, point: Array.from(c.pos), normal: Array.from(c.frame).slice(0, 3) });
+          }
+          c.delete();
+        }
+        list.delete();
+        const dof = model.jnt_dofadr[model.body_jntadr[bag]];
+        const launch = (ctrl as any).launch;
+        landing.push({ physicsTime: data.time, sinceShot: data.time - firstShotPhysics,
+          bagXYZ: Array.from(data.xpos.slice(3 * bag, 3 * bag + 3)),
+          velocity: Array.from(data.qvel.slice(dof, dof + 6)), armAngle: ctrl.armAngle,
+          launch: launch ? { v: [...launch.v], since: launch.since, bags: launch.bags.size, clearFor: [...(launch.clearFor?.values() ?? [])], corrected: launch.corrected?.size } : null, touches });
+      };
+    }
     const contacts = new Map<string, { first: number; last: number; minimumDistance: number; samples: number }>();
     const messages: unknown[] = [], series: unknown[] = [];
     let frame = 0, lastMessage = '', lastShot = 0;
     const snapshot = () => ({ time: r.elapsed, physicsTime: data.time, pose: r.robotPose(),
       bagXYZ: Array.from(data.xpos.slice(bag * 3, bag * 3 + 3)), state: ctrl.slingshotState,
-      ready: ctrl.readySlingshot, shots: ctrl.shots, score: r.live().score.perBag['red-1'] });
+      ready: ctrl.readySlingshot, shots: ctrl.shots, score: r.live().score.perBag[target] });
     const step = (input = idle) => {
       const dt = trial.frames ? trial.frames[frame % trial.frames.length] : 1 / trial.fps!;
       frame++;
@@ -78,19 +123,22 @@ for (const trial of trials) {
     while (r.phase === 'countdown') step();
     advance(trial.pre ?? 2);
     if (trial.x !== undefined) {
-      for (let n = 0; n < 300 && r.robotPose().x / IN < trial.x; n++) step(drive);
+      for (let n = 0; n < 300 && sign * r.robotPose().x / IN < trial.x; n++) step(drive);
     } else advance(trial.pickup!, drive);
     const afterPickup = snapshot();
     advance(trial.wait);
     for (const segment of trial.beforeTrigger ?? []) advance(segment.seconds, mapKeys(new Set(segment.keys), PLAYER1_KEYS));
     const beforeStm = snapshot();
     advance(.25, trigger); advance(10);
-    const result = { ...trial, afterPickup, beforeStm, final: snapshot(), warnings: [...warnings],
-      contacts: Object.fromEntries(contacts), messages, series };
+    const final = snapshot();
+    const passed = ctrl.shots === 1 && final.score?.goal === `${side}-L3` && final.score.points === 12;
+    if (process.env.CVS_ASSERT_L3 === '1' && !passed) process.exitCode = 1;
+    const result = { ...trial, side, target, passed, wallSeconds: (performance.now() - wallStarted) / 1000, afterPickup, beforeStm, final, warnings: [...warnings],
+      contacts: Object.fromEntries(contacts), messages, series, landing };
     results.push(result);
-    console.log(JSON.stringify({ ...trial, afterPickup, beforeStm, final: result.final, warnings: result.warnings, messages }));
+    console.log(JSON.stringify({ ...trial, side, passed, wallSeconds: result.wallSeconds, afterPickup, beforeStm, final: result.final, warnings: result.warnings, messages }));
     writeFileSync(out + '/results.json', JSON.stringify({ sourceCommit,
-      input: 'held keyboard mapping; optional lane is a pre-countdown fixture; no native event timing captured', results }, null, 2));
+      input: 'held keyboard mapping; blue side and optional lane are pre-countdown fixtures; all other field bags retain original positions; no native event timing captured', results }, null, 2));
   } finally { r.sim.dispose(); }
   await new Promise(resolve => setTimeout(resolve, 0));
 }
