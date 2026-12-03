@@ -82,7 +82,7 @@ for (const trial of trials) {
         landing.push({ physicsTime: data.time, sinceShot: data.time - firstShotPhysics,
           bagXYZ: Array.from(data.xpos.slice(3 * bag, 3 * bag + 3)),
           velocity: Array.from(data.qvel.slice(dof, dof + 6)), armAngle: ctrl.armAngle,
-          launch: launch ? { v: [...launch.v], since: launch.since, bags: launch.bags.size } : null, touches });
+          launch: launch ? { v: [...launch.v], since: launch.since, bags: launch.bags.size, clearFor: [...(launch.clearFor?.values() ?? [])], corrected: launch.corrected?.size } : null, touches });
       };
     }
     const contacts = new Map<string, { first: number; last: number; minimumDistance: number; samples: number }>();

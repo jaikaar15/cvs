@@ -55,7 +55,7 @@ it('STM practice accepts precision keyboard pickup, reports progress and scores 
   } finally { r.sim.dispose(); }
 }, 20000);
 
-it.each([30, 60, 120])('STM physically releases once and retains L3 after timed keyboard pickup at %i FPS', async fps => {
+it.each([20, 30, 60, 120])('STM physically releases once and retains L3 after timed keyboard pickup at %i FPS', async fps => {
   const r = await drill('stm', fps);
   const step = (seconds: number, keys: string[] = []) => {
     for (let i = 0; i < Math.ceil(seconds * fps); i++) r.frame(1 / fps, [mapKeys(new Set(keys), PLAYER1_KEYS)]);
