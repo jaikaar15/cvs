@@ -1,0 +1,11 @@
+{
+  "runtimeCommit": "8f4c3dbf07469d158bdf3c18984a7e6da7e6a8dc",
+  "runtimeDiff": [],
+  "productionEntries": {
+    "dist/assets/index-DNeDlYLU.js": "394222ae8525a6d7683c3f5a7fd9b5b36ebd60c109a9cfdb7a3fd75df2b8d4cf"
+  },
+  "buildCommand": "npm run build",
+  "savedPlanCommand": "CVS_URL=http://127.0.0.1:5194 CVS_ARTIFACTS=artifacts/stm-clear-start/saved-plans node scripts/browser-regression.mjs",
+  "savedPlanExitCode": 0,
+  "nativeEvidence": "Mac logs remain on the disconnected publishing Mac; see docs/qa/stm-clear-start-checkpoint.md."
+}

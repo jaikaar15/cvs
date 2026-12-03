@@ -1,0 +1,12 @@
+{
+  "baseURL": "http://127.0.0.1:5194",
+  "browser": "156.0.8078.79",
+  "checks": [
+    "All four saved entries survive save and second reload; legacy remains editable and Generate/Test disabled.",
+    "Repaired legacy plan generated and ran: Success · 3.09 s · Measured 45.7 in of travel and 1° of rotation.",
+    "Real keyboard entry of X 48.1 and Y -36.1 disables Generate/Test; corrections re-enable them.",
+    "Pointer capture drag outside the canvas clamps to (-48, 36).",
+    "Off-field JSON import rejected with a waypoint-specific message; all four saved entries retained."
+  ],
+  "errors": []
+}
