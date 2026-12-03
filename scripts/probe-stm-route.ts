@@ -9,7 +9,8 @@ import { IN } from '../src/types';
 
 interface Trial {
   name: string; fps?: number; frames?: number[]; pre?: number;
-  pickup?: number; x?: number; wait: number; lane?: number;
+  pickup?: number; x?: number; wait: number; lane?: number; startX?: number;
+  beforeTrigger?: { seconds: number; keys: string[] }[];
 }
 const sourceCommit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 const out = process.env.CVS_ARTIFACTS ?? 'artifacts/stm-route';
@@ -32,6 +33,7 @@ for (const trial of trials) {
     if (trial.lane !== undefined) {
       const pose = model.jnt_qposadr[model.body_jntadr[ctrl.bodies.chassis]];
       data.qpos[pose + 1] = trial.lane * IN;
+      if (trial.startX !== undefined) data.qpos[pose] = trial.startX * IN;
       r.loader.place('red-1', { x: 42 * IN, y: trial.lane * IN, z: .015, yawDeg: 90 });
       mj.mj_forward(model, data);
     }
@@ -80,6 +82,7 @@ for (const trial of trials) {
     } else advance(trial.pickup!, drive);
     const afterPickup = snapshot();
     advance(trial.wait);
+    for (const segment of trial.beforeTrigger ?? []) advance(segment.seconds, mapKeys(new Set(segment.keys), PLAYER1_KEYS));
     const beforeStm = snapshot();
     advance(.25, trigger); advance(10);
     const result = { ...trial, afterPickup, beforeStm, final: snapshot(), warnings: [...warnings],

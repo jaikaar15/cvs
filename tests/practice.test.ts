@@ -79,6 +79,39 @@ it.each([30, 60, 120])('STM physically releases once and retains L3 after timed 
   } finally { r.sim.dispose(); }
 }, 30000);
 
+it.each([30, 60, 120])('STM practice starts clear of other floor bags and holds L3 after a 25 s wait at %i FPS', async fps => {
+  const r = await drill('stm', fps);
+  const warnings = new Set<string>();
+  const otherBagContacts = new Set<string>();
+  const { model, data, mj } = r.sim, robot = r.robots[0];
+  const names = Array.from({ length: model.ngeom }, (_, g) => mj.mj_id2name(model, mj.mjtObj.mjOBJ_GEOM.value, g) ?? '');
+  const step = (seconds: number, keys: string[] = []) => {
+    for (let i = 0; i < Math.ceil(seconds * fps); i++) {
+      r.frame(1 / fps, [mapKeys(new Set(keys), PLAYER1_KEYS)]).warnings.forEach(w => warnings.add(w.message));
+      const contacts = data.contact;
+      for (let j = 0; j < contacts.size(); j++) {
+        const c = contacts.get(j)!;
+        const other = robot.geoms.has(c.geom1) ? names[c.geom2] : robot.geoms.has(c.geom2) ? names[c.geom1] : '';
+        if (other.startsWith('bag:') && !other.startsWith('bag:red-1:')) otherBagContacts.add(other);
+        c.delete();
+      }
+      contacts.delete();
+    }
+  };
+  try {
+    step(4);
+    step(1.6, ['ShiftLeft', 'KeyW']);
+    step(25);
+    expect(robot.ctrl.readySlingshot).toBe(true);
+    step(.25, ['KeyC']);
+    step(10);
+    expect(otherBagContacts).toEqual(new Set());
+    expect(warnings).toEqual(new Set());
+    expect(robot.ctrl.shots).toBe(1);
+    expect(r.live().score.perBag['red-1']).toEqual({ goal: 'red-L3', points: 12 });
+  } finally { r.sim.dispose(); }
+}, 30000);
+
 it('STM explains an invalid start, waits for a bag, cancels on manual input and times out safely', async () => {
   const r = await drill('stm');
   try {
