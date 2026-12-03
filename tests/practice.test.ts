@@ -79,7 +79,11 @@ it.each([30, 60, 120])('STM physically releases once and retains L3 after timed 
   } finally { r.sim.dispose(); }
 }, 30000);
 
-it.each([30, 60, 120])('STM practice starts clear of other floor bags and holds L3 after a 25 s wait at %i FPS', async fps => {
+it.each([
+  ...[30, 60, 120].map(fps => ({ fps, pickup: 1.6 })),
+  // The browser's capped 50 ms frames delivered 1.65 s for a 1.6 s key hold.
+  { fps: 20, pickup: 1.65 },
+])('STM practice starts clear of other floor bags and holds L3 after a 25 s wait at $fps FPS ($pickup s pickup)', async ({ fps, pickup }) => {
   const r = await drill('stm', fps);
   const warnings = new Set<string>();
   const otherBagContacts = new Set<string>();
@@ -100,7 +104,7 @@ it.each([30, 60, 120])('STM practice starts clear of other floor bags and holds 
   };
   try {
     step(4);
-    step(1.6, ['ShiftLeft', 'KeyW']);
+    step(pickup, ['ShiftLeft', 'KeyW']);
     step(25);
     expect(robot.ctrl.readySlingshot).toBe(true);
     step(.25, ['KeyC']);

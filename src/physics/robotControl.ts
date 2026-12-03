@@ -200,7 +200,7 @@ export class RobotController {
   }
 
   /** spec.cleanLaunch: the stroke in progress (bags seen on the carriage, last velocity before the stop) */
-  private launch?: { bags: Set<BagTree>; v: [number, number, number]; since?: number };
+  private launch?: { bags: Set<BagTree>; v: [number, number, number]; since?: number; clearFor: Map<BagTree, number> };
   private bagTrees: BagTree[] = [];
   private geomBag = new Map<number, BagTree>();
   /** shots fired (counts releases); lets UIs and tests see a shot happened */
@@ -426,7 +426,7 @@ export class RobotController {
           if (w.stop > w.lo0 + 1e-3) {
             this.shots++;
             if (dwell > 0) this.rearm = true; // re-arm by itself after the shot (autoLoadDwell)
-            if (this.spec.cleanLaunch) this.launch = { bags: new Set(), v: [0, 0, 0] };
+            if (this.spec.cleanLaunch) this.launch = { bags: new Set(), v: [0, 0, 0], clearFor: new Map() };
           }
           w.stop = w.lo0; // string released: the bands fire the mechanism
         }
@@ -457,10 +457,15 @@ export class RobotController {
     } else L.since += this.dt;
     const g = this.model.opt?.gravity?.[2] ?? -9.81;
     for (const bag of L.bags) {
-      if (touching.has(bag) && L.since < 0.05) continue;
+      const clearFor = touching.has(bag) ? 0 : (L.clearFor.get(bag) ?? 0) + this.dt;
+      L.clearFor.set(bag, clearFor);
+      // A single 2 ms gap can precede a carriage-rim contact. Require two clear
+      // samples before finalizing separation, keeping the existing stroke cap.
+      if (L.since < 0.05 && clearFor < 0.004 - 1e-9) continue;
       for (const k of bag.dofs) d.qvel[k] = 0;
       d.qvel[bag.freeDof] = L.v[0]; d.qvel[bag.freeDof + 1] = L.v[1]; d.qvel[bag.freeDof + 2] = L.v[2] + g * L.since;
       L.bags.delete(bag);
+      L.clearFor.delete(bag);
     }
     if (!L.bags.size) this.launch = undefined;
   }
