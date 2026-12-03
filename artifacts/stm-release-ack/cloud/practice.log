@@ -1,0 +1,22 @@
+
+ RUN  v3.2.4 /workspace/cvs-stm-ack
+
+ ✓ tests/practice.test.ts (12 tests) 150748ms
+   ✓ L4 practice scores the real preload using the top preset in the complete field  8216ms
+   ✓ STM practice accepts precision keyboard pickup, reports progress and scores L3  11801ms
+   ✓ STM physically releases once and retains L3 after timed keyboard pickup at 30 FPS  15591ms
+   ✓ STM physically releases once and retains L3 after timed keyboard pickup at 60 FPS  16889ms
+   ✓ STM physically releases once and retains L3 after timed keyboard pickup at 120 FPS  20900ms
+   ✓ STM explains an invalid start, waits for a bag, cancels on manual input and times out safely  11482ms
+   ✓ manual L3 practice picks up, fires with X and holds L3 at 30 FPS  10263ms
+   ✓ manual L3 practice picks up, fires with X and holds L3 at 60 FPS  10932ms
+   ✓ manual L3 practice picks up, fires with X and holds L3 at 120 FPS  12813ms
+   ✓ manual L3 practice picks up, fires with X and holds L3 at 60 FPS  11404ms
+   ✓ manual fire waits for the flexible bag to settle at 60 FPS after 1.6 s pickup  10448ms
+   ✓ manual fire waits for the flexible bag to settle at 20 FPS after 1.65 s pickup  10007ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  20:53:25
+   Duration  151.82s (transform 460ms, setup 0ms, collect 722ms, tests 150.75s, environment 0ms, prepare 95ms)
+
