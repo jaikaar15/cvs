@@ -1,0 +1,95 @@
+{
+  "sourceCommit": "2c495da997d3b06846a64d925235e8c79fc1d05b",
+  "runtimeCommit": "bafbdbfaaf4c6bd52509757e0cb67011764e9a0a",
+  "connection": "ajits-air-jaikaar.lan",
+  "account": "jaikaarsingh",
+  "hostname": "ajits-air.lan",
+  "cpu": "Apple M5",
+  "keychain": {
+    "originalAccountPresent": true,
+    "publicKeyMatchesReleasedApp": true,
+    "method": "security metadata only, then official Sparkle generate_keys --account cvs-simulator -p",
+    "changed": false,
+    "privateKeyPrintedExportedImportedOrMoved": false,
+    "actualArchiveSigningTested": false
+  },
+  "canonicalArchiveSha256": "35668c7e42f19c80b7406557420a09a15128523e14818f87721da52b511cca9b",
+  "canonicalGate": {
+    "functionalPassed": 277,
+    "functionalTotal": 277,
+    "strictRoboHiveMsPerStep": 0.359,
+    "strictRoboHiveRealtimeFactorRounded": 5.6,
+    "strictFlopMsPerStep": 0.265,
+    "strictFlopRealtimeFactorRounded": 7.6,
+    "strictPileRealtimeFactorRounded": 3.4,
+    "productionBuild": "pass"
+  },
+  "nativeBundle": {
+    "path": "/Users/jaikaarsingh/CVS-Release-QA-Builds/candidate-2c495da/CVS.app",
+    "version": "0.2.1",
+    "build": "3",
+    "publicKeyMatches": true,
+    "productionFeedUnchanged": true,
+    "deepCodeIntegrity": "pass",
+    "qaExclusion": "pass",
+    "isReleasedUpdate": false
+  },
+  "nativeSmoke": {
+    "phase": "ended",
+    "remaining": 0,
+    "hardware": true,
+    "frames": 898,
+    "graphics": "max",
+    "warnings": 0,
+    "manualWindowRaiseNeeded": true,
+    "storage": "nonpersistent"
+  },
+  "normalUi": {
+    "manualL3": {
+      "passes": 1,
+      "runs": 1,
+      "pickupInput": "Shift+W held 1600ms wall time",
+      "fireInput": "default-duration X did not visibly fire; subsequent X held 250ms fired",
+      "result": "L3 12 points at 0:40, held through 1:03",
+      "actualKeyboardEventsRecorded": false
+    },
+    "stm": {
+      "passes": 0,
+      "runs": 2,
+      "pickupInput": "Shift+W held 1600ms wall time",
+      "triggerInput": "C held 250ms",
+      "outcomes": [
+        "Shot released, L2 6 points at 0:15 and still at 1:04",
+        "Loaded ready explicitly observed at 0:16; triggered near 0:37; transient SG6; at 0:50 zero points, bag held, loaded ready. Final macro stop reason not captured."
+      ],
+      "actualKeyboardEventsRecorded": false,
+      "nativeContactTraceCaptured": false
+    },
+    "waypointArm": {
+      "result": "Complete",
+      "simulationSeconds": 1.45,
+      "waypointInches": [
+        0,
+        -20
+      ],
+      "preset": "L3",
+      "timeoutSeconds": 5,
+      "armDegreesRounded": 54,
+      "bagHeld": true,
+      "saved": false
+    },
+    "blueSide": "not exercised through native UI",
+    "existingSavedPlans": "not seeded, saved, deleted or modified",
+    "originalMenuModeRestored": true
+  },
+  "releaseReady": false,
+  "published": false,
+  "remaining": [
+    "native STM approach/input/contact diagnosis and both-side UI acceptance",
+    "official diagonal-brace clearance",
+    "reported top-landing bounce remains unproven",
+    "disposable macOS account old-to-new four-plan persistence",
+    "signed Sparkle full/delta installation and fresh installer checks",
+    "physical IQ USB"
+  ]
+}

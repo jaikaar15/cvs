@@ -1,0 +1,7 @@
+2c495da997d3b06846a64d925235e8c79fc1d05b
+ProductName:		macOS
+ProductVersion:		26.6
+BuildVersion:		25G72
+arm64
+v24.22.3
+11.19.1

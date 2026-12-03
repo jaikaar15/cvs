@@ -1,0 +1,42 @@
+
+ RUN  v3.2.4 /workspace/cvs-native-input
+
+ ❯ tests/autonomous.test.ts (10 tests | 2 failed | 8 skipped) 17733ms
+   ↓ validates imports and translates waypoint geometry and actions in order
+   × executes a waypoint L3 arm action with the normal preload at 30 FPS 8176ms
+     → expected 'Command 3 (Move arm) timed out. 53.8°…' to be 'Commands complete.' // Object.is equality
+   × executes a waypoint L3 arm action with the normal preload at 120 FPS 9555ms
+     → expected 'Command 3 (Move arm) timed out. 53.8°…' to be 'Commands complete.' // Object.is equality
+   ↓ runs forward, turns and reverses deterministically across render rates
+   ↓ picks up a real field bag from the controlled starting scenario
+   ↓ freezes simulation on pause, executes a single command and clears controls on stop and reset
+   ↓ scores the real bag in the stm scenario
+   ↓ scores the real bag in the l4 scenario
+   ↓ times out an unmet possession condition with a command-specific reason
+   ↓ turns Flop across the heading boundary and reverses along the new heading
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/autonomous.test.ts > executes a waypoint L3 arm action with the normal preload at 30 FPS
+ FAIL  tests/autonomous.test.ts > executes a waypoint L3 arm action with the normal preload at 120 FPS
+AssertionError: expected 'Command 3 (Move arm) timed out. 53.8°…' to be 'Commands complete.' // Object.is equality
+
+Expected: "Commands complete."
+Received: "Command 3 (Move arm) timed out. 53.8° / 56.0°"
+
+ ❯ tests/autonomous.test.ts:35:26
+     33|     exec.run();
+     34|     for (let i = 0; !exec.terminal && i < 12 * hz; i++) runner.frame(1…
+     35|     expect(exec.message).toBe('Commands complete.');
+       |                          ^
+     36|     const robot = runner.robots[0], target = armPresetAngles(robot.spe…
+     37|     expect(Math.abs(robot.ctrl.armAngle - target)).toBeLessThan(2 * Ma…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 8 skipped (10)
+   Start at  01:16:06
+   Duration  19.46s (transform 703ms, setup 0ms, collect 1.09s, tests 17.73s, environment 0ms, prepare 205ms)
+

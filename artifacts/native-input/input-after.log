@@ -1,0 +1,10 @@
+
+ RUN  v3.2.4 /workspace/cvs-native-input
+
+ ✓ tests/input.test.ts (18 tests) 33ms
+
+ Test Files  1 passed (1)
+      Tests  18 passed (18)
+   Start at  01:05:37
+   Duration  726ms (transform 160ms, setup 0ms, collect 194ms, tests 33ms, environment 0ms, prepare 151ms)
+

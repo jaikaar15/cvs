@@ -1,0 +1,12 @@
+
+ RUN  v3.2.4 /workspace/cvs-native-input
+
+ ✓ tests/autonomous.test.ts (10 tests | 8 skipped) 11521ms
+   ✓ executes a waypoint L3 arm action with the normal preload at 30 FPS  6100ms
+   ✓ executes a waypoint L3 arm action with the normal preload at 120 FPS  5418ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 8 skipped (10)
+   Start at  01:16:49
+   Duration  13.33s (transform 836ms, setup 0ms, collect 1.23s, tests 11.52s, environment 0ms, prepare 236ms)
+

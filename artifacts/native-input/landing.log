@@ -1,0 +1,16 @@
+{"damping":1,"xIn":-43,"pitchDeg":0,"firstContact":0.044000000000000025,"reboundIn":0.505535247010384,"maxUp":0.348906008474533,"score":{"goal":"red-L3","points":12}}
+{"damping":1,"xIn":-43,"pitchDeg":30,"firstContact":0.03800000000000002,"reboundIn":0.26280350288328225,"maxUp":0.19130639684967274,"score":{"goal":"red-L3","points":12}}
+{"damping":1,"xIn":-43,"pitchDeg":60,"firstContact":0.034000000000000016,"reboundIn":0.03909275956634069,"maxUp":0.07448930816887604,"score":{"goal":"red-L3","points":12}}
+{"damping":1,"xIn":-43,"pitchDeg":90,"firstContact":0.034000000000000016,"reboundIn":0.5543172440869634,"maxUp":0.3835526116795092,"score":{"goal":"red-L3","points":12}}
+{"damping":1,"xIn":-40.5,"pitchDeg":0,"firstContact":0.044000000000000025,"reboundIn":0.5064331717412548,"maxUp":0.3503531204252404,"score":{"goal":"red-L3","points":12}}
+{"damping":1,"xIn":-40.5,"pitchDeg":30,"firstContact":0.04000000000000002,"reboundIn":0.33819083168455394,"maxUp":0.23693065757170584,"score":{"goal":"red-L3","points":12}}
+{"damping":1,"xIn":-40.5,"pitchDeg":60,"firstContact":0.034000000000000016,"reboundIn":0.03909275956634069,"maxUp":0.07448930816887625,"score":{"goal":"red-L3","points":12}}
+{"damping":1,"xIn":-40.5,"pitchDeg":90,"firstContact":0.034000000000000016,"reboundIn":0.5543172440869634,"maxUp":0.3835526116795092,"score":{"goal":"red-L3","points":12}}
+{"damping":2,"xIn":-43,"pitchDeg":0,"firstContact":0.044000000000000025,"reboundIn":0.5563329458139923,"maxUp":0.19062572730049954,"score":{"goal":"red-L3","points":12}}
+{"damping":2,"xIn":-43,"pitchDeg":30,"firstContact":0.03800000000000002,"reboundIn":0.2762240899384973,"maxUp":0.10043905275394822,"score":{"goal":"red-L3","points":12}}
+{"damping":2,"xIn":-43,"pitchDeg":60,"firstContact":0.034000000000000016,"reboundIn":0.04192296377420066,"maxUp":0.026747779059237836,"score":{"goal":"red-L3","points":12}}
+{"damping":2,"xIn":-43,"pitchDeg":90,"firstContact":0.034000000000000016,"reboundIn":0.6106497861309236,"maxUp":0.20951261742401167,"score":{"goal":"red-L3","points":12}}
+{"damping":2,"xIn":-40.5,"pitchDeg":0,"firstContact":0.044000000000000025,"reboundIn":0.5570213394117617,"maxUp":0.19187757144124504,"score":{"goal":"red-L3","points":12}}
+{"damping":2,"xIn":-40.5,"pitchDeg":30,"firstContact":0.04000000000000002,"reboundIn":0.38966571147208895,"maxUp":0.1369510496582379,"score":{"goal":"red-L3","points":12}}
+{"damping":2,"xIn":-40.5,"pitchDeg":60,"firstContact":0.034000000000000016,"reboundIn":0.041922963774199566,"maxUp":0.02674777905923762,"score":{"goal":"red-L3","points":12}}
+{"damping":2,"xIn":-40.5,"pitchDeg":90,"firstContact":0.034000000000000016,"reboundIn":0.6106497861309258,"maxUp":0.20951261742401167,"score":{"goal":"red-L3","points":12}}

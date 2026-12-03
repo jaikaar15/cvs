@@ -39,6 +39,7 @@ export class Execution {
   private lastPath = -1;
   private verifiedPossession = false;
   private heldFor = 0;
+  private armIntegral = 0;
   private outcomeSince?: number;
   private readonly presets;
 
@@ -111,6 +112,7 @@ export class Execution {
       this.initialShots = f.shots;
       this.progress = '';
       this.heldFor = 0;
+      this.armIntegral = 0;
     }
     const age = f.time - this.time;
     const next = { ...NEUTRAL, intake: this.intake };
@@ -146,7 +148,15 @@ export class Execution {
         if (!this.presets) return this.fail('This robot has no arm preset.');
         const drive = presetCommand(this.presets[command.preset], f.arm, this.spec.arm);
         reached = drive === null || (command.preset !== 'top' && Math.abs(this.presets[command.preset] - f.arm) < 2 * DEG);
-        next.arm = drive === null ? 0 : Math.sign(drive) * Math.max(Math.abs(drive), 0.08);
+        // A proportional command can balance gravity below the target with a bag
+        // aboard. Integrate remaining error through the normal bounded motor input.
+        // Leave the continuous top/L4 momentum throw unchanged.
+        if (!reached && command.preset !== 'top' && drive !== null && Math.abs(drive) < 1) {
+          this.armIntegral = Math.max(-0.25, Math.min(0.25,
+            this.armIntegral + (this.presets[command.preset] - f.arm) * dt));
+        }
+        next.arm = drive === null ? 0 : Math.max(-1, Math.min(1,
+          Math.sign(drive) * Math.max(Math.abs(drive), 0.08) + this.armIntegral));
         this.progress = `${(f.arm / DEG).toFixed(1)}° / ${(this.presets[command.preset] / DEG).toFixed(1)}°`;
         break;
       }

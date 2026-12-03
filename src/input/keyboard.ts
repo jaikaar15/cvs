@@ -48,7 +48,7 @@ const PRECISION_KEYS = ['ShiftLeft', 'ShiftRight'];
 export const KEYBOARD_PRECISION = 0.22;
 
 /** Pure: turn a set of held key codes into a DriverInput. */
-export function mapKeys(down: ReadonlySet<string>, map: KeyMap): DriverInput {
+export function mapKeys(down: ReadonlySet<string>, map: KeyMap, shiftModifier = false): DriverInput {
   const axis = (p: [string, string]) => (down.has(p[1]) ? 1 : 0) - (down.has(p[0]) ? 1 : 0);
   const out = emptyInput();
   out.leftX = axis(map.leftX); out.leftY = axis(map.leftY);
@@ -56,7 +56,10 @@ export function mapKeys(down: ReadonlySet<string>, map: KeyMap): DriverInput {
   for (const k of BUTTON_KEYS) out[k] = (map.buttons[k] ?? []).some((c) => down.has(c));
   const assigned = [...map.leftX, ...map.leftY, ...map.rightX, ...map.rightY, ...Object.values(map.buttons).flat()];
   // Respect an existing custom Shift binding. The other Shift key can still provide precision drive.
-  if (PRECISION_KEYS.some(code => down.has(code) && !assigned.includes(code))) {
+  // Focus can arrive after Shift was pressed, leaving only KeyboardEvent.shiftKey.
+  // That flag cannot identify a side: do not infer a custom Shift binding from it.
+  const modifierPrecision = shiftModifier && !PRECISION_KEYS.some(code => assigned.includes(code));
+  if (modifierPrecision || PRECISION_KEYS.some(code => down.has(code) && !assigned.includes(code))) {
     out.leftX *= KEYBOARD_PRECISION;
     out.leftY *= KEYBOARD_PRECISION;
   }
@@ -81,6 +84,7 @@ function isTextTarget(t: EventTarget | null): boolean {
 
 export class KeyboardDriver {
   private down = new Set<string>();
+  private shiftModifier = false;
   private codes: Set<string>;
   private target: Window | null = null;
 
@@ -91,13 +95,15 @@ export class KeyboardDriver {
   private onKeyDown = (e: KeyboardEvent) => {
     if (isTextTarget(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
     if (!this.codes.has(e.code)) return;
+    this.shiftModifier = e.shiftKey;
     this.down.add(e.code);
     e.preventDefault();
   };
   private onKeyUp = (e: KeyboardEvent) => {
+    this.shiftModifier = e.shiftKey;
     this.down.delete(e.code);
   };
-  private onBlur = () => this.down.clear();
+  private onBlur = () => { this.down.clear(); this.shiftModifier = false; };
 
   attach(target: Window = window): void {
     if (this.target) return;
@@ -114,6 +120,7 @@ export class KeyboardDriver {
     this.target.removeEventListener('blur', this.onBlur);
     this.target = null;
     this.down.clear();
+    this.shiftModifier = false;
   }
 
   /** Swap in new key maps (e.g. after rebinding in Settings). */
@@ -121,11 +128,12 @@ export class KeyboardDriver {
     this.maps = maps;
     this.codes = allMappedCodes(maps);
     this.down.clear();
+    this.shiftModifier = false;
   }
 
   read(player: number): DriverInput {
     const m = this.maps[player];
-    return m ? mapKeys(this.down, m) : emptyInput();
+    return m ? mapKeys(this.down, m, this.shiftModifier) : emptyInput();
   }
 }
 

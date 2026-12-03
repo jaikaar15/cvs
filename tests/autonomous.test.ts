@@ -3,6 +3,7 @@ import { MatchRunner, startPose } from '../src/modes/runner';
 import { compilePlan, exampleRoutine, parseProject, scenarioSetup } from '../src/autonomous/model';
 import { headingError } from '../src/autonomous/execution';
 import { IN } from '../src/types';
+import { armPresetAngles } from '../src/modes/assist';
 
 it('validates imports and translates waypoint geometry and actions in order', () => {
   const base = exampleRoutine('basic');
@@ -18,6 +19,38 @@ it('validates imports and translates waypoint geometry and actions in order', ()
   expect(routine.commands[1]).toMatchObject({ inches: expect.closeTo(6) });
   expect(headingError(-179 * Math.PI / 180, 179 * Math.PI / 180)).toBeCloseTo(2 * Math.PI / 180);
 });
+
+it.each([30, 120])('executes a waypoint L3 arm action with the normal preload at %i FPS', async hz => {
+  const runner = new MatchRunner(), base = exampleRoutine('basic');
+  const start = startPose(scenarioSetup(base), 'red', 'basic');
+  const routine = compilePlan({ ...base, kind: 'plan', waypoints: [{
+    x: start.x, y: start.y + 6 * IN,
+    actions: [{ kind: 'arm', preset: 'L3', timeout: 5 }, { kind: 'wait', seconds: 1 }],
+  }] }, start);
+  try {
+    await runner.startRoutine(routine);
+    const exec = runner.execution!;
+    exec.run();
+    for (let i = 0; !exec.terminal && i < 12 * hz; i++) runner.frame(1 / hz, []);
+    expect(exec.message).toBe('Commands complete.');
+    const robot = runner.robots[0], target = armPresetAngles(robot.spec)!.L3;
+    expect(Math.abs(robot.ctrl.armAngle - target)).toBeLessThan(2 * Math.PI / 180);
+    expect(runner.routineHasBag()).toBe(true);
+  } finally { runner.sim.dispose(); }
+}, 20000);
+
+it('still reports a real arm timeout when the allowed time is insufficient', async () => {
+  const runner = new MatchRunner(), routine = exampleRoutine('basic');
+  routine.commands = [{ kind: 'arm', preset: 'L3', timeout: .1 }];
+  try {
+    await runner.startRoutine(routine);
+    runner.execution!.run();
+    for (let i = 0; !runner.execution!.terminal && i < 60; i++) runner.frame(1 / 60, []);
+    expect(runner.execution!.state).toBe('failed');
+    expect(runner.execution!.message).toContain('Command 1 (Move arm) timed out');
+    expect(runner.robots[0].ctrl.command.arm).toBe(0);
+  } finally { runner.sim.dispose(); }
+}, 10000);
 
 async function simulate(scenario: 'basic' | 'pickup' | 'stm' | 'l4', hz: number, seed?: number) {
   const runner = new MatchRunner();

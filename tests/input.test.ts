@@ -1,9 +1,58 @@
 import { describe, it, expect } from 'vitest';
 import { deadzone, mapGamepad, BTN } from '../src/input/gamepad';
-import { mapKeys, PLAYER1_KEYS, PLAYER2_KEYS, emptyInput, KEYBOARD_PRECISION, allMappedCodes, keymapWithOverrides } from '../src/input/keyboard';
+import { KeyboardDriver, mapKeys, PLAYER1_KEYS, PLAYER2_KEYS, emptyInput, KEYBOARD_PRECISION, allMappedCodes, keymapWithOverrides } from '../src/input/keyboard';
 import { driveMix, mergeInputs, hasActivity } from '../src/input/index';
 
 const btns = (...on: number[]) => Array.from({ length: 17 }, (_, i) => ({ pressed: on.includes(i), value: on.includes(i) ? 1 : 0 }));
+
+describe('KeyboardDriver modifier delivery', () => {
+  function fixture(map = PLAYER1_KEYS) {
+    const target = new EventTarget(), driver = new KeyboardDriver([map]);
+    driver.attach(target as unknown as Window);
+    const key = (type: string, code: string, shiftKey = false) => {
+      const event = new Event(type, { cancelable: true });
+      Object.assign(event, { code, shiftKey });
+      target.dispatchEvent(event);
+    };
+    return { target, driver, key };
+  }
+
+  it('uses the Shift flag when focus missed the physical Shift keydown', () => {
+    const { driver, key } = fixture();
+    key('keydown', 'KeyW', true);
+    expect(driver.read(0).leftY).toBe(KEYBOARD_PRECISION);
+    key('keyup', 'KeyW', true);
+    expect(driver.read(0).leftY).toBe(0);
+    key('keydown', 'KeyW', false);
+    expect(driver.read(0).leftY).toBe(1);
+    driver.detach();
+  });
+
+  it('does not invent a side-specific custom Shift action from the modifier flag', () => {
+    const { driver, key } = fixture(keymapWithOverrides(PLAYER1_KEYS, { rUp: 'ShiftLeft' }));
+    key('keydown', 'KeyW', true);
+    expect(driver.read(0)).toMatchObject({ leftY: 1, rUp: false });
+    key('keydown', 'ShiftRight', true);
+    expect(driver.read(0)).toMatchObject({ leftY: KEYBOARD_PRECISION, rUp: false });
+    key('keyup', 'ShiftRight', false);
+    key('keydown', 'ShiftLeft', true);
+    expect(driver.read(0)).toMatchObject({ leftY: 1, rUp: true });
+    driver.detach();
+  });
+
+  it('clears modifier state and held inputs on blur or map changes', () => {
+    const { driver, target, key } = fixture();
+    key('keydown', 'KeyW', true);
+    expect(driver.read(0).leftY).toBe(KEYBOARD_PRECISION);
+    target.dispatchEvent(new Event('blur'));
+    expect(driver.read(0)).toEqual(emptyInput());
+    key('keydown', 'KeyW');
+    expect(driver.read(0).leftY).toBe(1);
+    driver.setMaps([PLAYER1_KEYS]);
+    expect(driver.read(0)).toEqual(emptyInput());
+    driver.detach();
+  });
+});
 
 describe('deadzone', () => {
   it('zeroes small values and rescales', () => {
