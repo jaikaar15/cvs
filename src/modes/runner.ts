@@ -87,7 +87,7 @@ export class MatchRunner {
   private recycleT = 0;
   /** per robot: arm preset target angle (rad) while moving to it */
   private armTargets: (number | null)[] = [];
-  private stm = new Map<number, { sign: number; started: number; reversing: boolean; lastLoaded: number; firedAt?: number }>();
+  private stm = new Map<number, { sign: number; started: number; reversing: boolean; lastLoaded: number; fire?: { requestedAt: number; shotsBefore: number } }>();
   private stmPressed: boolean[] = [];
   private pendingManualFire = new Set<number>();
   private stmManual: RobotCommand[] = [];
@@ -472,8 +472,12 @@ export class MatchRunner {
     if (!run) return manual;
     const loaded = r.ctrl.loadedSlingshot;
     if (loaded) run.lastLoaded = now;
-    if (run.firedAt !== undefined) {
-      if (now - run.firedAt > 0.3) {
+    if (run.fire) {
+      // frame() and beforeStep both compute STM commands. Hold the release
+      // request until applyStep acknowledges it; otherwise the physics callback
+      // can overwrite a frame-boundary fire command before the winch sees it.
+      if (r.ctrl.shots === run.fire.shotsBefore) return { ...ZERO, aux: -1 };
+      if (now - run.fire.requestedAt > 0.3) {
         this.stm.delete(i);
         this.stmMessage(i, 'Shot released — manual control');
       }
@@ -504,7 +508,7 @@ export class MatchRunner {
     // A bouncing bag may lose a contact for one frame while it is still in the tray.
     // Keep aiming if the shot isn't ready; never discard the macro at the firing boundary.
     if ((inWindow || brake) && Math.abs(error) < 0.12 && now - run.lastLoaded < 0.15) {
-      run.firedAt = now;
+      run.fire = { requestedAt: now, shotsBefore: r.ctrl.shots };
       this.stmMessage(i, 'Firing at L3');
       return { ...ZERO, aux: -1 };
     }
