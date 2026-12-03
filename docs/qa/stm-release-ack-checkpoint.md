@@ -50,6 +50,8 @@ Chrome 158.0.8127.91 on the Mac also passed the two production keyboard probes (
 
 The unchanged long-wait route (idle four seconds, pickup 1.6 seconds, wait 25 seconds, C) still times out with the bag held, zero shots, and SG6. The robot begins in contact with `red-4`, the ordinary floor bag at (30,30 in). Timestamped samples show ramp/chassis contacts from elapsed zero; left-front wheel contacts appear around 30.75 seconds. Contact with `red-7` starts around 31.47 seconds and persists through the stall. No A-frame contact was recorded in this probe. Frame samples are not a complete substep contact history and sample counts are not contact durations.
 
+The recovered diagnostic was run in Cloud at `504361793e462d7c9d308989aa09c99bcfa7775b` for the timed-60 and long-settle cases. It reproduces both the fixed 12-point shot and the separate zero-shot timeout, including the same sampled final bag/robot poses and first red-7 contact time. Those actual Cloud traces are attached as `artifacts/stm-release-ack/cloud/route-results.json.gz` and `route.log.gz` (`gzip -dc` to inspect). They do not substitute for native evidence.
+
 Three **diagnostic pre-countdown fixtures**, retaining every other field bag and all contacts/scoring, moved only the initial robot and target-load lane. Lane 20 in scored L3 after both short and long waits, without other-bag contacts; lane 21 in fired but ended out of the field at zero. This is insufficient to promote a new practice setup. An additional lane-20 FPS/position matrix was started on the Mac, but its result was not retrieved before disconnection. Production starts were not changed.
 
 The recovered diagnostic accepts `CVS_CASES` and labels alternate fixtures. It never changes positions after the countdown starts:
