@@ -1,5 +1,7 @@
 # Publishing Mac M5 checkpoint — 3 December 2026
 
+Later follow-up: [STM release acknowledgement and native retest](stm-release-ack-checkpoint.md). The results below remain the original checkpoint, including its failed STM attempts.
+
 The original CVS signing identity is available on the owner-selected `ajits-air-jaikaar.lan` connection, running as `jaikaarsingh` (shell hostname `ajits-air.lan`). This closes the missing-key and current-candidate Mac performance blockers. **Native STM acceptance still fails; do not publish this checkpoint.** No source/runtime, key, version, public feed, installed app, or saved-plan changes were made.
 
 ## Exact source and isolated work
