@@ -1,6 +1,6 @@
 // XG Bot in complete matches through the runner and the driver's buttons: preload, the load macro (F-Up) at several
 // frame rates, the fire guard, the L3 / L4 gate (F-Down), and real shots scored by the referee on both gate modes.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, afterEach } from 'vitest';
 import { MatchRunner } from '../src/modes/runner';
 import { defaultSetup } from '../src/modes/setup';
 import { IN, type DriverInput } from '../src/types';
@@ -11,6 +11,9 @@ const idle: DriverInput = {
   eUp: false, eDown: false, fUp: false, fDown: false, matchLoad: false, reset: false, cameraNext: false,
 };
 const DEG = 180 / Math.PI;
+
+// Long synchronous sims: yield between tests so vitest's worker RPC doesn't time out (as in robohive-match).
+afterEach(() => new Promise<void>(resolve => setTimeout(resolve, 0)));
 
 async function xgMatch() {
   const r = new MatchRunner();

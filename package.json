@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5180",
     "build": "tsc --noEmit && vite build",
-    "test": "vitest run --maxWorkers 4 && npm run test:perf",
+    "test": "vitest run && npm run test:perf",
     "train:partner": "vite-node scripts/train-flop-partner.ts",
     "build:shared": "tsc --noEmit && vite build --mode shared",
     "start:shared": "node scripts/serve-shared.mjs",
