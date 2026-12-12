@@ -78,6 +78,8 @@ export class MatchView {
   }
   private footprints: { body: number; bottom: number; diameter: number }[] = [];
   private contactMatrix = new THREE.Matrix4();
+  /** XG's L4 aim marker per robot slot (where the lob comes down; green = on the platform) */
+  private aims: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>[] = [];
 
   constructor(private runner?: MatchRunner) { this.group.name = 'match'; }
 
@@ -125,6 +127,7 @@ export class MatchView {
       o.position.set(xp[3 * b], xp[3 * b + 1], xp[3 * b + 2]);
       o.quaternion.set(xq[4 * b + 1], xq[4 * b + 2], xq[4 * b + 3], xq[4 * b]);
     };
+    this.updateAims();
     for (const { visual, ids, q, joints } of this.robots) {
       put(visual.chassis, ids.chassis);
       if (visual.poseJoints) {
@@ -138,6 +141,30 @@ export class MatchView {
       for (const [n, g] of Object.entries(visual.wheels)) put(g, ids.wheels[n]);
       for (const [n, g] of Object.entries(visual.rollers)) put(g, ids.rollers[n]);
     }
+  }
+
+  private updateAims() {
+    const runner = this.runner;
+    if (!runner?.xgAim) return;
+    this.robots.forEach((robot, i) => {
+      if (robot.robot !== 'xg') return;
+      let ring = this.aims[i];
+      const aim = runner.xgAim(i);
+      if (!aim) { if (ring) ring.visible = false; return; }
+      if (!ring) {
+        ring = new THREE.Mesh(new THREE.RingGeometry(1.1 * IN, 1.6 * IN, 32),
+          new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.85, depthTest: false, side: THREE.DoubleSide }));
+        ring.renderOrder = 10;
+        ring.name = 'xg-aim';
+        this.aims[i] = ring;
+        this.group.add(ring);
+      }
+      ring.visible = true;
+      ring.position.set(aim.x, aim.y, aim.z);
+      ring.material.color.set(aim.good ? 0x3ddc84 : 0xffb020);
+      const s = aim.level === 'L3' ? 1.6 : 1; // L3's target square is bigger
+      ring.scale.set(s, s, 1);
+    });
   }
 
   private updateContacts(xp: ArrayLike<number>) {

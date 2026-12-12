@@ -219,6 +219,10 @@ type V3 = [number, number, number];
 interface Part {
   name: string;
   shape: 'box' | 'cyl' | 'capsule';
+  /** cyl, physics only: collide as the L4 octagon prism (7 in across flats, L4_HALF) instead of a cylinder.
+   *  MuJoCo's cylinder-vs-box contact flings a bean bag that lands tilted on a thin flat cylinder (the L4 top) at
+   *  several m/s; a convex mesh doesn't. */
+  octagon?: boolean;
   /** physics only: collide as a horizontal cylinder along a->b with radius r instead of `shape` (used for ramps) */
   hump?: { a: V3; b: V3; r: number };
   /** box: centre + half sizes; cyl: centre + [r, halfHeight(Z)]; capsule: a/b endpoints + [r] */
@@ -297,8 +301,8 @@ function buildParts(): Part[] {
     // UNVERIFIED: plate proportions read off the reveal video; collision covers the wide upper half of the triangle.
     P.push(boxFromMinMax(`field:L4-${id}-wedge`, cx - L4_WEDGE.top / 4, cy - L4_WEDGE.thick / 2, cx + L4_WEDGE.top / 4, cy + L4_WEDGE.thick / 2,
       (L4_WEDGE.z0 + L4_WEDGE.z1) / 2, L4_WEDGE.z1, DARK));
-    // UNVERIFIED: octagon approximated by a cylinder r=3.6 in (inscribed 3.5, circumscribed 3.79)
-    P.push({ name: `goal:L4-${id}`, shape: 'cyl', c: [cx, cy, L4_TOP_Z - L4_SLAB / 2], r: 3.6 * IN, hh: L4_SLAB / 2, rgba: PURPLE });
+    // the 7 in octagon (across flats); drawn as a 3.6 in cylinder, collides as the octagon itself (see Part.octagon)
+    P.push({ name: `goal:L4-${id}`, shape: 'cyl', c: [cx, cy, L4_TOP_Z - L4_SLAB / 2], r: 3.6 * IN, hh: L4_SLAB / 2, rgba: PURPLE, octagon: true });
   }
 
   // Barriers (reveal video): grey A-frame "wall structure" at the wall, a 0.84 in yellow rail at 6.25 in running to a
@@ -382,6 +386,13 @@ const v3 = (v: V3) => `${n(v[0])} ${n(v[1])} ${n(v[2])}`;
 const rgbaStr = (c: Part['rgba']) => c.map((x) => x.toFixed(3)).join(' ');
 
 /** <worldbody> children: all static collision geometry (floor, perimeter, pyramids, L4, barriers, beams). */
+/** fieldMjcf() as a stand-alone model wrapper needs it: its <asset> blocks (top level) and its worldbody geoms. */
+export function fieldMjcfParts(): { assets: string; body: string } {
+  const assets: string[] = [];
+  const body = fieldMjcf().replace(/<asset>[\s\S]*?<\/asset>/g, (a) => { assets.push(a); return ''; });
+  return { assets: assets.join('\n'), body };
+}
+
 export function fieldMjcf(): string {
   const lines: string[] = [];
   for (const p of PARTS) {
@@ -392,7 +403,16 @@ export function fieldMjcf(): string {
     } else if (p.shape === 'box') {
       lines.push(`<geom ${base} type="box" pos="${v3(p.c!)}" size="${v3(p.h!)}"${p.pitch === undefined ? '' : ` quat="${n(Math.cos(p.pitch / 2))} 0 ${n(Math.sin(p.pitch / 2))} 0"`}/>`);
     } else if (p.shape === 'cyl') {
-      lines.push(`<geom ${base} type="cylinder" pos="${v3(p.c!)}" size="${n(p.r!)} ${n(p.hh!)}"/>`);
+      const hh = p.hh!, c = p.c!;
+      if (p.octagon) {
+        const mesh = `${p.name.replace(/[^a-z0-9]+/gi, '-')}-oct`, R = p.octagon === true ? L4_HALF / Math.cos(Math.PI / 8) : 0, verts: number[] = [];
+        for (let i = 0; i < 8; i++) {
+          const a = Math.PI / 8 + (i * Math.PI) / 4;
+          verts.push(R * Math.cos(a), R * Math.sin(a), hh, R * Math.cos(a), R * Math.sin(a), -hh);
+        }
+        lines.push(`<asset><mesh name="${mesh}" vertex="${verts.map(n).join(' ')}"/></asset>`);
+        lines.push(`<geom ${base} type="mesh" mesh="${mesh}" pos="${v3(c)}"/>`);
+      } else lines.push(`<geom ${base} type="cylinder" pos="${v3(c)}" size="${n(p.r!)} ${n(hh)}"/>`);
     } else {
       lines.push(`<geom ${base} type="capsule" fromto="${v3(p.a!)} ${v3(p.b!)}" size="${n(p.r!)}"/>`);
     }

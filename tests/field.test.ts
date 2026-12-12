@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import loadMujoco from '@mujoco/mujoco';
 import { IN, FIELD } from '../src/types';
-import { GOALS, BAG_STARTS, LOAD_ZONES, ROBOT_STARTS, fieldMjcf, buildFieldMeshes } from '../src/game/field';
+import { GOALS, BAG_STARTS, LOAD_ZONES, ROBOT_STARTS, fieldMjcfParts, buildFieldMeshes } from '../src/game/field';
 import { SKILLS_BAG_STARTS, SKILLS_ROBOT_START, SKILLS_OFF_FIELD, SKILLS_NOTES } from '../src/game/field';
 
 const HL = FIELD.length / 2 + 1e-6;
@@ -142,7 +142,8 @@ describe('Robot Skills setup (RSC3, Figure RSC3-1)', () => {
 describe('fieldMjcf', () => {
   it('compiles in MuJoCo with goal geoms named goal:<id>', async () => {
     const mj = await loadMujoco();
-    const xml = `<mujoco><worldbody>\n${fieldMjcf()}\n</worldbody></mujoco>`;
+    const { assets, body } = fieldMjcfParts();
+    const xml = `<mujoco>${assets}<worldbody>\n${body}\n</worldbody></mujoco>`;
     const model = mj.MjModel.from_xml_string(xml);
     expect(model.ngeom).toBeGreaterThan(30);
     for (const g of GOALS.filter((g) => g.kind !== 'floor')) {
@@ -154,7 +155,8 @@ describe('fieldMjcf', () => {
 
 it('leaves A-frame openings clear but retains real beam and hub contacts on both walls', async () => {
   const mj = await loadMujoco();
-  const model = mj.MjModel.from_xml_string(`<mujoco><worldbody>${fieldMjcf()}
+  const { assets, body } = fieldMjcfParts();
+  const model = mj.MjModel.from_xml_string(`<mujoco>${assets}<worldbody>${body}
     <body name="probe"><freejoint/><geom name="probe" type="sphere" size="${.1 * IN}" mass=".01"/></body>
     </worldbody></mujoco>`);
   const data = new mj.MjData(model);
@@ -206,7 +208,8 @@ describe('perimeter from the VEX field CAD (228-2550-000)', () => {
 
   it('puts the collision walls where the CAD walls stand: inner face 0.6 in past the tiles, 2.5 in tall', async () => {
     const mj = await loadMujoco();
-    const model = mj.MjModel.from_xml_string(`<mujoco><worldbody>${fieldMjcf()}</worldbody></mujoco>`);
+    const { assets, body } = fieldMjcfParts();
+    const model = mj.MjModel.from_xml_string(`<mujoco>${assets}<worldbody>${body}</worldbody></mujoco>`);
     try {
       const g = (n: string) => mj.mj_name2id(model, mj.mjtObj.mjOBJ_GEOM.value, n);
       const e = g('field:perimeter-e'), n = g('field:perimeter-n');

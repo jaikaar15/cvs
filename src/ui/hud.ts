@@ -57,8 +57,8 @@ export function createHud(): Hud {
   const drillTitle = h('b'), drillHint = h('p');
   const practicePanel = h('div', { class: 'cvs-hud-panel cvs-hud-practice', hidden: true }, drillTitle, drillHint, retryBtn);
   const stmText = h('span');
-  const stmPanel = h('div', { class: 'cvs-hud-panel cvs-hud-stm', hidden: true, role: 'status' },
-    h('b', { text: 'STM' }), stmText);
+  const stmTitle = h('b', { text: 'STM' });
+  const stmPanel = h('div', { class: 'cvs-hud-panel cvs-hud-stm', hidden: true, role: 'status' }, stmTitle, stmText);
 
   // ---- centre: clock ----
   const modeLbl = h('div', { class: 'cvs-lbl cvs-hud-mode' });
@@ -198,6 +198,7 @@ export function createHud(): Hud {
       : drill === 'l4' ? `Hold Shift to approach the post, stop, then ${hotkey('preset4')} to throw. ${hotkey('stow')} lowers the arm to release the bag.`
       : 'Retry restores your starting field.');
     const message = s.stm?.[onlineTeam === 'blue' ? 1 : 0] ?? '';
+    setText(stmTitle, s.setup.robots[onlineTeam === 'blue' ? 1 : 0]?.robot === 'xg' ? 'Load' : 'STM');
     stmPanel.hidden = !message;
     setText(stmText, message);
 

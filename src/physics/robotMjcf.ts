@@ -42,6 +42,11 @@ export const ROBOT_MJCF = {
   friction: 0.9,
   /** smooth polycarbonate (ramps, trays, cradles) */
   plasticFriction: 0.35,
+  /** claw pads squeezing a bean bag (MechBodyDef.surface 'pad'): the bag's beans squash around the pad, so the pad
+   *  sinks into it (soft, deep contact) and it can't squirt out sideways (grippy) */
+  padFriction: 1.6,
+  padSolref: '0.01 1',
+  padSolimp: '0.3 0.95 0.012',
   /** polished polycarbonate (MechBodyDef.surface 'slick') */
   slickFriction: 0.2,
   /** rubber traction tyres on foam tiles (grip matters most when turning in place: one rear tyre carries the turn) */
@@ -175,6 +180,7 @@ export function robotXml(spec: RobotPhysicsSpec, pose: { x: number; y: number; y
   const structure = `${body} friction="${ROBOT_MJCF.friction} 0.005 0.0001" rgba="0.55 0.57 0.6 1"`;
   const plastic = `${body} priority="1" friction="${ROBOT_MJCF.plasticFriction} 0.005 0.0001" rgba="0.8 0.85 0.9 0.6"`;
   const slick = `${body} priority="1" friction="${ROBOT_MJCF.slickFriction} 0.005 0.0001" rgba="0.8 0.85 0.9 0.6"`;
+  const pad = `${body} priority="1" friction="${ROBOT_MJCF.padFriction} 0.005 0.0001" solref="${ROBOT_MJCF.padSolref}" solimp="${ROBOT_MJCF.padSolimp}" rgba="0.9 0.3 0.3 1"`;
   const sc = ROBOT_MJCF.scoop;
   const scoop = `${body} priority="1" friction="${sc.friction} 0.005 0.0001" margin="${n(-sc.inset)}" rgba="0.75 0.75 0.78 1"`;
   const armature = (m: MotorDef) => n(motorArmature(m));
@@ -250,12 +256,13 @@ export function robotXml(spec: RobotPhysicsSpec, pose: { x: number; y: number; y
       const winch = b.actuator?.kind === 'winch';
       const arm = (j.armature ?? 0) + (b.actuator && !winch ? motorArmature(b.actuator.motor) / (j.type === 'slide' ? (b.actuator.spool ?? 1) ** 2 : 1) : 0);
       const range = j.range ? ` limited="true" range="${n(j.range[0])} ${n(j.range[1])}"` : '';
-      const spring = j.spring ? ` stiffness="${n(j.spring.stiffness)}" springref="${n(j.spring.ref)}"` : '';
-      const lim = j.type === 'slide' ? ` solreflimit="${ROBOT_MJCF.slideSolrefLimit}"` : '';
+      const spring = j.spring && !j.spring.slack ? ` stiffness="${n(j.spring.stiffness)}" springref="${n(j.spring.ref)}"` : '';
+      const lim = j.solrefLimit ? ` solreflimit="${n(j.solrefLimit[0])} ${n(j.solrefLimit[1])}"`
+        : j.type === 'slide' ? ` solreflimit="${ROBOT_MJCF.slideSolrefLimit}"` : '';
       joint = `
         <joint name="${p}:${b.name}" type="${j.type}" axis="${v3(axis as V3)}"${range}${spring}${lim} armature="${n(arm)}" damping="${n(j.damping ?? 0.005)}"/>`;
     }
-    const attrs = b.surface === 'plastic' ? plastic : b.surface === 'slick' ? slick : structure;
+    const attrs = b.surface === 'plastic' ? plastic : b.surface === 'slick' ? slick : b.surface === 'pad' ? pad : structure;
     return `
       <body name="${p}:${b.name}" pos="${v3(b.pos)}"${euler}>${joint}
       ${boxGeoms(`${p}:${b.name}`, b.boxes, b.mass, attrs, scoop, frame)}

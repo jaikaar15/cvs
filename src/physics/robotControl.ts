@@ -48,7 +48,7 @@ export const ARM_HOLD = { deadband: 0.05, kp: 100, ki: 600, kd: 4, parkedBand: 0
 export const SPEED_LIMIT = { gain: 20, maxGainDt: 0.6 };
 
 /** Winch: channel deadband, and how far (m) the string may lead its joint while reeling in. */
-export const WINCH = { deadband: 0.05, lead: 0.003 };
+export const WINCH = { deadband: 0.05, lead: 0.003, hingeLead: 0.02 };
 
 /**
  * Opt-in drive control (a spec field `drive`, see DriveSpec): the Smart Motor's own closed-loop modes on the drive
@@ -122,7 +122,11 @@ export function smartMotorTorque(motor: MotorDef, cmd: number, omega: number, li
 interface Channel { act: number; dof: number; qadr: number; motor: MotorDef; limitGain: number; spool: number }
 /** Hold-mode state of one arm-channel joint. */
 interface Hold { hold: number | null; holdI: number; lo: number; hi: number; soft: [number, number] }
-interface Winch { name: string; jnt: number; dof: number; qadr: number; motor: MotorDef; spool: number; lo0: number; hi: number; stop: number; channel: CommandChannel; body: number }
+interface Winch { name: string; jnt: number; dof: number; qadr: number; motor: MotorDef; spool: number; lo0: number; hi: number; stop: number; channel: CommandChannel; body: number; hinge: boolean;
+  /** how close to the wound stop counts as wound (a loaded hinge sits a little into its soft limit) */
+  tol: number; emptyDamping: number }
+/** A pneumatic cylinder on a valve (MechActuatorDef kind 'pneumatic'). */
+interface Pneumatic { name: string; act: number; channel: CommandChannel; torque: number; sign: number; state: 1 | -1 }
 /** A bag: the free-jointed centre segment (`root`), the dofs of its whole tree, and the bodies/geoms of its segments. */
 interface BagTree { root: number; freeDof: number; dofs: number[]; geoms: Set<number> }
 
@@ -134,6 +138,9 @@ export class RobotController {
   private rollers: (Channel & { channel: CommandChannel })[] = [];
   private mechMotors: (Channel & { channel: CommandChannel; hold?: Hold })[] = [];
   private winches: Winch[] = [];
+  private pneus: Pneumatic[] = [];
+  /** slack rubber-band springs (JointSpringDef.slack), applied as joint forces each step */
+  private slackSprings: { dof: number; qadr: number; k: number; ref: number; jnt: number }[] = [];
   /** apply spec.intakeDefault while the intake command is 0 (switch off when the robot is disabled) */
   autoIntake = true;
   /** Wind the slingshot whenever the L3 preset is active and the release dwell has elapsed. */
@@ -153,7 +160,7 @@ export class RobotController {
     this.traySample += this.dt;
     if (this.traySample < .01 - 1e-9) return;
     const sample = this.traySample; this.traySample = 0;
-    const bag = this.data.qpos[w.qadr] >= w.hi - .002 ? [...this.bagsOnBody(w.body)][0] : undefined;
+    const bag = this.data.qpos[w.qadr] >= w.hi - w.tol ? [...this.bagsOnBody(w.body)][0] : undefined;
     if (bag !== this.trayBag || !bag) {
       this.trayBag = bag; this.trayStableFor = 0; this.trayReady = false;
     }
@@ -168,15 +175,22 @@ export class RobotController {
   }
   get loadedSlingshot(): boolean {
     const winch = this.winches[0];
-    return !!winch && this.data.qpos[winch.qadr] >= winch.hi - 0.002 && this.bagsOnBody(winch.body).size > 0;
+    return !!winch && this.data.qpos[winch.qadr] >= winch.hi - winch.tol && this.trayHasBag(winch.body);
+  }
+  /** a bag rests on the tray; a resting bag's contacts can blink out for a step or two, so this holds 0.2 s */
+  private trayTouchAt = -1;
+  private trayHasBag(body: number): boolean {
+    const t = this.data.time;
+    if (this.bagsOnBody(body).size > 0) { this.trayTouchAt = t; return true; }
+    return this.trayTouchAt >= 0 && t - this.trayTouchAt >= 0 && t - this.trayTouchAt < 0.2;
   }
 
   /** Read-only mechanism feedback; "ready" requires both a wound carriage and a bag. */
   get slingshotState(): 'ready' | 'settling' | 'winding' | 'released' | 'empty' | 'unavailable' {
     const w = this.winches[0];
     if (!w) return 'unavailable';
-    const wound = this.data.qpos[w.qadr] >= w.hi - 0.002;
-    if (wound) return this.bagsOnBody(w.body).size > 0 ? (this.trayReady ? 'ready' : 'settling') : 'empty';
+    const wound = this.data.qpos[w.qadr] >= w.hi - w.tol;
+    if (wound) return this.trayHasBag(w.body) ? (this.trayReady ? 'ready' : 'settling') : 'empty';
     const manual = this.value(w.channel);
     const winding = manual >= WINCH.deadband || (this.autoIntake && (this.autoLoad || this.rearm)
       && this.releaseDwell === 0 && Math.abs(manual) < WINCH.deadband);
@@ -199,10 +213,17 @@ export class RobotController {
     return touching;
   }
 
-  /** spec.cleanLaunch: the stroke in progress (bags seen on the carriage, last velocity before the stop) */
-  private launch?: { bags: Set<BagTree>; v: [number, number, number]; since?: number };
+  /** spec.cleanLaunch: the stroke in progress (bags seen on the carriage, last velocity before the stop; for a hinge
+   *  its angular velocity and anchor, so each bag gets the velocity of its own spot on the arm) */
+  private launch?: { bags: Set<BagTree>; v: [number, number, number]; since?: number;
+    spin?: { w: [number, number, number]; at: [number, number, number] } };
   private bagTrees: BagTree[] = [];
   private geomBag = new Map<number, BagTree>();
+  /** spec.gripAssist: the held bag, its pose in the holder's frame, last target (for its velocity), forces applied */
+  private grip?: { bag: BagTree; rel: number[]; relQ: number[]; target?: number[]; vt?: number[]; lost: number };
+  private gripApplied: { body: number; v: number[] }[] = [];
+  /** a bag is held by spec.gripAssist */
+  get gripping(): boolean { return !!this.grip; }
   /** shots fired (counts releases); lets UIs and tests see a shot happened */
   shots = 0;
   private dt: number;
@@ -238,15 +259,24 @@ export class RobotController {
     }
     this.rollers = spec.rollers.filter((r) => r.motor).map((r) => ({ ...channel(`${p}:roller:${r.name}`, r.motor!), channel: r.channel ?? 'intake' }));
     for (const b of mechs) {
+      if (b.joint?.spring?.slack) {
+        const j = id('JOINT', `${p}:${b.name}`), hinge = b.joint.type === 'hinge';
+        this.slackSprings.push({ dof: model.jnt_dofadr[j], qadr: model.jnt_qposadr[j], jnt: j, k: b.joint.spring.stiffness, ref: b.joint.spring.ref * (hinge ? DEG : 1) });
+      }
       if (!b.joint || !b.actuator) continue;
       const a = b.actuator, name = `${p}:${b.name}`;
-      const spool = b.joint.type === 'slide' ? a.spool ?? 1 : 1;
+      const spool = b.joint.type === 'slide' || a.kind === 'winch' ? a.spool ?? 1 : 1;
       if (a.kind === 'winch') {
-        if (b.joint.type !== 'slide') throw new Error(`RobotController: winch ${b.name} must drive a slide joint`);
-        const j = id('JOINT', name);
-        const lo0 = b.joint.range ? b.joint.range[0] : -1, hi = b.joint.range ? b.joint.range[1] : 1;
-        range[2 * j] = lo0; // a reloaded model may carry a moved stop
-        this.winches.push({ name: b.name, jnt: j, dof: model.jnt_dofadr[j], qadr: model.jnt_qposadr[j], motor: a.motor, spool, lo0, hi, stop: lo0, channel: a.channel, body: id('BODY', name) });
+        const j = id('JOINT', name), hinge = b.joint.type === 'hinge';
+        const toUnits = hinge ? DEG : 1; // spec ranges: degrees on hinges, metres on slides
+        const lo0 = b.joint.range ? b.joint.range[0] * toUnits : -1, hi = b.joint.range ? b.joint.range[1] * toUnits : 1;
+        const stop = a.startWound ? hi : lo0;
+        range[2 * j] = stop; // a reloaded model may carry a moved stop
+        this.winches.push({ name: b.name, jnt: j, dof: model.jnt_dofadr[j], qadr: model.jnt_qposadr[j], motor: a.motor, spool, lo0, hi, stop, channel: a.channel, body: id('BODY', name), hinge, tol: hinge ? 0.02 : 0.002, emptyDamping: b.joint.emptyDamping ?? 0 });
+        continue;
+      }
+      if (a.kind === 'pneumatic') {
+        this.pneus.push({ name: b.name, act: id('ACTUATOR', name), channel: a.channel, torque: a.motor.stallTorque, sign: a.sign ?? 1, state: a.startState ?? -1 });
         continue;
       }
       const ch = channel(name, a.motor, spool);
@@ -302,6 +332,37 @@ export class RobotController {
   setCommand(cmd: RobotCommand) {
     this.cmd = { left: clamp1(cmd.left), right: clamp1(cmd.right), arm: clamp1(cmd.arm), intake: clamp1(cmd.intake) };
     if (cmd.aux !== undefined) this.cmd.aux = clamp1(cmd.aux);
+    if (cmd.aux2 !== undefined) this.cmd.aux2 = clamp1(cmd.aux2);
+    if (this.spec.differentialPto) {
+      // two motors through the differentials (spec.differentialPto): each output gets the average of its motor pair
+      const arm = this.cmd.arm, aux = this.cmd.aux ?? 0;
+      const A = clamp1(arm - aux), B = clamp1(arm + aux);
+      this.cmd.arm = (A + B) / 2;
+      this.cmd.aux = (B - A) / 2;
+    }
+  }
+
+  /** Is any bag touching mechanism body `name` (e.g. XG's 'jawL')? */
+  bagOn(name: string): boolean {
+    const b = this.bodies.mech[name];
+    return b !== undefined && this.bagsOnBody(b).size > 0;
+  }
+
+  /** Valve state of a pneumatic cylinder (+1 extended, -1 retracted), e.g. XG's claw ('jawL'). */
+  pneumatic(name: string): 1 | -1 { return this.pneus.find((c) => c.name === name)?.state ?? -1; }
+
+  /** Move a winch's release stop (where a fired mechanism comes to rest, joint units), e.g. XG's L3 / L4 gate. */
+  setWinchFloor(name: string, value: number) {
+    const w = this.winches.find((x) => x.name === name);
+    if (!w) return;
+    const next = Math.min(value, w.hi);
+    if (Math.abs(next - w.lo0) < 1e-9) return;
+    const released = w.stop <= w.lo0 + 1e-6;
+    w.lo0 = next;
+    // released: the stop sits on the floor; a floor moved in over an arm already past it (gate closed after an L3
+    // shot) can't push the arm back, so the stop stays at the arm until the winch winds it past the new floor
+    if (released) w.stop = Math.min(w.lo0, this.data.qpos[w.qadr]);
+    this.model.jnt_range[2 * w.jnt] = w.stop;
   }
 
   get command(): Readonly<RobotCommand> { return this.cmd; }
@@ -401,6 +462,23 @@ export class RobotController {
     for (const r of this.rollers) ctrl[r.act] = this.motorOut(r, this.value(r.channel));
     if (this.arm) ctrl[this.arm.act] = this.armOut(this.arm, this.arm, c.arm);
     for (const m of this.mechMotors) ctrl[m.act] = m.hold ? this.armOut(m, m.hold, this.value(m.channel)) : this.motorOut(m, this.value(m.channel));
+    for (const sp of this.slackSprings) {
+      // bands pull back toward ref while stretched past it (q > ref) and go slack beyond
+      this.data.qfrc_applied[sp.dof] = -sp.k * Math.max(0, this.data.qpos[sp.qadr] - sp.ref);
+    }
+    for (const pc of this.pneus) {
+      const v = this.value(pc.channel);
+      if (v >= 0.05) pc.state = 1; else if (v <= -0.05) pc.state = -1;
+      ctrl[pc.act] = pc.state * pc.sign * pc.torque;
+    }
+    this.gripStep();
+    if (this.launchGhosts.length) {
+      const now = this.data.time;
+      for (const gh of this.launchGhosts) if (now >= gh.until) for (const [geom, ct] of gh.saved) this.model.geom_contype[geom] = ct;
+      this.launchGhosts = this.launchGhosts.filter((gh) => now < gh.until);
+    }
+    const gate = this.spec.winchGate;
+    if (gate) this.setWinchFloor(gate.winch, (this.pneumatic(gate.gate) > 0 ? gate.extendedDeg : gate.retractedDeg) * DEG);
     if (this.conv) this.conveyorStep();
     if (this.winches.length) {
       const range = this.model.jnt_range;
@@ -410,21 +488,27 @@ export class RobotController {
         : Math.max(0, this.releaseDwell - this.dt);
       for (const w of this.winches) {
         this.sampleTray(w);
+        if (w.emptyDamping && this.bagsOnBody(w.body).size === 0) this.data.qfrc_applied[w.dof] -= w.emptyDamping * this.data.qvel[w.dof];
         const manual = this.value(w.channel);
         const q = this.data.qpos[w.qadr];
-        if (manual >= WINCH.deadband || (q >= w.hi - 1e-3 && w.stop >= w.hi - 1e-3)) this.rearm = false; // the driver took over, or wound back
+        if (manual >= WINCH.deadband || (q >= w.hi - w.tol && w.stop >= w.hi - 1e-3)) this.rearm = false; // the driver took over, or wound back
         const auto = this.autoIntake && (this.autoLoad || this.rearm) && this.releaseDwell === 0 && Math.abs(manual) < WINCH.deadband;
         const v = auto ? 1 : manual;
         if (this.spec.cleanLaunch) this.launchStep(w, q);
         if (v >= WINCH.deadband) {
           // reel in at the motor's speed for the present string tension (the band spring's pull)
-          const tension = Math.max(0, this.model.jnt_stiffness[w.jnt] * (q - this.model.qpos_spring[w.qadr]));
+          const slack = this.slackSprings.find((sp) => sp.jnt === w.jnt);
+          const tension = slack ? slack.k * Math.max(0, q - slack.ref)
+            : Math.max(0, this.model.jnt_stiffness[w.jnt] * (q - this.model.qpos_spring[w.qadr]));
           const fStall = w.motor.stallTorque / w.spool, vFree = w.motor.freeRpm * RPM * w.spool;
           const speed = v * vFree * clamp(1 - tension / fStall, 0, 1);
-          w.stop = clamp(Math.min(w.stop + speed * this.dt, q + WINCH.lead), w.lo0, w.hi);
+          // the string leads the joint by at most WINCH.lead (a hinge: WINCH.hingeLead rad; a loaded hinge rests a
+          // little into its soft limit, further than the slide's few millimetres)
+          w.stop = clamp(Math.min(w.stop + speed * this.dt, q + (w.hinge ? WINCH.hingeLead : WINCH.lead)), w.lo0, w.hi);
         } else if (v <= -WINCH.deadband) {
           if (w.stop > w.lo0 + 1e-3) {
             this.shots++;
+            this.trayTouchAt = -1;
             if (dwell > 0) this.rearm = true; // re-arm by itself after the shot (autoLoadDwell)
             if (this.spec.cleanLaunch) this.launch = { bags: new Set(), v: [0, 0, 0] };
           }
@@ -448,9 +532,12 @@ export class RobotController {
     if (L.since === undefined) {
       for (const b of touching) L.bags.add(b);
       if (q > w.lo0 + 0.002 && qd < -0.05) {
-        // the carriage's world velocity: slide axis (world) x joint speed + the chassis' own velocity
+        // the carriage's world velocity: slide axis (world) x joint speed + the chassis' own velocity; a hinge keeps
+        // its angular velocity and anchor instead (each bag's speed depends on how far out it rides)
         const ax = d.xaxis, cd = m.jnt_dofadr[m.body_jntadr[this.bodies.chassis]];
-        L.v = [0, 1, 2].map((r) => ax[3 * w.jnt + r] * qd + d.qvel[cd + r]) as [number, number, number];
+        L.v = [0, 1, 2].map((r) => (w.hinge ? 0 : ax[3 * w.jnt + r] * qd) + d.qvel[cd + r]) as [number, number, number];
+        if (w.hinge) L.spin = { w: [0, 1, 2].map((r) => ax[3 * w.jnt + r] * qd) as [number, number, number],
+          at: [0, 1, 2].map((r) => d.xanchor[3 * w.jnt + r]) as [number, number, number] };
         return;
       }
       L.since = 0; // at the stop (or the stroke stalled)
@@ -459,10 +546,136 @@ export class RobotController {
     for (const bag of L.bags) {
       if (touching.has(bag) && L.since < 0.05) continue;
       for (const k of bag.dofs) d.qvel[k] = 0;
-      d.qvel[bag.freeDof] = L.v[0]; d.qvel[bag.freeDof + 1] = L.v[1]; d.qvel[bag.freeDof + 2] = L.v[2] + g * L.since;
+      const v = [...L.v];
+      if (L.spin) { // v = w x r for the bag's spot on the swinging arm
+        let r = [0, 1, 2].map((k) => d.xpos[3 * bag.root + k] - L.spin!.at[k]);
+        const sw = L.spin.w, seat = this.spec.launchSeat;
+        if (seat !== undefined) {
+          // Measured from the tray, not from where the bag's rigid plates bounced to, and in the robot's own level
+          // frame: a real bag leaves flat on the tray, and the jolt of firing rocking the chassis a degree or two
+          // shouldn't move a steep lob's landing by inches.
+          const R = d.xmat, o = 9 * w.body, bo = [0, 1, 2].map((k) => d.xpos[3 * w.body + k] - L.spin!.at[k]);
+          const local = [0, 1, 2].map((c) => R[o + c] * (r[0] - bo[0]) + R[o + 3 + c] * (r[1] - bo[1]) + R[o + 6 + c] * (r[2] - bo[2]));
+          local[2] = seat;
+          r = [0, 1, 2].map((k) => bo[k] + R[o + 3 * k] * local[0] + R[o + 3 * k + 1] * local[1] + R[o + 3 * k + 2] * local[2]);
+          const c = 9 * this.bodies.chassis, toChassis = (u: number[]) => [0, 1, 2].map((col) => R[c + col] * u[0] + R[c + 3 + col] * u[1] + R[c + 6 + col] * u[2]);
+          const rc = toChassis(r), wc = toChassis(sw), vc = cross3(wc, rc);
+          const yaw = Math.atan2(R[c + 3], R[c]), cy = Math.cos(yaw), sy = Math.sin(yaw);
+          v[0] = L.v[0] + cy * vc[0] - sy * vc[1]; v[1] = L.v[1] + sy * vc[0] + cy * vc[1]; v[2] = vc[2];
+        } else {
+          v[0] += sw[1] * r[2] - sw[2] * r[1]; v[1] += sw[2] * r[0] - sw[0] * r[2]; v[2] += sw[0] * r[1] - sw[1] * r[0];
+        }
+      }
+      d.qvel[bag.freeDof] = v[0]; d.qvel[bag.freeDof + 1] = v[1]; d.qvel[bag.freeDof + 2] = v[2] + g * L.since;
       L.bags.delete(bag);
+      // a thrown bag leaves the tray cleanly: for its first moments it passes through its own robot, so a bag still
+      // bouncing on the tray at the stop isn't knocked about by the tray or the frame on its way out
+      if (this.spec.launchSeat !== undefined) {
+        const saved = [...bag.geoms].map((geom) => [geom, this.model.geom_contype[geom]] as [number, number]);
+        for (const [geom] of saved) this.model.geom_contype[geom] = 0;
+        this.launchGhosts.push({ saved, until: d.time + 0.15 });
+      }
     }
     if (!L.bags.size) this.launch = undefined;
+  }
+
+  /** spec.gripAssist (see RobotPhysicsSpec): hold a gripped bag at its gripped pose relative to the holder body. */
+  private gripStep() {
+    const ga = this.spec.gripAssist;
+    if (!ga) return;
+    const d = this.data, xf: Float64Array = d.xfrc_applied;
+    for (const a of this.gripApplied) for (let k = 0; k < 6; k++) xf[6 * a.body + k] -= a.v[k]; // undo last step's
+    this.gripApplied = [];
+    const holder = ga.holder === 'arm' ? this.bodies.arm : this.bodies.mech[ga.holder];
+    if (holder === undefined) return;
+    const closed = ga.jaws.every((j) => this.pneumatic(j) > 0);
+    this.gripClosedFor = closed ? this.gripClosedFor + this.dt : 0;
+    if (!closed) {
+      // jaws opening: the bag drops out with the claw's own motion, not with whatever its squeeze had stored
+      const g = this.grip;
+      if (g) {
+        for (const k of g.bag.dofs) d.qvel[k] = 0;
+        if (g.target && g.vt) for (let k = 0; k < 3; k++) d.qvel[g.bag.freeDof + k] = g.vt[k];
+      }
+      this.releaseGrip();
+      return;
+    }
+    const touching = ga.jaws.map((j) => this.bagsOnBody(this.bodies.mech[j]));
+    const hp = [0, 1, 2].map((k) => d.xpos[3 * holder + k]), hq = [0, 1, 2, 3].map((k) => d.xquat[4 * holder + k]);
+    if (!this.grip) {
+      const bag = [...touching[0]].find((b) => touching.every((t) => t.has(b)));
+      if (!bag) return;
+      // latch once the pads have come to rest on the bag (still swinging = not squeezing yet)
+      const swinging = ga.jaws.some((j) => Math.abs(d.qvel[this.model.jnt_dofadr[this.model.body_jntadr[this.bodies.mech[j]]]]) > 0.5);
+      if (swinging || this.gripClosedFor < 0.12) return; // (and give a closing pad time to start moving)
+      const bp = [0, 1, 2].map((k) => d.xpos[3 * bag.root + k]), bq = [0, 1, 2, 3].map((k) => d.xquat[4 * bag.root + k]);
+      this.grip = { bag, rel: qrot(qconj(hq), sub3(bp, hp)), relQ: qmul(qconj(hq), bq), lost: 0 };
+      // The bag squishes into the claw: while held it stops colliding with robots (contype 0 keeps the field and other
+      // bags, which collide through their own contype 1 against its conaffinity) and is placed by the spring alone
+      if (ga.seat) {
+        this.gripContype = [...bag.geoms].map((geom) => [geom, this.model.geom_contype[geom]] as [number, number]);
+        for (const [geom] of this.gripContype) this.model.geom_contype[geom] = 0;
+        // ...so the pads stop where they met the bag (they squeeze 2 deg further) instead of closing through it
+        const range = this.model.jnt_range;
+        this.gripJawStops = ga.jaws.map((j) => {
+          const jnt = this.model.body_jntadr[this.bodies.mech[j]], q = d.qpos[this.model.jnt_qposadr[jnt]];
+          const lo = range[2 * jnt];
+          range[2 * jnt] = Math.max(lo, q - 2 * DEG);
+          return [jnt, lo] as [number, number];
+        });
+      }
+    }
+    const g = this.grip;
+    g.lost = this.gripContype || touching.some((t) => t.has(g.bag)) ? 0 : g.lost + this.dt;
+    if (g.lost > 0.3) { this.releaseGrip(); return; }
+    if (ga.seat) {
+      // ease the held pose toward the seat (0.3 m/s, 8 rad/s); the bag is symmetric end-to-end and side-to-side
+      const step = 0.3 * this.dt, dp = sub3(ga.seat.pos, g.rel), dl = Math.hypot(...dp);
+      g.rel = dl <= step ? [...ga.seat.pos] : add3(g.rel, dp.map((v) => (v * step) / dl));
+      const s0 = ga.seat.quat, flips = [[1, 0, 0, 0], [0, 0, 0, 1], [0, 1, 0, 0], [0, 0, 1, 0]];
+      const seat = flips.map((f) => qmul(s0, f)).reduce((best, q) => (Math.abs(qdot(q, g.relQ)) > Math.abs(qdot(best, g.relQ)) ? q : best));
+      g.relQ = qslerpToward(g.relQ, seat, 8 * this.dt);
+    }
+    const b = g.bag.root, bp = [0, 1, 2].map((k) => d.xpos[3 * b + k]), bq = [0, 1, 2, 3].map((k) => d.xquat[4 * b + k]);
+    const target = add3(hp, qrot(hq, g.rel));
+    if (Math.hypot(...sub3(target, bp)) > 0.06) { this.releaseGrip(); return; } // torn out of the claw
+    const vt = g.target ? sub3(target, g.target).map((v) => v / this.dt) : [0, 0, 0];
+    g.target = target;
+    g.vt = vt;
+    const vb = [0, 1, 2].map((k) => d.qvel[g.bag.freeDof + k]);
+    let F = [0, 1, 2].map((k) => ga.stiffness * (target[k] - bp[k]) + ga.damping * (vt[k] - vb[k]));
+    const fn = Math.hypot(...F);
+    if (fn > ga.maxForce) F = F.map((v) => (v * ga.maxForce) / fn);
+    // orientation: rotate toward the gripped attitude (axis-angle of target * bag^-1), damped by the bag's spin
+    const qe = qmul(qmul(hq, g.relQ), qconj(bq));
+    const s = Math.sign(qe[0]) || 1, sinH = Math.hypot(qe[1], qe[2], qe[3]);
+    const ang = 2 * Math.atan2(sinH, Math.abs(qe[0])), axis = sinH > 1e-9 ? [qe[1] * s / sinH, qe[2] * s / sinH, qe[3] * s / sinH] : [0, 0, 0];
+    // the bag's angular velocity (world): free-joint angular dofs are in the body frame
+    const wl = [3, 4, 5].map((k) => d.qvel[g.bag.freeDof + k]), wb = qrot(bq, wl);
+    const kr = ga.stiffness * 0.0004, cr = ga.damping * 0.0004, tmax = ga.maxForce * 0.03;
+    let T = [0, 1, 2].map((k) => kr * ang * axis[k] - cr * wb[k]);
+    const tn = Math.hypot(...T);
+    if (tn > tmax) T = T.map((v) => (v * tmax) / tn);
+    const ci = [0, 1, 2].map((k) => d.xipos[3 * b + k]);
+    const r = sub3(bp, ci), Tc = add3(T, cross3(r, F)); // force at the root's origin -> about its centre of mass
+    const hi = [0, 1, 2].map((k) => d.xipos[3 * holder + k]), rh = sub3(bp, hi);
+    const reaction = [...F.map((v) => -v), ...add3(T.map((v) => -v), cross3(rh, F.map((v) => -v)))];
+    for (const [body, v] of [[b, [...F, ...Tc]], [holder, reaction]] as [number, number[]][]) {
+      for (let k = 0; k < 6; k++) xf[6 * body + k] += v[k];
+      this.gripApplied.push({ body, v });
+    }
+  }
+
+  private gripContype?: [number, number][];
+  /** bags just thrown, passing through the robot until `until` (sim time) */
+  private launchGhosts: { saved: [number, number][]; until: number }[] = [];
+  private gripJawStops?: [number, number][];
+  private gripClosedFor = 0;
+  private releaseGrip() {
+    for (const [geom, ct] of this.gripContype ?? []) this.model.geom_contype[geom] = ct;
+    for (const [jnt, lo] of this.gripJawStops ?? []) this.model.jnt_range[2 * jnt] = lo;
+    this.gripContype = this.gripJawStops = undefined;
+    this.grip = undefined;
   }
 
   /** ConveyorDrive: push bags in the paddles' channel along the path at chain speed (see ConveyorDrive). */
@@ -553,4 +766,29 @@ export function commandFromInput(input: DriverInput, steeringScale?: number): Ro
     intake: (input.lUp ? 1 : 0) - (input.lDown ? 1 : 0),
     aux: (input.eUp ? 1 : 0) - (input.eDown ? 1 : 0),
   };
+}
+
+// small vector / quaternion helpers (MuJoCo quaternions: w, x, y, z)
+const sub3 = (a: number[], b: number[]) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const add3 = (a: number[], b: number[]) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const cross3 = (a: number[], b: number[]) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const qconj = (q: number[]) => [q[0], -q[1], -q[2], -q[3]];
+const qmul = (a: number[], b: number[]) => [
+  a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3], a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+  a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1], a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
+];
+/** rotate vector v by unit quaternion q */
+const qrot = (q: number[], v: number[]) => qmul(qmul(q, [0, v[0], v[1], v[2]]), qconj(q)).slice(1);
+const qdot = (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
+/** rotate unit quaternion a toward b by at most `maxAngle` rad (shortest way) */
+function qslerpToward(a: number[], b: number[], maxAngle: number): number[] {
+  let d = qdot(a, b);
+  const bb = d < 0 ? b.map((v) => -v) : b;
+  d = Math.abs(d);
+  const angle = 2 * Math.acos(Math.min(1, d));
+  if (angle <= maxAngle || angle < 1e-6) return [...bb];
+  const t = maxAngle / angle, th = Math.acos(Math.min(1, d)), s = Math.sin(th);
+  const wa = Math.sin((1 - t) * th) / s, wb = Math.sin(t * th) / s;
+  const q = a.map((v, k) => wa * v + wb * bb[k]), n = Math.hypot(...q);
+  return q.map((v) => v / n);
 }

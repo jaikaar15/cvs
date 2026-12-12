@@ -1,0 +1,637 @@
+{
+ "source": "xgbotvexiq/blender/xgbot.py (XGBot v5) + xgbot_robot.blend",
+ "bodies": {
+  "chassis": {
+   "parent": null,
+   "joint": "fixed",
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "drivemotor_LB": {
+   "parent": "chassis",
+   "joint": "revolute",
+   "origin": [
+    -3.0,
+    0.0,
+    1.25
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "wheel_LB": {
+   "parent": "chassis",
+   "joint": "revolute",
+   "origin": [
+    -4.0,
+    0.0,
+    1.25
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "drivemotor_LF": {
+   "parent": "chassis",
+   "joint": "revolute",
+   "origin": [
+    3.0,
+    0.0,
+    1.25
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "wheel_LF": {
+   "parent": "chassis",
+   "joint": "revolute",
+   "origin": [
+    4.0,
+    0.0,
+    1.25
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "drivemotor_RB": {
+   "parent": "chassis",
+   "joint": "revolute",
+   "origin": [
+    -3.0,
+    0.0,
+    1.25
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "wheel_RB": {
+   "parent": "chassis",
+   "joint": "revolute",
+   "origin": [
+    -4.0,
+    0.0,
+    1.25
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "drivemotor_RF": {
+   "parent": "chassis",
+   "joint": "revolute",
+   "origin": [
+    3.0,
+    0.0,
+    1.25
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "wheel_RF": {
+   "parent": "chassis",
+   "joint": "revolute",
+   "origin": [
+    4.0,
+    0.0,
+    1.25
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "house1": {
+   "parent": "chassis",
+   "joint": "revolute",
+   "origin": [
+    2.75,
+    0.0,
+    3.75
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "pinion1": {
+   "parent": "house1",
+   "joint": "revolute",
+   "origin": [
+    2.75,
+    0.0,
+    3.75
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  "house2": {
+   "parent": "chassis",
+   "joint": "revolute",
+   "origin": [
+    2.75,
+    0.0,
+    5.75
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "pinion2": {
+   "parent": "house2",
+   "joint": "revolute",
+   "origin": [
+    2.75,
+    0.0,
+    5.75
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  "motorA": {
+   "parent": "chassis",
+   "joint": "revolute",
+   "origin": [
+    2.75,
+    0.0,
+    3.75
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "motorB": {
+   "parent": "chassis",
+   "joint": "revolute",
+   "origin": [
+    2.75,
+    0.0,
+    3.75
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "d2L": {
+   "parent": "chassis",
+   "joint": "revolute",
+   "origin": [
+    2.75,
+    0.0,
+    5.75
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "d2R": {
+   "parent": "chassis",
+   "joint": "revolute",
+   "origin": [
+    2.75,
+    0.0,
+    5.75
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "idlerM": {
+   "parent": "chassis",
+   "joint": "revolute",
+   "origin": [
+    2.75,
+    0.0,
+    4.75
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "clawout": {
+   "parent": "chassis",
+   "joint": "revolute",
+   "origin": [
+    4.25,
+    0.0,
+    3.75
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "clutchS": {
+   "parent": "chassis",
+   "joint": "revolute",
+   "origin": [
+    1.25,
+    0.0,
+    5.75
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "swing": {
+   "parent": "chassis",
+   "joint": "revolute",
+   "origin": [
+    1.25,
+    0.0,
+    5.75
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "swingG": {
+   "parent": "swing",
+   "joint": "revolute",
+   "origin": [
+    0.1625,
+    0.0,
+    4.716877
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "finger": {
+   "parent": "swing",
+   "joint": "revolute",
+   "origin": [
+    -0.925,
+    0.0,
+    3.683753
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "winch": {
+   "parent": "chassis",
+   "joint": "revolute",
+   "origin": [
+    -1.25,
+    0.0,
+    5.75
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "gate": {
+   "parent": "chassis",
+   "joint": "revolute",
+   "origin": [
+    -5.25,
+    2.75,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  "blkcyl": {
+   "parent": "chassis",
+   "joint": "revolute",
+   "origin": [
+    -3.25,
+    3.75,
+    0.0
+   ],
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  "blkrod": {
+   "parent": "blkcyl",
+   "joint": "prismatic",
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    -1.0,
+    0.0,
+    0.0
+   ]
+  },
+  "cata": {
+   "parent": "chassis",
+   "joint": "revolute",
+   "origin": [
+    -8.25,
+    0.0,
+    13.25
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "clawarm": {
+   "parent": "chassis",
+   "joint": "revolute",
+   "origin": [
+    5.5,
+    0.0,
+    6.75
+   ],
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  "jawL": {
+   "parent": "clawarm",
+   "joint": "revolute",
+   "origin": [
+    10.24264,
+    1.75,
+    1.783806
+   ],
+   "axis": [
+    -0.0,
+    0.0,
+    1.0
+   ]
+  },
+  "clawcylL": {
+   "parent": "clawarm",
+   "joint": "revolute",
+   "origin": [
+    9.74264,
+    2.75,
+    1.783806
+   ],
+   "axis": [
+    -0.0,
+    0.0,
+    1.0
+   ]
+  },
+  "clawrodL": {
+   "parent": "clawcylL",
+   "joint": "prismatic",
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.980581,
+    -0.196116,
+    0.0
+   ]
+  },
+  "jawR": {
+   "parent": "clawarm",
+   "joint": "revolute",
+   "origin": [
+    10.24264,
+    -1.75,
+    1.783806
+   ],
+   "axis": [
+    0.0,
+    -0.0,
+    -1.0
+   ]
+  },
+  "clawcylR": {
+   "parent": "clawarm",
+   "joint": "revolute",
+   "origin": [
+    9.74264,
+    -2.75,
+    1.783806
+   ],
+   "axis": [
+    -0.0,
+    0.0,
+    1.0
+   ]
+  },
+  "clawrodR": {
+   "parent": "clawcylR",
+   "joint": "prismatic",
+   "origin": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0.980581,
+    0.196116,
+    0.0
+   ]
+  }
+ },
+ "claw": {
+  "geo": {
+   "L": {
+    "s": 1,
+    "L0": [
+     10.24264,
+     1.75,
+     1.783806
+    ],
+    "B": [
+     9.74264,
+     2.75,
+     1.783806
+    ],
+    "R": [
+     12.24264,
+     2.25,
+     1.783806
+    ],
+    "w0": [
+     0.980581,
+     -0.196116,
+     0.0
+    ],
+    "e0": 0.5495097567963922
+   },
+   "R": {
+    "s": -1,
+    "L0": [
+     10.24264,
+     -1.75,
+     1.783806
+    ],
+    "B": [
+     9.74264,
+     -2.75,
+     1.783806
+    ],
+    "R": [
+     12.24264,
+     -2.25,
+     1.783806
+    ],
+    "w0": [
+     0.980581,
+     0.196116,
+     0.0
+    ],
+    "e0": 0.5495097567963922
+   }
+  },
+  "m": [
+   -0.0,
+   0.0,
+   1.0
+  ],
+  "f": [
+   1.0,
+   0.0,
+   0.0
+  ],
+  "spine": [
+   9.99264,
+   0.0,
+   1.783806
+  ],
+  "restDeg": -45.0,
+  "dropDeg": 145.0,
+  "closeStopDeg": 37.0,
+  "pivot": [
+   5.5,
+   0.0,
+   6.75
+  ],
+  "cylRetracted": 2.0,
+  "cylExtended": 3.0
+ },
+ "gate": {
+  "G0": [
+   -5.25,
+   2.75,
+   0.0
+  ],
+  "B": [
+   -3.25,
+   3.75,
+   0.0
+  ],
+  "psi0": 3.141592653589793,
+  "e0": 0.0
+ },
+ "cata": {
+  "pivot": [
+   -8.25,
+   0.0,
+   13.25
+  ],
+  "cockedDeg": -33.0,
+  "l3StopDeg": 42.0,
+  "levelDeg": 0.0,
+  "bandAnchor": [
+   -8.25,
+   0.0,
+   9.25
+  ],
+  "tail": [
+   -9.015162,
+   0.0,
+   13.448812
+  ],
+  "ropeAttach": [
+   -0.838125,
+   0.0,
+   8.138581
+  ],
+  "bagRest": [
+   -3.059479,
+   0.0,
+   10.409838
+  ],
+  "armY": 1.625,
+  "winch": [
+   -1.25,
+   0.0,
+   5.75
+  ],
+  "spoolR": 0.53,
+  "l3Stop": [
+   -8.25,
+   0.0,
+   14.25
+  ]
+ },
+ "drive": {
+  "axlesX": [
+   -4.0,
+   4.0
+  ],
+  "axleZ": 1.25,
+  "wheelY": 4.025,
+  "gear": "36T motor -> 12T wheel"
+ }
+}

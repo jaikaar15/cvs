@@ -18,9 +18,15 @@ import { armPresetAngles, presetCommand, type ArmPreset } from './assist';
 import { Execution, NEUTRAL, type RobotPose } from '../autonomous/execution';
 import { scenarioSetup, validateRoutine, type Routine, type Scenario } from '../autonomous/model';
 import { ROBOHIVE } from '../robots/robohiveSpec';
+import { XG_ARM_SWEEP, XG_L3_THROW_IN, XG_L4_THROW_IN } from '../robots/xgSpec';
 import { practiceDrill } from './practice';
 import { AI_PARTNER_ROBOT, defaultSetup, MODE_INFO, type MatchLiveState, type MatchResult, type MatchSetup, type LoaderMode, type RobotSlot, type Team } from './setup';
 
+/** XG: only the fully folded claw (0 deg, lying over the catapult) is in a shot's way; measured, every arm angle from
+ *  -20 deg down fires exactly like the claw on the floor. Fire with the arm above this and it first dips to
+ *  XG_FIRE_DIP_DEG, then fires. */
+export const XG_FIRE_CLEAR_DEG = -15;
+export const XG_FIRE_DIP_DEG = -28;
 export const MATCH_SECONDS = 60, COUNTDOWN_SECONDS = 3, SETTLE_MAX = 4;
 const ZERO: RobotCommand = { left: 0, right: 0, arm: 0, intake: 0 };
 
@@ -89,6 +95,15 @@ export class MatchRunner {
   private armTargets: (number | null)[] = [];
   private stm = new Map<number, { sign: number; started: number; reversing: boolean; lastLoaded: number; firedAt?: number }>();
   private stmPressed: boolean[] = [];
+  /** XG load macro (F-Up) per robot, L3 / L4 gate valve state (F-Down toggles; -1 = across = L4) */
+  private xgRun = new Map<number, { phase: 'grip' | 'wind' | 'flip' | 'drop' | 'return'; at: number; started: number }>();
+  private xgGate: (1 | -1)[] = [];
+  private xgFDown: boolean[] = [];
+  private xgLUp: boolean[] = [];
+  /** XG: sim time a fire was asked for with the claw folded (0 = none) */
+  private xgFirePending: number[] = [];
+  /** XG: shot count when the driver last set the gate by hand (auto gate stays off until the next shot) */
+  private xgGateManual: (number | undefined)[] = [];
   private pendingManualFire = new Set<number>();
   private stmManual: RobotCommand[] = [];
   private stmFeedback = new Map<number, { text: string; until: number }>();
@@ -197,6 +212,12 @@ export class MatchRunner {
     this.stmPressed = [];
     this.stmManual = [];
     this.stmFeedback.clear();
+    this.xgRun.clear();
+    this.xgGate = [];
+    this.xgFDown = [];
+    this.xgLUp = [];
+    this.xgFirePending = [];
+    this.xgGateManual = [];
     const drill = autonomous === 'pickup' ? 'stm' : practiceDrill(setup);
     if (drill) setup = { ...setup, loader: 'manual' };
     this.setup = setup;
@@ -343,6 +364,7 @@ export class MatchRunner {
       if (running && input && r.slot.robot === 'robohive') {
         cmd = this.stmCommand(i, tapped, cmd);
       } else this.stm.delete(i);
+      if (r.slot.robot === 'xg') cmd = this.xgCommand(i, running ? input : undefined, tapped, cmd);
       // arm preset: manual arm input cancels it; otherwise steer toward the target until the hold takes over
       const target = this.armTargets[i];
       if (Math.abs(cmd.arm) >= 0.05) {
@@ -515,6 +537,147 @@ export class MatchRunner {
     }
     this.stmMessage(i, 'Backing up · aiming at L3');
     return { ...ZERO, left: -0.92 - turn, right: -0.92 + turn };
+  }
+
+  /**
+   * XG Bot extras on top of the driver's command:
+   *  - F-Down toggles the L3 / L4 gate valve (aux2: -1 = gate across = L4, the start state; +1 = swung clear = L3).
+   *  - F-Up runs the load macro: grip the bag in the claw, wind the catapult if it isn't cocked, flip the arm up over
+   *    the basket, open, and flip the claw back down to the floor. Driving stays live; F-Up again or any manual
+   *    claw / arm / winch input cancels it.
+   *  - Fire with the claw folded: the shot would hit it, so the arm dips past XG_FIRE_CLEAR_DEG first and the shot
+   *    fires by itself as soon as it's clear (any other arm angle fires straight away).
+   */
+  /** XG targets in reach: where an L4 lob (gate across) and an L3 shot (gate clear) would land from here, if either
+   *  comes down near its goal. `good` = it scores (measured: L4 within 2.8 in of the post, L3 within 3.4 in of its centre). */
+  private xgTargets(i: number) {
+    const r = this.robots[i], d = this.sim.data, b = r.ctrl.bodies.chassis;
+    const yaw = Math.atan2(d.xmat[9 * b + 3], d.xmat[9 * b]);
+    const behind = (inches: number) => [d.xpos[3 * b] - Math.cos(yaw) * inches * IN, d.xpos[3 * b + 1] - Math.sin(yaw) * inches * IN];
+    const near = (p: number[], kind: 'L4' | 'L3') => {
+      let best: { dx: number; dy: number; z: number } | null = null;
+      for (const g of Field.GOALS) {
+        if (g.kind !== kind || (kind === 'L3' && g.color !== r.slot.team)) continue;
+        const dx = p[0] - (g.min[0] + g.max[0]) / 2, dy = p[1] - (g.min[1] + g.max[1]) / 2;
+        if (!best || Math.hypot(dx, dy) < Math.hypot(best.dx, best.dy)) best = { dx, dy, z: g.z };
+      }
+      return best;
+    };
+    const p4 = behind(XG_L4_THROW_IN), p3 = behind(XG_L3_THROW_IN), g4 = near(p4, 'L4'), g3 = near(p3, 'L3');
+    return {
+      L4: g4 && Math.hypot(g4.dx, g4.dy) < 9 * IN ? { x: p4[0], y: p4[1], z: g4.z + 0.02, good: Math.hypot(g4.dx, g4.dy) < 2.8 * IN } : null,
+      L3: g3 && Math.max(Math.abs(g3.dx), Math.abs(g3.dy)) < 12 * IN
+        ? { x: p3[0], y: p3[1], z: g3.z + 0.02, good: Math.max(Math.abs(g3.dx), Math.abs(g3.dy)) < 3.4 * IN } : null,
+    };
+  }
+
+  /** XG with a bag in the catapult near a goal: where the shot will land for the gate's current mode (world metres),
+   *  and whether it scores. Null otherwise. Drawn as the aim marker. */
+  xgAim(i: number): { x: number; y: number; z: number; good: boolean; level: 'L3' | 'L4' } | null {
+    const r = this.robots[i];
+    if (!r || r.slot.robot !== 'xg' || !['ready', 'settling'].includes(r.ctrl.slingshotState)) return null;
+    const level = (this.xgGate[i] ?? -1) > 0 ? 'L3' : 'L4', t = this.xgTargets(i)[level];
+    return t ? { ...t, level } : null;
+  }
+
+  private xgCommand(i: number, input: DriverInput | undefined, tapped: boolean, manual: RobotCommand): RobotCommand {
+    const r = this.robots[i], ctrl = r.ctrl, now = this.sim.data.time;
+    const gateTap = !!input?.fDown && !this.xgFDown[i];
+    this.xgFDown[i] = !!input?.fDown;
+    if (gateTap) {
+      this.xgGate[i] = (this.xgGate[i] ?? -1) > 0 ? -1 : 1;
+      this.xgGateManual[i] = ctrl.shots; // the driver's choice holds until the next shot
+      this.stmMessage(i, this.xgGate[i] > 0 ? 'Gate clear · L3 shot' : 'Gate across · L4 shot');
+    } else if (this.xgGateManual[i] !== ctrl.shots && ['ready', 'settling'].includes(ctrl.slingshotState)) {
+      // auto gate: aiming at your L3 swings the gate clear, backing up to an L4 post swings it across
+      const t = this.xgTargets(i), want = t.L3 && !t.L4 ? 1 : t.L4 && !t.L3 ? -1 : undefined;
+      if (want !== undefined && want !== (this.xgGate[i] ?? -1)) {
+        this.xgGate[i] = want;
+        this.stmMessage(i, want > 0 ? 'Auto gate · L3 shot' : 'Auto gate · L4 lob');
+      }
+    }
+    let cmd: RobotCommand = { ...manual, aux2: this.xgGate[i] ?? -1 };
+    if (!input) { this.xgRun.delete(i); return cmd; }
+    // one button: L-Up (claw close) runs the whole grab -> flip -> drop -> lower sequence, like F-Up
+    const closeTap = !!input.lUp && !this.xgLUp[i];
+    this.xgLUp[i] = !!input.lUp;
+    tapped ||= closeTap && !this.xgRun.has(i);
+    const armDeg = ctrl.armAngle * 180 / Math.PI;
+    let run = this.xgRun.get(i);
+    // L-Up held after starting the sequence is part of it; L-Down (open), arm or winch input takes over
+    const manualMech = Math.abs(manual.arm) >= 0.05 || manual.intake <= -0.05 || Math.abs(manual.aux ?? 0) >= 0.05;
+    if (run && (tapped || manualMech || now - run.started > 6)) {
+      this.xgRun.delete(i);
+      this.armTargets[i] = null;
+      this.stmMessage(i, now - run.started > 6 ? 'Timed out — check the bag' : 'Cancelled — manual control');
+      run = undefined;
+      tapped = false;
+    }
+    if (!run && tapped) {
+      run = { phase: 'grip', at: now, started: now };
+      this.xgRun.set(i, run);
+    }
+    if (run) cmd = this.xgStep(i, run, cmd, armDeg);
+    if ((cmd.aux ?? 0) <= -0.05 && armDeg > XG_FIRE_CLEAR_DEG && !this.xgFirePending[i]) {
+      this.xgFirePending[i] = now;
+      this.armTargets[i] = XG_FIRE_DIP_DEG * Math.PI / 180;
+      this.stmMessage(i, 'Clearing the claw…');
+    }
+    const pending = this.xgFirePending[i];
+    if (pending) {
+      if (Math.abs(manual.arm) >= 0.05 || now - pending > 1.5) {
+        this.xgFirePending[i] = 0;                       // the driver moved the arm, or it never cleared
+      } else if (armDeg <= XG_FIRE_CLEAR_DEG && ['ready', 'settling', 'empty'].includes(ctrl.slingshotState)) {
+        this.xgFirePending[i] = 0;
+        this.stmMessage(i, 'Fired');
+        return { ...cmd, aux: -1 };
+      } else return { ...cmd, aux: 0 };
+    }
+    return cmd;
+  }
+
+  private xgStep(i: number, run: { phase: 'grip' | 'wind' | 'flip' | 'drop' | 'return'; at: number; started: number }, cmd: RobotCommand, armDeg: number): RobotCommand {
+    const ctrl = this.robots[i].ctrl, now = this.sim.data.time, since = now - run.at;
+    const next = (phase: typeof run.phase) => { run.phase = phase; run.at = now; };
+    const DEG = Math.PI / 180;
+    switch (run.phase) {
+      case 'grip':
+        this.stmMessage(i, 'Gripping');
+        // pads close with the claw pressed down to the floor, so a bag lying flat is between them
+        this.armTargets[i] = -XG_ARM_SWEEP * DEG;
+        if (since < 0.3 || (since < 0.6 && !ctrl.gripping)) return { ...cmd, intake: 1, arm: 0 };
+        if (!ctrl.gripping && !(ctrl.bagOn('jawL') && ctrl.bagOn('jawR'))) {
+          this.xgRun.delete(i);
+          this.stmMessage(i, 'No bag in the claw');
+          return { ...cmd, intake: -1 };
+        }
+        next(['winding', 'released'].includes(ctrl.slingshotState) ? 'wind' : 'flip');
+        return { ...cmd, intake: 0 };
+      case 'wind':
+        this.stmMessage(i, 'Cocking the catapult');
+        if (['winding', 'released'].includes(ctrl.slingshotState)) return { ...cmd, aux: 1, intake: 0 };
+        next('flip');
+        return { ...cmd, intake: 0 };
+      case 'flip':
+        this.stmMessage(i, 'Flipping into the catapult');
+        this.armTargets[i] = 0;
+        if (armDeg > -5) next('drop');
+        return { ...cmd, arm: 0, intake: 0 };
+      case 'drop':
+        this.stmMessage(i, 'Dropping');
+        if (since < 0.35) return { ...cmd, intake: -1 };
+        next('return');
+        return cmd;
+      case 'return':
+        this.stmMessage(i, 'Lowering the claw');
+        this.armTargets[i] = -XG_ARM_SWEEP * DEG;
+        if (armDeg < -XG_ARM_SWEEP + 8 || since > 1.2) {
+          this.xgRun.delete(i);
+          // (the floor target stays: the claw settles flat, ready for the next bag, until the driver moves the arm)
+          this.stmMessage(i, ctrl.loadedSlingshot ? 'Loaded — E-Down fires' : 'Dropped — check the catapult');
+        }
+        return { ...cmd, arm: 0, intake: 0 };
+    }
   }
 
   private partnerInput(robot: RunnerRobot): DriverInput {

@@ -27,7 +27,7 @@ export interface MotorDef {
 }
 
 /** RobotCommand fields an actuator can listen to. */
-export type CommandChannel = 'left' | 'right' | 'arm' | 'intake' | 'aux';
+export type CommandChannel = 'left' | 'right' | 'arm' | 'intake' | 'aux' | 'aux2';
 
 export interface WheelDef {
   name: string;
@@ -50,7 +50,12 @@ export interface WheelDef {
 
 /** Rubber band / spring on a joint: generalized force = -stiffness * (q - ref). Hinge: N·m/rad and degrees; slide: N/m
  *  and metres. A ref outside the joint range gives a preloaded band (e.g. ref < 0 on a slide whose stop is at 0). */
-export interface JointSpringDef { stiffness: number; ref: number }
+export interface JointSpringDef {
+  stiffness: number; ref: number;
+  /** rubber bands that go slack: pull only on one side of `ref` (toward it), nothing past it. Applied by
+   *  RobotController (MuJoCo's own joint springs are linear both ways). */
+  slack?: boolean;
+}
 
 export interface ArmDef {
   /** pivot in chassis frame; arm frame origin = pivot, arm axis = chassis Y. Arm angle 0 = stowed/start pose. */
@@ -104,21 +109,35 @@ export interface MechJointDef {
   damping?: number;
   /** extra armature (kg·m² or kg); motor-driven joints already get the reflected rotor inertia */
   armature?: number;
+  /** stiffer (or softer) joint-limit contact than the default: MuJoCo solreflimit [timeconst, dampratio] */
+  solrefLimit?: [number, number];
+  /** a winch catapult's extra damping (N·m·s/rad) while its tray holds no bag: the bands and pivot friction that stop
+   *  an emptied arm swinging after a shot, without slowing the throw itself */
+  emptyDamping?: number;
 }
 
 export interface MechActuatorDef {
   channel: CommandChannel;
   /** geared motor at the joint (hinge) or at the spool/pinion (slide) */
   motor: MotorDef;
-  /** slides: spool / pinion radius (m) turning the motor's torque and speed into force and linear speed */
+  /** slides: spool / pinion radius (m) turning the motor's torque and speed into force and linear speed. Winch on a
+   *  hinge: spool radius / lever arm of the string about the hinge (rad of joint per rad of spool). */
   spool?: number;
   /**
    * 'motor' (default): Smart Motor on the joint; on the 'arm' channel it uses the arm hold mode when released.
    * 'winch': a string wound on a spool. It can only pull toward + (wind), never push. Channel value > 0 winds;
    *   released (0) the motor brakes the spool, so the string holds the joint where it is (a one-way stop); < 0
-   *   releases the spool (string goes slack, springs fire the mechanism) until the next wind.
+   *   releases the spool (string goes slack, springs fire the mechanism) until the next wind. Slide or hinge.
+   * 'pneumatic': a cylinder on a valve. Channel value > 0 extends, < 0 retracts, 0 keeps the last state; it pushes
+   *   with a constant torque (motor.stallTorque) the whole time, so a claw keeps squeezing what it grips.
    */
-  kind?: 'motor' | 'winch';
+  kind?: 'motor' | 'winch' | 'pneumatic';
+  /** pneumatic: sign of the joint torque while extended (retracted pushes the other way); default +1 */
+  sign?: 1 | -1;
+  /** pneumatic: valve state at the start (+1 extended, -1 retracted); default -1 */
+  startState?: 1 | -1;
+  /** winch: start fully wound (the joint is authored at its wound end), e.g. a catapult that starts cocked */
+  startWound?: boolean;
 }
 
 export interface MechBodyDef {
@@ -135,9 +154,9 @@ export interface MechBodyDef {
   boxes: BoxDef[];
   mass: number;
   actuator?: MechActuatorDef;
-  /** contact surface of the body's boxes: 'structure' (beams, default), 'plastic' (polycarbonate sheet) or 'slick'
-   *  (polished polycarbonate a bag slides off easily) */
-  surface?: 'structure' | 'plastic' | 'slick';
+  /** contact surface of the body's boxes: 'structure' (beams, default), 'plastic' (polycarbonate sheet), 'slick'
+   *  (polished polycarbonate a bag slides off easily) or 'pad' (a claw pad the bag squashes around: soft and grippy) */
+  surface?: 'structure' | 'plastic' | 'slick' | 'pad';
 }
 
 /** Joint coupling (gear train, chain, level-keeping linkage): q[joint] = ratio * q[to] (same units as the joints:
@@ -167,6 +186,25 @@ export interface RobotPhysicsSpec {
    *  tray). Without it the soft contacts of the floppy 3-segment bag against the tray wall at the stop scrubbed most
    *  of the backward speed off and the shot went straight up, differently for every bag orientation. */
   cleanLaunch?: boolean;
+  /** with cleanLaunch on a hinge: the height (m) above the throwing body's origin, along its local z, at which the bag
+   *  is launched. A real bag lies squashed flat on the tray; the sim bag's rigid plates sit higher or lower from one load
+   *  to the next, and on a steep lob that height alone swings the throw by inches. */
+  launchSeat?: number;
+  /** Two motors through a pair of differentials share the 'arm' and 'aux' jobs (XG's PTO): the driver's arm and aux
+   *  commands become motor A = arm - aux, B = arm + aux (each limited to full power), and the outputs get
+   *  arm = (A + B) / 2, aux = (B - A) / 2. One job alone gets both motors; doing both at once shares them. */
+  differentialPto?: boolean;
+  /** A pneumatic gate that decides where a fired winch mechanism stops (XG's L4 blocker): while `gate` is extended
+   *  the winch releases to `extendedDeg`, retracted to `retractedDeg` (joint degrees of the winch's hinge). */
+  winchGate?: { winch: string; gate: string; extendedDeg: number; retractedDeg: number };
+  /** A claw holding a floppy bean bag (XG): the real bag squishes into the jaws, but the sim's bag is three rigid
+   *  plates the pads can only pinch at an edge. While every jaw's cylinder is extended and the jaws all touch the same
+   *  bag, that bag is held at the pose it had relative to `holder` when gripped (a stiff spring-damper on its centre,
+   *  capped at `maxForce` N, with the reaction on the holder), until the claw opens or it loses the jaws. */
+  gripAssist?: { jaws: string[]; holder: 'arm' | string; stiffness: number; damping: number; maxForce: number;
+    /** the pose the jaws squeeze a bag into (holder frame: position m, quaternion w x y z); the held pose eases there
+     *  from where the bag was caught, as a real bag centres and straightens between closing pads */
+    seat?: { pos: number[]; quat: number[] } };
   /** suggested arm angles (degrees) for the one-button presets, overriding ones computed from the arm boxes */
   armPresetsDeg?: Partial<Record<'stow' | 'L1' | 'L2' | 'L3' | 'top', number>>;
   /** bodies with no collision that only exist so visuals have a frame are not needed: visuals attach to the above */
@@ -180,4 +218,6 @@ export interface RobotCommand {
   intake: number; // rollers (+ = intake / collect, - = outtake)
   /** extra mechanism (E-Up = +1, E-Down = -1), e.g. RoboHive's slingshot winch: + winds, - releases/fires */
   aux?: number;
+  /** second extra mechanism, set by the runner (e.g. XG's L3 / L4 gate valve: + extends, - retracts) */
+  aux2?: number;
 }

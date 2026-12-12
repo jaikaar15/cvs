@@ -7,6 +7,8 @@ import { FLOP_PHYSICS, FLOP_PRELOAD } from './flopSpec';
 import { buildFlopVisual, type RobotVisual } from './flopVisual';
 import { ROBOHIVE_PHYSICS, ROBOHIVE_PRELOAD } from './robohiveSpec';
 import { buildRobohiveVisual } from './robohiveVisual';
+import { XG_PHYSICS, XG_PRELOAD } from './xgSpec';
+import { buildXgVisual } from './xgVisual';
 
 export interface RobotEntry {
   id: string;
@@ -28,7 +30,14 @@ export const ROBOTS: RobotEntry[] = [
   },
   { id: 'catapult', name: 'Catapult bot', available: false },
   { id: 'sixbar', name: 'Six-bar L4 bot', available: false },
-  { id: 'xg', name: 'XG Bot', available: false },
+  {
+    // the user's Blender build (xgbotvexiq): pneumatic claw on a flip arm, differential PTO, banded catapult
+    id: 'xg', name: 'XG Bot', available: true, physics: XG_PHYSICS, buildVisual: buildXgVisual, preload: XG_PRELOAD,
+    controls: {
+      intake: 'Grab → flip → load / open claw', arm: 'Flip arm up / down', aux: 'Wind / fire (re-arms itself)',
+      stm: 'Load macro (same as close)', fDown: 'Gate · L4 lob / L3 shot', presets: '1–3 claw down · 4 fold up',
+    },
+  },
   {
     // physics + model from the user's build instructions (Quasar-3722U)
     id: 'robohive', name: 'RoboHive', available: true, physics: ROBOHIVE_PHYSICS, buildVisual: buildRobohiveVisual, preload: ROBOHIVE_PRELOAD,

@@ -13,10 +13,15 @@ export const TIMESTEP = 0.002;
 
 export function worldXml(fieldXml: string, bags: BagSpawn[], extraXml = '', actuatorXml = ''): string {
   const bagBodies = bags.map((b) => bagXml(b.id, b.x, b.y, b.z ?? BAG.thick / 2 + 0.002, b.yawDeg ?? 0)).join('');
+  // <asset> blocks inside the field / extra XML (e.g. the L4 octagon mesh) belong at the top level
+  const assets: string[] = [];
+  const lift = (x: string) => x.replace(/<asset>[\s\S]*?<\/asset>/g, (a) => { assets.push(a); return ''; });
+  fieldXml = lift(fieldXml); extraXml = lift(extraXml);
   return `<mujoco model="cvs">
   <size memory="128M"/>
   <option timestep="${TIMESTEP}" integrator="implicitfast" cone="pyramidal"/>
-  <visual><global offwidth="64" offheight="64"/></visual>
+  <visual><global offwidth="64" offheight="64"/></visual>${assets.length ? `
+  ${assets.join('\n  ')}` : ''}
   <worldbody>
     ${fieldXml}
     ${bagBodies}

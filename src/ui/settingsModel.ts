@@ -208,7 +208,7 @@ export function pushLine(lines: readonly string[], line: string, keep = 20): str
 export interface CardRow { label: string; keys: string[][] }
 
 /** Robot-specific wording for the controls card (defaults suit Flop). `aux` adds an E-Up / E-Down row. */
-export interface RobotControlLabels { intake?: string; arm?: string; aux?: string; stm?: string; presets?: string }
+export interface RobotControlLabels { intake?: string; arm?: string; aux?: string; stm?: string; presets?: string; fDown?: string }
 
 /** Rows for the in-match controls card, from player 1's effective keys plus the hotkeys. */
 export function controlsCardRows(keys?: CvsSettings['keys'], labels: RobotControlLabels = {}, online?: 'host' | 'guest'): CardRow[] {
@@ -223,6 +223,7 @@ export function controlsCardRows(keys?: CvsSettings['keys'], labels: RobotContro
     { label: labels.arm ?? 'Arm up / down', keys: [btn(m1, 'rUp'), btn(m1, 'rDown')] },
     ...(labels.aux ? [{ label: labels.aux, keys: [btn(m1, 'eUp'), btn(m1, 'eDown')] }] : []),
     ...(labels.stm ? [{ label: labels.stm, keys: [btn(m1, 'fUp')] }] : []),
+    ...(labels.fDown ? [{ label: labels.fDown, keys: [btn(m1, 'fDown')] }] : []),
     { label: labels.presets ?? 'Arm presets L1–L4', keys: [[hot('preset1'), hot('preset2'), hot('preset3'), hot('preset4')]] },
     { label: 'Arm stow', keys: [[hot('stow')]] },
     { label: online ? `Load ${online === 'host' ? 'red' : 'blue'} zone` : 'Load red / blue zone',
