@@ -183,3 +183,37 @@ it('leaves A-frame openings clear but retains real beam and hub contacts on both
     }
   } finally { data.delete(); model.delete(); }
 });
+
+describe('perimeter from the VEX field CAD (228-2550-000)', () => {
+  it('lays 24 straight pieces and 4 corners around 96 x 72 in of tiles with no gaps or overlaps', async () => {
+    const { perimeterLayout } = await import('../src/render/fieldCad');
+    const { wall, corner } = perimeterLayout();
+    expect(wall).toHaveLength(2 * 7 + 2 * 5);
+    expect(corner).toHaveLength(4);
+    // every 1 in station along each side is covered by exactly one piece (a wall covers +-6 in of its run, a corner
+    // the last 6 in of both sides it meets)
+    const L = FIELD.length / IN, W = FIELD.width / IN;
+    const sides = [{ fixed: 'y', at: -W / 2, run: L }, { fixed: 'y', at: W / 2, run: L }, { fixed: 'x', at: -L / 2, run: W }, { fixed: 'x', at: L / 2, run: W }] as const;
+    for (const s of sides) {
+      for (let t = -s.run / 2 + 0.5; t < s.run / 2; t += 1) {
+        const onSide = (x: number, y: number) => (s.fixed === 'y' ? Math.abs(y - s.at) < 1e-6 && Math.abs(t - x) < 6 : Math.abs(x - s.at) < 1e-6 && Math.abs(t - y) < 6);
+        const walls = wall.filter(([x, y]) => onSide(x, y)).length;
+        const corners = corner.filter(([x, y]) => (s.fixed === 'y' ? Math.abs(y - s.at) < 1e-6 && Math.abs(x - t) < 6 : Math.abs(x - s.at) < 1e-6 && Math.abs(y - t) < 6)).length;
+        expect(walls + corners).toBe(1);
+      }
+    }
+  });
+
+  it('puts the collision walls where the CAD walls stand: inner face 0.6 in past the tiles, 2.5 in tall', async () => {
+    const mj = await loadMujoco();
+    const model = mj.MjModel.from_xml_string(`<mujoco><worldbody>${fieldMjcf()}</worldbody></mujoco>`);
+    try {
+      const g = (n: string) => mj.mj_name2id(model, mj.mjtObj.mjOBJ_GEOM.value, n);
+      const e = g('field:perimeter-e'), n = g('field:perimeter-n');
+      const inner = (geom: number, axis: number) => model.geom_pos[3 * geom + axis] - model.geom_size[3 * geom + axis];
+      expect(inner(e, 0) / IN).toBeCloseTo(FIELD.length / 2 / IN + 0.6, 3);
+      expect(inner(n, 1) / IN).toBeCloseTo(FIELD.width / 2 / IN + 0.6, 3);
+      expect(2 * model.geom_size[3 * e + 2] / IN).toBeCloseTo(2.5, 3);
+    } finally { model.delete(); }
+  });
+});

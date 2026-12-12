@@ -8,10 +8,10 @@
 import { IN, type BagColor } from '../types';
 import { BAG, bagBodies } from '../physics/bag';
 import type { BagSpawn, Sim } from '../physics/sim';
-import { LOAD_ZONES } from './field';
+import { LOAD_ZONES, PERIMETER_OUT_X } from './field';
 import type { LoaderMode, Team } from '../modes/setup';
 
-const HL = 48 * IN, PERIM_OUT = HL + 0.5 * IN;
+const PERIM_OUT = PERIMETER_OUT_X;
 /** Driver-station tables just outside the short walls, next to each Load Zone. */
 export const LOAD_TABLES: Record<Team, { min: [number, number]; max: [number, number]; z: number }> = {
   red: { min: [PERIM_OUT + 1.5 * IN, 12 * IN], max: [PERIM_OUT + 9.5 * IN, 35 * IN], z: 3 * IN },

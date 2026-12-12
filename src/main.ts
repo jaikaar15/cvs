@@ -1,5 +1,6 @@
 import { maxArenaFinish } from './render/maxFinish';
 import { MetalField, hasMetalField } from './render/metalField';
+import { addFieldCad } from './render/fieldCad';
 // CVS entry: renderer + field, then matches run by MatchRunner (physics, loader, referee) and drawn by MatchView.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -75,6 +76,7 @@ scene.add(sun);
 const fieldGroup = buildFieldMeshes();
 fieldGroup.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.receiveShadow = true; o.castShadow = true; } });
 scene.add(fieldGroup);
+void addFieldCad(fieldGroup); // real VEX perimeter pieces replace the box walls once loaded
 const metalField = hasMetalField() ? new MetalField(fieldGroup, message => {
   updateSettings({ graphics: 'ultra' });
   window.alert('Max graphics switched to Ultra. ' + message);

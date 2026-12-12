@@ -29,9 +29,13 @@ export const TIERS = [
 ];
 const BACKSTOP = { len: 6.25, top: 10.0, bottom: 8.0, thick: 0.4 }; // UNVERIFIED: thickness (~0.3-0.4 in from top-view figure)
 
-// UNVERIFIED: perimeter height 2.5 in and thickness 0.5 in (97x73 in figure outline => 0.5 in each side; height not in manual text).
-const WALL_H = 2.5 * IN;
-const WALL_T = 0.5 * IN;
+// Perimeter, measured from VEX's field CAD (228-2550-000, docs/field-cad.md): the wall stands 2.5 in above the
+// playing surface (tile top); its inner face is 0.6 in outside the tile edge (a ledge at tile height fills the gap, so
+// the walls enclose ~97.2 x 73.2 in, the manual's 97 x 73 outline) and it is ~1 in thick.
+export const PERIMETER = { gap: 0.6 * IN, thick: 0.98 * IN, height: 2.5 * IN };
+const WALL_H = PERIMETER.height;
+/** outer face of the perimeter, measured from the field centre along X (the long axis) */
+export const PERIMETER_OUT_X = 48 * IN + PERIMETER.gap + PERIMETER.thick;
 
 // UNVERIFIED: floor goals are 6 in (half tile) wide x 36 in (3 tiles) strips on the short walls, starting at the pyramid edge;
 // Load zones are 18 in ("a tile and a half") strips from the corner: Figure RSC3-1 / SG-1 show the tape colour change at
@@ -261,11 +265,11 @@ function buildParts(): Part[] {
   P.push({ name: 'field:floor', shape: 'box', c: [0, 0, -0.05], h: [3, 3, 0.05], rgba: [0.78, 0.78, 0.8, 1], visualOnly: false });
 
   // perimeter
-  const ox = HL + WALL_T, oy = HW + WALL_T;
-  P.push(boxFromMinMax('field:perimeter-n', -ox, HW, ox, oy, 0, WALL_H, WALL_GREY));
-  P.push(boxFromMinMax('field:perimeter-s', -ox, -oy, ox, -HW, 0, WALL_H, WALL_GREY));
-  P.push(boxFromMinMax('field:perimeter-w', -ox, -HW, -HL, HW, 0, WALL_H, WALL_GREY));
-  P.push(boxFromMinMax('field:perimeter-e', HL, -HW, ox, HW, 0, WALL_H, WALL_GREY));
+  const ix = HL + PERIMETER.gap, iy = HW + PERIMETER.gap, ox = ix + PERIMETER.thick, oy = iy + PERIMETER.thick;
+  P.push(boxFromMinMax('field:perimeter-n', -ox, iy, ox, oy, 0, WALL_H, WALL_GREY));
+  P.push(boxFromMinMax('field:perimeter-s', -ox, -oy, ox, -iy, 0, WALL_H, WALL_GREY));
+  P.push(boxFromMinMax('field:perimeter-w', -ox, -iy, -ix, iy, 0, WALL_H, WALL_GREY));
+  P.push(boxFromMinMax('field:perimeter-e', ix, -iy, ox, iy, 0, WALL_H, WALL_GREY));
 
   // pyramids: nested slabs; each tier's slab top is the scoring surface `goal:<color>-<tier>`
   for (const [color, sx, sy, rgba] of [['red', -1, 1, RED], ['blue', 1, -1, BLUE]] as const) {

@@ -1,7 +1,8 @@
 import { afterEach, expect, it } from 'vitest';
 import { MatchRunner } from '../src/modes/runner';
 import { defaultSetup } from '../src/modes/setup';
-import { IN, type DriverInput } from '../src/types';
+import { IN, FIELD, type DriverInput } from '../src/types';
+import { PERIMETER } from '../src/game/field';
 import { ROBOHIVE, ROBOHIVE_ROUTE } from '../src/robots/robohiveSpec';
 import { ROBOHIVE_MEASURED } from '../src/robots/robohiveParts';
 
@@ -117,9 +118,11 @@ async function laneShot(bagYawDeg: number, rearGap: number, headingOffDeg = 0) {
     expect(data.xpos[3 * bag + 2] / IN).toBeGreaterThan(3); // up in the tray
     expect(ctrl.joint('carriage')).toBeGreaterThan(0.95 * ROBOHIVE.slide.travelM);
 
-    // move robot + bag rigidly: rear 'rearGap' in off the south face of red L1, 1 in off the west wall
+    // move robot + bag rigidly: rear 'rearGap' in off the south face of red L1, its side 0.3 in off the west wall's face
+    // (driven along the wall, as a driver lines up the shot)
+    const laneX = -(FIELD.length / 2 + PERIMETER.gap) / IN + ROBOHIVE_MEASURED.envelope.y[1] + 0.3;
     const yaw = -90 + headingOffDeg, t = yaw * Math.PI / 180, rear = -ROBOHIVE_MEASURED.envelope.x[0];
-    const to = [(-43 + rear * Math.cos(t)) * IN, (15.5 - rearGap + rear * Math.sin(t)) * IN];
+    const to = [(laneX + rear * Math.cos(t)) * IN, (15.5 - rearGap + rear * Math.sin(t)) * IN];
     const turn = (yaw - 90) * Math.PI / 180;
     const dx = data.qpos[bagPose] - data.qpos[pose], dy = data.qpos[bagPose + 1] - data.qpos[pose + 1];
     data.qpos[bagPose] = to[0] + dx * Math.cos(turn) - dy * Math.sin(turn);
