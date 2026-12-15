@@ -1,0 +1,1 @@
+PASS: canonical test/build gates only; no native install, signing or publication performed.

@@ -49,6 +49,9 @@ plist["SUVerifyUpdateBeforeExtraction"] = True
 plist["LSMinimumSystemVersion"] = "13.0"
 file.write_bytes(plistlib.dumps(plist))
 PYCONF
+# Finder can attach display metadata to staged app/framework directories.
+# codesign rejects FinderInfo; preserve all other attributes, including quarantine.
+xattr -r -d com.apple.FinderInfo "$stage"
 codesign --force --deep --sign - "$stage"
 codesign --verify --deep "$stage"
 if [[ -e "$app" ]]; then mv "$app" "$scratch/previous"; fi
