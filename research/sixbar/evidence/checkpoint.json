@@ -1,0 +1,30 @@
+{
+  "sourceCommit": "14058c183ef0a6a7b372153fcb5e36a3a9da56d1",
+  "baseProductionCommit": "9df158abdafbeb8218a32ed7e3acc6acc9740fa1",
+  "researchTests": {
+    "passed": 8,
+    "failed": 2,
+    "failures": [
+      "Floor pickup bag yaw 0",
+      "Floor pickup bag yaw 90"
+    ]
+  },
+  "l4Matrix": {
+    "passed": 6,
+    "scenarios": [
+      "L4-a and L4-b at 30/60/120 FPS"
+    ],
+    "holdSecondsAfterScore": 3
+  },
+  "builds": {
+    "production": "passed",
+    "research": "passed",
+    "researchTypescript": "passed"
+  },
+  "browser": {
+    "l4A": "16 points through keyboard; retained after backing away",
+    "floorPickup": "failed; retained observation, not an assertion pass"
+  },
+  "enabledInApp": false,
+  "sourceLimit": "Official text establishes topology only; all dimensions and end-effector are assumptions. EXP illustration download HTTP403, not retried."
+}

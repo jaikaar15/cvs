@@ -1,0 +1,60 @@
+
+ RUN  v3.2.4 /workspace/cvs-sixbar
+
+stdout | tests/sixbar-research.test.ts > picks a floor bag at yaw 0 with normal drive/intake/lift commands
+floor pickup { yaw: 0, z: 0.01394805247714555 }
+
+stdout | tests/sixbar-research.test.ts > picks a floor bag at yaw 90 with normal drive/intake/lift commands
+floor pickup { yaw: 90, z: 0.01394805247714552 }
+
+ ❯ tests/sixbar-research.test.ts (10 tests | 2 failed | 8 skipped) 1145ms
+   ↓ disabled six-bar research > keeps the unverified robot unavailable
+   ↓ disabled six-bar research > lifts a real bag with two closed pin loops and a level carrier
+   ↓ physically places and holds L4-'a' at 30 FPS
+   ↓ physically places and holds L4-'b' at 30 FPS
+   ↓ physically places and holds L4-'a' at 60 FPS
+   ↓ physically places and holds L4-'b' at 60 FPS
+   ↓ physically places and holds L4-'a' at 120 FPS
+   ↓ physically places and holds L4-'b' at 120 FPS
+   × picks a floor bag at yaw 0 with normal drive/intake/lift commands 629ms
+     → expected 0.01394805247714555 to be greater than 0.1
+   × picks a floor bag at yaw 90 with normal drive/intake/lift commands 191ms
+     → expected 0.01394805247714552 to be greater than 0.1
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/sixbar-research.test.ts > picks a floor bag at yaw 0 with normal drive/intake/lift commands
+AssertionError: expected 0.01394805247714555 to be greater than 0.1
+ ❯ tests/sixbar-research.test.ts:65:97
+     63|   step(.2,[]);step(1,['ShiftLeft','KeyW','KeyQ']);step(.5,['KeyQ']);
+     64|   step(1,['KeyR','KeyQ']);step(.5,['KeyQ']);
+     65|   const z=sim.data.xpos[sim.bagBodyIds[0][0]*3+2];console.log('floor p…
+       |                                                                                                 ^
+     66|  }finally{sim.dispose();}
+     67| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/sixbar-research.test.ts > picks a floor bag at yaw 90 with normal drive/intake/lift commands
+AssertionError: expected 0.01394805247714552 to be greater than 0.1
+ ❯ tests/sixbar-research.test.ts:65:97
+     63|   step(.2,[]);step(1,['ShiftLeft','KeyW','KeyQ']);step(.5,['KeyQ']);
+     64|   step(1,['KeyR','KeyQ']);step(.5,['KeyQ']);
+     65|   const z=sim.data.xpos[sim.bagBodyIds[0][0]*3+2];console.log('floor p…
+       |                                                                                                 ^
+     66|  }finally{sim.dispose();}
+     67| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 8 skipped (10)
+   Start at  08:27:55
+   Duration  2.39s (transform 495ms, setup 0ms, collect 782ms, tests 1.14s, environment 0ms, prepare 131ms)
+
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

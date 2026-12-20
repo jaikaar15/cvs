@@ -1,0 +1,122 @@
+
+ RUN  v3.2.4 /workspace/cvs-sixbar
+
+stdout | tests/sixbar-research.test.ts > disabled six-bar research > lifts a real bag with two closed pin loops and a level carrier
+{
+  start: 0.041799131340252954,
+  z: 0.6468080653530187,
+  up: 0.9999995561001679,
+  arm: 1.328934096609507,
+  joints: [
+    1.3288816722306316,
+    -1.3287698958892415,
+    1.3287138502974234,
+    -1.3292151310991254
+  ]
+}
+
+stdout | tests/sixbar-research.test.ts > physically places and holds L4-'a' at 30 FPS
+L4 placement {
+  fps: 30,
+  goal: 'a',
+  bag: [ 0.30470055241559046, 0.14149846214157102, 0.6235380548639252 ],
+  points: 16
+}
+
+stdout | tests/sixbar-research.test.ts > physically places and holds L4-'b' at 30 FPS
+L4 placement {
+  fps: 30,
+  goal: 'b',
+  bag: [ -0.30011627849071565, -0.14470102317254882, 0.6235380548639251 ],
+  points: 16
+}
+
+stdout | tests/sixbar-research.test.ts > physically places and holds L4-'a' at 60 FPS
+L4 placement {
+  fps: 60,
+  goal: 'a',
+  bag: [ 0.30470055241559046, 0.14149846214157102, 0.6235380548639252 ],
+  points: 16
+}
+
+stdout | tests/sixbar-research.test.ts > physically places and holds L4-'b' at 60 FPS
+L4 placement {
+  fps: 60,
+  goal: 'b',
+  bag: [ -0.30011627849071565, -0.14470102317254882, 0.6235380548639251 ],
+  points: 16
+}
+
+stdout | tests/sixbar-research.test.ts > physically places and holds L4-'a' at 120 FPS
+L4 placement {
+  fps: 120,
+  goal: 'a',
+  bag: [ 0.30900901078353027, 0.1425451920008423, 0.6235380548639252 ],
+  points: 16
+}
+
+stdout | tests/sixbar-research.test.ts > physically places and holds L4-'b' at 120 FPS
+L4 placement {
+  fps: 120,
+  goal: 'b',
+  bag: [ -0.3056508219060427, -0.1424160176441967, 0.6235380548639253 ],
+  points: 16
+}
+
+stdout | tests/sixbar-research.test.ts > picks a floor bag at yaw 0 with normal drive/intake/lift commands
+floor pickup { yaw: 0, z: 0.01394805247714555 }
+
+stdout | tests/sixbar-research.test.ts > picks a floor bag at yaw 90 with normal drive/intake/lift commands
+floor pickup { yaw: 90, z: 0.01394805247714552 }
+
+ ❯ tests/sixbar-research.test.ts (10 tests | 2 failed) 4963ms
+   ✓ disabled six-bar research > keeps the unverified robot unavailable 2ms
+   ✓ disabled six-bar research > lifts a real bag with two closed pin loops and a level carrier 296ms
+   ✓ physically places and holds L4-'a' at 30 FPS  801ms
+   ✓ physically places and holds L4-'b' at 30 FPS  729ms
+   ✓ physically places and holds L4-'a' at 60 FPS  676ms
+   ✓ physically places and holds L4-'b' at 60 FPS  689ms
+   ✓ physically places and holds L4-'a' at 120 FPS  699ms
+   ✓ physically places and holds L4-'b' at 120 FPS  673ms
+   × picks a floor bag at yaw 0 with normal drive/intake/lift commands 122ms
+     → expected 0.01394805247714555 to be greater than 0.1
+   × picks a floor bag at yaw 90 with normal drive/intake/lift commands 158ms
+     → expected 0.01394805247714552 to be greater than 0.1
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/sixbar-research.test.ts > picks a floor bag at yaw 0 with normal drive/intake/lift commands
+AssertionError: expected 0.01394805247714555 to be greater than 0.1
+ ❯ tests/sixbar-research.test.ts:65:97
+     63|   step(.2,[]);step(1,['ShiftLeft','KeyW','KeyQ']);step(.5,['KeyQ']);
+     64|   step(1,['KeyR','KeyQ']);step(.5,['KeyQ']);
+     65|   const z=sim.data.xpos[sim.bagBodyIds[0][0]*3+2];console.log('floor p…
+       |                                                                                                 ^
+     66|  }finally{sim.dispose();}
+     67| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/sixbar-research.test.ts > picks a floor bag at yaw 90 with normal drive/intake/lift commands
+AssertionError: expected 0.01394805247714552 to be greater than 0.1
+ ❯ tests/sixbar-research.test.ts:65:97
+     63|   step(.2,[]);step(1,['ShiftLeft','KeyW','KeyQ']);step(.5,['KeyQ']);
+     64|   step(1,['KeyR','KeyQ']);step(.5,['KeyQ']);
+     65|   const z=sim.data.xpos[sim.bagBodyIds[0][0]*3+2];console.log('floor p…
+       |                                                                                                 ^
+     66|  }finally{sim.dispose();}
+     67| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 8 passed (10)
+   Start at  08:20:39
+   Duration  5.75s (transform 362ms, setup 0ms, collect 517ms, tests 4.96s, environment 0ms, prepare 92ms)
+
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

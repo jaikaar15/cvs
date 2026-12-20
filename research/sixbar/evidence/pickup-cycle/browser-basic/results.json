@@ -1,0 +1,78 @@
+{
+  "sourceCommit": "9f59c21e58c8edb49b3445180ddf0cb553fc290e",
+  "browser": "156.0.8078.79",
+  "scored": {
+    "time": 11.448000000000492,
+    "fixture": "preload-a",
+    "bagCount": 1,
+    "touchingRobot": false,
+    "score": {
+      "total": 16,
+      "byKind": {
+        "floor": 0,
+        "L1": 0,
+        "L2": 0,
+        "L3": 0,
+        "L4": 16
+      },
+      "perBag": {
+        "research": {
+          "goal": "L4-a",
+          "points": 16
+        }
+      }
+    },
+    "pose": [
+      0.30479764866315817,
+      0.43166368579594805,
+      -0.00008397210724400552
+    ],
+    "arm": 1.3713729462499102,
+    "carrierUp": 0.9999999244330307,
+    "bag": [
+      0.30532427967609377,
+      0.11530450834883908,
+      0.6235383700201363
+    ]
+  },
+  "pickup": {
+    "time": 4.297999999999749,
+    "fixture": "floor",
+    "bagCount": 1,
+    "touchingRobot": true,
+    "score": {
+      "total": 0,
+      "byKind": {
+        "floor": 0,
+        "L1": 0,
+        "L2": 0,
+        "L3": 0,
+        "L4": 0
+      },
+      "perBag": {
+        "research": {
+          "goal": null,
+          "points": 0
+        }
+      }
+    },
+    "pose": [
+      0.13573065068936713,
+      0.457199018883312,
+      -0.0000684376165641482
+    ],
+    "arm": 0.9641219221401618,
+    "carrierUp": 0.9999999674468345,
+    "bag": [
+      0.4357026041186354,
+      0.4564321586213098,
+      0.49038923354882835
+    ]
+  },
+  "pickupPassed": true,
+  "errors": [],
+  "limits": [
+    "Disabled research harness only; normal app picker unavailable",
+    "Assumed design dimensions/end-effector; official six-bar topology only"
+  ]
+}
