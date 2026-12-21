@@ -89,7 +89,9 @@ Max also captures a field-centre reflection probe of the arena and overhead ligh
 
 ### Catapult controls and sound
 
-With XG, **Q** grips a bag and flips it into the basket. Tap **X** once to shoot. A tap during loading waits for the bag. A folded claw automatically swings clear, and a tap during rewind waits for the winch. Holding the button fires once and lets the motor rewind. **B** switches between the L4 lob and L3 shot. These are the default keyboard bindings.
+With XG, hold **F** to lower the claw. Drive the open pads around a floor bag and tap **Q**. The claw closes, flips the bag into the basket, then returns to pickup height. Both pads open before releasing the bag. On flat tiles the front wheels stay planted with the claw down. Lift it with **R** to clear a raised barrier.
+
+Tap **X** once to shoot. A tap during loading waits for the bag. A folded claw automatically swings clear, and a tap during rewind waits for the winch. Holding the button fires once and lets the motor rewind. **B** switches between the L4 lob and L3 shot. These are the default keyboard bindings.
 
 Open **Settings → General → Sound** to adjust overall, robot and field levels. **Test launch** previews the robot mix and **Test score** previews the field mix. The menu speaker and **M** during play share one saved mute setting. Motors follow joint travel, and the two launchers have distinct release sounds. Instant replay stays quiet when you scrub or play back a shot.
 

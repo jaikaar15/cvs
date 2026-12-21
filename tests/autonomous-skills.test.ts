@@ -27,6 +27,19 @@ it('runs coding skills on the real Skills field, ignores driver input and cuts c
   } finally { r.sim.dispose(); }
 }, 120000);
 
+it('RSC5 clears RoboHive cradle contact immediately, even with a cached contact at the same time', async () => {
+  const r = new MatchRunner();
+  await r.startRoutine({ ...exampleRoutine('skills'), robot: 'robohive', commands: [{ kind: 'wait', seconds: 20 }] });
+  try {
+    r.execution!.run();
+    r.frame(.02, [idle]);
+    const ctrl = r.robots[0].ctrl;
+    expect(ctrl.bagOn('cradle')).toBe(true);
+    expect(r.resetSkillsRobot()).toBe(true);
+    expect(ctrl.bagOn('cradle')).toBe(false);
+  } finally { r.sim.dispose(); }
+}, 30000);
+
 it('RSC5 reset removes a carried preload, restarts code and preserves clock; Stop Time ends and judges the attempt', async () => {
   const r = new MatchRunner();
   await r.startRoutine({ ...exampleRoutine('skills'), commands: [{ kind: 'wait', seconds: 20 }] });

@@ -27,7 +27,7 @@
 //
 // Usage: const rc = new RobotController(sim.mj, sim.model, sim.data, spec); sim.beforeStep = () => rc.applyStep();
 // then rc.setCommand(commandFromInput(input)) each frame. Build a new controller whenever the model is reloaded.
-import type { DriverInput } from '../types';
+import { HELD_BAG_BIT, type DriverInput } from '../types';
 import type { CommandChannel, MechActuatorDef, MotorDef, RobotCommand, RobotPhysicsSpec } from '../robots/types';
 import { driveMix } from '../input';
 import { paddleOverlap, type PaddleTrain } from './paddleContact';
@@ -196,20 +196,33 @@ export class RobotController {
     return winding ? 'winding' : 'released';
   }
 
-  private bagsOnBody(body: number): Set<BagTree> {
-    const touching = new Set<BagTree>();
-    // Acquire the WASM-backed view once for this scan, not twice per contact.
-    const bodyIds = this.model.geom_bodyid, vec = this.data.contact;
-    const n = vec.size();
-    for (let k = 0; k < n; k++) {
-      const c = vec.get(k)!;
-      const g1 = c.geom1, g2 = c.geom2;
-      c.delete?.();
-      const bag = bodyIds[g1] === body ? this.geomBag.get(g2) : bodyIds[g2] === body ? this.geomBag.get(g1) : undefined;
-      if (bag) touching.add(bag);
+  // Reading MuJoCo's contact list crosses the WASM boundary. Index it once
+  // per physics step, lazily, for all jaws, launchers and HUD queries.
+  private contactTime = -1;
+  private mechanismContacts = new Map<number, Set<BagTree>>();
+  private carried(bag: BagTree) {
+    return (this.model.geom_contype[this.model.body_geomadr[bag.root]] & HELD_BAG_BIT) !== 0;
+  }
+  private bagsOnBody(body: number): ReadonlySet<BagTree> {
+    const t = this.data.time;
+    if (this.contactTime !== t) {
+      this.contactTime = t;
+      for (const set of this.mechanismContacts.values()) set.clear();
+      const bodyIds = this.model.geom_bodyid, vec = this.data.contact;
+      const n = vec.size();
+      for (let k = 0; k < n; k++) {
+        const c = vec.get(k)!;
+        const g1 = c.geom1, g2 = c.geom2;
+        c.delete?.();
+        const mechanism = this.mechanismContacts.get(bodyIds[g1]) ?? this.mechanismContacts.get(bodyIds[g2]);
+        if (!mechanism) continue;
+        const bag = this.geomBag.get(g1) ?? this.geomBag.get(g2);
+        // A carried bag can brush either robot's basket before release.
+        if (bag && !this.carried(bag)) mechanism.add(bag);
+      }
+      vec.delete?.();
     }
-    vec.delete?.();
-    return touching;
+    return this.mechanismContacts.get(body)!;
   }
 
   /** XG's hinged catapult tracks the bags riding the arm, the anchor and the last angular velocity. */
@@ -222,6 +235,17 @@ export class RobotController {
   private gripApplied: { body: number; v: number[] }[] = [];
   /** a bag is held by spec.gripAssist */
   get gripping(): boolean { return !!this.grip; }
+  get grippedRoot() { return this.grip?.bag.root; }
+
+  /** Skills removes possessed bags without advancing the physics clock. */
+  clearPossession() {
+    this.releaseGrip();
+    this.gripClosedFor = 0;
+    this.contactTime = this.trayTouchAt = -1;
+    this.trayStableFor = this.traySample = 0;
+    this.trayBag = this.launch = undefined;
+    this.trayReady = false;
+  }
   /** shots fired (counts releases); lets UIs and tests see a shot happened */
   shots = 0;
   private dt: number;
@@ -292,6 +316,7 @@ export class RobotController {
       if (nm.startsWith(`${p}:`)) this.jointAdr.set(nm.slice(p.length + 1), model.jnt_qposadr[j]);
     }
     this.dt = model.opt?.timestep ?? 0.002;
+    for (const body of Object.values(this.bodies.mech)) this.mechanismContacts.set(body, new Set());
     if (this.winches.length || spec.gripAssist) {
       const byRoot = new Map<number, BagTree>();
       for (let b = 0; b < model.nbody; b++) {
@@ -489,7 +514,11 @@ export class RobotController {
         : Math.max(0, this.releaseDwell - this.dt);
       for (const w of this.winches) {
         if (!w.hinge) this.sampleTray(w);
-        if (w.emptyDamping && this.bagsOnBody(w.body).size === 0) this.data.qfrc_applied[w.dof] -= w.emptyDamping * this.data.qvel[w.dof];
+        // The empty-arm damper arrests the released basket. Once the ratchet
+        // holds it against the cocked stop there is no swing left to damp.
+        if (w.emptyDamping && w.stop < w.hi - 1e-3 && !this.bagsOnBody(w.body).size) {
+          this.data.qfrc_applied[w.dof] -= w.emptyDamping * this.data.qvel[w.dof];
+        }
         const manual = this.value(w.channel);
         const q = this.data.qpos[w.qadr];
         // XG keeps winding after a brief manual assist. Stopping partway
@@ -558,6 +587,7 @@ export class RobotController {
     } else L.since += this.dt;
     const g = this.model.opt?.gravity?.[2] ?? -9.81;
     for (const bag of L.bags) {
+      if (this.carried(bag)) { L.bags.delete(bag); continue; }
       if (touching.has(bag) && L.since < 0.05) continue;
       for (const k of bag.dofs) d.qvel[k] = 0;
       const v = [...L.v];
@@ -570,6 +600,9 @@ export class RobotController {
           // shouldn't move a steep lob's landing by inches.
           const R = d.xmat, o = 9 * w.body, bo = [0, 1, 2].map((k) => d.xpos[3 * w.body + k] - L.spin!.at[k]);
           const local = [0, 1, 2].map((c) => R[o + c] * (r[0] - bo[0]) + R[o + 3 + c] * (r[1] - bo[1]) + R[o + 6 + c] * (r[2] - bo[2]));
+          // A flap can rebound over the end plate after the stop. It cannot
+          // lengthen the lever that accelerated the bag before that impact.
+          if (this.spec.maxLaunchRadius !== undefined) local[0] = Math.min(local[0], this.spec.maxLaunchRadius);
           local[2] = seat;
           r = [0, 1, 2].map((k) => bo[k] + R[o + 3 * k] * local[0] + R[o + 3 * k + 1] * local[1] + R[o + 3 * k + 2] * local[2]);
           const c = 9 * this.bodies.chassis, toChassis = (u: number[]) => [0, 1, 2].map((col) => R[c + col] * u[0] + R[c + 3 + col] * u[1] + R[c + 6 + col] * u[2]);
@@ -604,7 +637,13 @@ export class RobotController {
     if (holder === undefined) return;
     const closed = ga.jaws.every((j) => this.pneumatic(j) > 0);
     this.gripClosedFor = closed ? this.gripClosedFor + this.dt : 0;
-    if (!closed) {
+    // The pneumatic valve changes before the pads move. Restoring contacts
+    // immediately can leave one pad inside a folded bag and wedge it against
+    // the tray. Wait for both pads to clear, bounded if a jaw is obstructed.
+    this.openingFor = !closed && this.grip ? this.openingFor + this.dt : 0;
+    const releasing = this.openingFor > 0 && this.openingFor < .1 && ga.releaseDeg !== undefined
+      && ga.jaws.some(j => this.joint(j) < ga.releaseDeg! * DEG);
+    if (!closed && !releasing) {
       // jaws opening: the bag drops out with the claw's own motion, not with whatever its squeeze had stored
       const g = this.grip;
       if (g) {
@@ -614,21 +653,26 @@ export class RobotController {
       this.releaseGrip();
       return;
     }
-    const touching = ga.jaws.map((j) => this.bagsOnBody(this.bodies.mech[j]));
+    // A latched grip deliberately excludes pad contacts until the valve opens.
+    if (!this.grip && this.gripClosedFor < .12) return;
+    const touching = this.gripContype ? [] : ga.jaws.map((j) => this.bagsOnBody(this.bodies.mech[j]));
     const hp = [0, 1, 2].map((k) => d.xpos[3 * holder + k]), hq = [0, 1, 2, 3].map((k) => d.xquat[4 * holder + k]);
     if (!this.grip) {
-      const bag = [...touching[0]].find((b) => touching.every((t) => t.has(b)));
+      // A teammate may have closed its jaws after this step's contact scan.
+      const bag = [...touching[0]].find((b) => touching.every((t) => t.has(b)) && !this.carried(b));
       if (!bag) return;
       // latch once the pads have come to rest on the bag (still swinging = not squeezing yet)
       const swinging = ga.jaws.some((j) => Math.abs(d.qvel[this.model.jnt_dofadr[this.model.body_jntadr[this.bodies.mech[j]]]]) > 0.5);
-      if (swinging || this.gripClosedFor < 0.12) return; // (and give a closing pad time to start moving)
+      if (swinging) return;
       const bp = [0, 1, 2].map((k) => d.xpos[3 * bag.root + k]), bq = [0, 1, 2, 3].map((k) => d.xquat[4 * bag.root + k]);
       this.grip = { bag, rel: qrot(qconj(hq), sub3(bp, hp)), relQ: qmul(qconj(hq), bq), lost: 0 };
-      // The bag squishes into the claw: while held it stops colliding with robots (contype 0 keeps the field and other
-      // bags, which collide through their own contype 1 against its conaffinity) and is placed by the spring alone
+      // While held, use the carrier's collision group plus the tray bit. This
+      // lets the pads compress without losing contact with the receiving tray,
+      // other robots, the field or loose bags. Opening restores the original mask.
       if (ga.seat) {
         this.gripContype = [...bag.geoms].map((geom) => [geom, this.model.geom_contype[geom]] as [number, number]);
-        for (const [geom] of this.gripContype) this.model.geom_contype[geom] = 0;
+        const own = this.model.geom_contype[this.model.body_geomadr[this.bodies.chassis]];
+        for (const [geom] of this.gripContype) this.model.geom_contype[geom] = own | HELD_BAG_BIT;
         // ...so the pads stop where they met the bag (they squeeze 2 deg further) instead of closing through it
         const range = this.model.jnt_range;
         this.gripJawStops = ga.jaws.map((j) => {
@@ -685,6 +729,7 @@ export class RobotController {
   private launchGhosts: { saved: [number, number][]; until: number }[] = [];
   private gripJawStops?: [number, number][];
   private gripClosedFor = 0;
+  private openingFor = 0;
   private releaseGrip() {
     for (const [geom, ct] of this.gripContype ?? []) this.model.geom_contype[geom] = ct;
     for (const [jnt, lo] of this.gripJawStops ?? []) this.model.jnt_range[2 * jnt] = lo;

@@ -20,6 +20,7 @@
 //  - jawL / jawR: + opens (as in the build); 0 = pads parallel on a 3 in bag, -37 deg links meet, +31.5 deg open.
 //  - cata: 0 = cocked (design -33 deg, the build pose); -33 deg = level (L4 gate); -75 deg = the L3 stop (42 deg).
 import { IN } from '../types';
+import { BAG } from '../physics/bag';
 import type { BoxDef, MechBodyDef, MotorDef, V3 } from './types';
 import { SMART_MOTOR } from './flopSpec';
 import type { DriveSpec } from '../physics/robotControl';
@@ -141,6 +142,7 @@ export const XG_L4_THROW_IN = 9.0;
  *  scores L3 from 31-38 in out from the L3 centre, i.e. the landing spot within ~3.5 in of it. */
 export const XG_L3_THROW_IN = 34.5;
 export const XG_BANDS = { stiffness: 3.8, refDeg: -36 };
+const END_PLATE_IN = 9;
 const CATA: MechBodyDef = {
   name: 'cata', parent: 'chassis', pos: [i(XG.cata.pivot[0]), 0, i(XG.cata.pivot[2])], pitch: -XG.cata.cockedDeg,
   joint: {
@@ -155,7 +157,7 @@ const CATA: MechBodyDef = {
   boxes: [
     ...both((s) => span([-1.0, s * XG.cata.armY - 0.12, -0.5], [9.0, s * XG.cata.armY + 0.12, 0.5])),   // 2x20 side beams
     span([2.0, -1.5, -0.15], [8.0, 1.5, -0.09]),                                                          // clear sheet floor
-    span([9.0, -2.0, -0.5], [9.24, 2.0, 1.5]),                                                            // end plate
+    span([END_PLATE_IN, -2.0, -0.5], [END_PLATE_IN + .24, 2.0, 1.5]),                                     // end plate
   ],
   mass: 0.09, surface: 'plastic',
 };
@@ -204,9 +206,12 @@ export const XG_PHYSICS: DriveSpec = {
   })),
   arm: {
     pivot: [i(PIVOT[0]), 0, i(PIVOT[2])],
-    // the claw comes down onto the tiles (floor contact stops it); the stop is only a backstop a little past that
-    range: [-XG_ARM_SWEEP - 4, 0],
-    boxes: ARM_BOXES, mass: 0.2, motor: ARM_MOTOR, damping: 0.01, softZoneDeg: [0, 6],
+    // The pads are at pickup height at the CAD rest angle. Driving past it
+    // digs the jaws into the tiles and lifts the front wheels off the floor.
+    range: [-XG_ARM_SWEEP, 0],
+    // Brake before the loaded arm reaches the basket. Stopping in the last
+    // six degrees lets a swinging flap drive through the thin sheet.
+    boxes: ARM_BOXES, mass: 0.2, motor: ARM_MOTOR, damping: 0.01, softZoneDeg: [50, 55],
   },
   rollers: [],
   mechanisms: [jaw('L'), jaw('R'), CATA, GATE],
@@ -217,12 +222,14 @@ export const XG_PHYSICS: DriveSpec = {
   cleanLaunch: true,
   // the bag leaves from flat on the tray (0.75 in up), however its plates were bouncing at the stop
   launchSeat: 0.75 * IN,
+  maxLaunchRadius: i(END_PLATE_IN) - BAG.len / 2,
   differentialPto: true,
   // the catapult winds itself back down 0.4 s after every shot (auto reload)
   autoLoadDwell: 0.4,
   // a bean bag squishes into the Lemon claw's pads; the sim bag is rigid plates, so the grip is held for it
   // (with the soft 'pad' jaws the claw already holds most bags by itself; this catches the ones a real bag's squash would)
-  gripAssist: { jaws: ['jawL', 'jawR'], holder: 'arm', stiffness: 300, damping: 6, maxForce: 5, seat: CLAW_SEAT },
+  // Parallel pads at 0° are three inches apart. Clear the fabric before releasing.
+  gripAssist: { jaws: ['jawL', 'jawR'], holder: 'arm', stiffness: 300, damping: 6, maxForce: 5, seat: CLAW_SEAT, releaseDeg: 5 },
   // keys 1-3: claw down to the floor (pickup); 4: up to the drop pose; 0: folded up (start / drop pose)
   armPresetsDeg: { stow: 0, L1: -XG_ARM_SWEEP, L2: -XG_ARM_SWEEP, L3: -XG_ARM_SWEEP, top: 0 },
 };

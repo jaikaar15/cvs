@@ -34,7 +34,7 @@
 // (one-way string) has no MuJoCo actuator: the string is a one-sided stop on its slide joint that RobotController moves
 // (see robotControl.ts), so the spool's reflected inertia never slows the released mechanism.
 import type { BoxDef, MechBodyDef, MotorDef, RobotPhysicsSpec, RollerDef, V3 } from '../robots/types';
-import { FIELD_TRIM_BIT } from '../types';
+import { FIELD_TRIM_BIT, HELD_BAG_BIT } from '../types';
 
 /** Physical tuning shared by all robots built from a spec. */
 export const ROBOT_MJCF = {
@@ -45,7 +45,7 @@ export const ROBOT_MJCF = {
   /** claw pads squeezing a bean bag (MechBodyDef.surface 'pad'): the bag's beans squash around the pad, so the pad
    *  sinks into it (soft, deep contact) and it can't squirt out sideways (grippy) */
   padFriction: 1.6,
-  padSolref: '0.01 1',
+  padSolref: '0.006 1', // catch the bag before the pneumatic jaws can close through it
   padSolimp: '0.3 0.95 0.012',
   /** polished polycarbonate (MechBodyDef.surface 'slick') */
   slickFriction: 0.2,
@@ -176,9 +176,10 @@ export function robotXml(spec: RobotPhysicsSpec, pose: { x: number; y: number; y
   const col = `contype="${contype}" conaffinity="${conaffinity}"`;
   // the rest of the robot skips the trim: a 0.3 in border passes under the chassis, and low intake parts (scoops, the
   // ramp foot) ride over it on the real robot; colliding, they dragged one side and steered a robot driving along it
-  const body = `contype="${contype}" conaffinity="${conaffinity & ~FIELD_TRIM_BIT}"`;
+  const bodyMask = (extra = 0) => `contype="${contype}" conaffinity="${(conaffinity & ~FIELD_TRIM_BIT) | extra}"`;
+  const body = bodyMask();
   const structure = `${body} friction="${ROBOT_MJCF.friction} 0.005 0.0001" rgba="0.55 0.57 0.6 1"`;
-  const plastic = `${body} priority="1" friction="${ROBOT_MJCF.plasticFriction} 0.005 0.0001" rgba="0.8 0.85 0.9 0.6"`;
+  const plastic = (extra = 0) => `${bodyMask(extra)} priority="1" friction="${ROBOT_MJCF.plasticFriction} 0.005 0.0001" rgba="0.8 0.85 0.9 0.6"`;
   const slick = `${body} priority="1" friction="${ROBOT_MJCF.slickFriction} 0.005 0.0001" rgba="0.8 0.85 0.9 0.6"`;
   const pad = `${body} priority="1" friction="${ROBOT_MJCF.padFriction} 0.005 0.0001" solref="${ROBOT_MJCF.padSolref}" solimp="${ROBOT_MJCF.padSolimp}" rgba="0.9 0.3 0.3 1"`;
   const sc = ROBOT_MJCF.scoop;
@@ -262,7 +263,10 @@ export function robotXml(spec: RobotPhysicsSpec, pose: { x: number; y: number; y
       joint = `
         <joint name="${p}:${b.name}" type="${j.type}" axis="${v3(axis as V3)}"${range}${spring}${lim} armature="${n(arm)}" damping="${n(j.damping ?? 0.005)}"/>`;
     }
-    const attrs = b.surface === 'plastic' ? plastic : b.surface === 'slick' ? slick : b.surface === 'pad' ? pad : structure;
+    // The receiving basket is solid even before the pneumatic jaws open.
+    const receiver = b.actuator?.kind === 'winch' && b.joint?.type === 'hinge';
+    const attrs = b.surface === 'plastic' ? plastic(receiver ? HELD_BAG_BIT : 0)
+      : b.surface === 'slick' ? slick : b.surface === 'pad' ? pad : structure;
     return `
       <body name="${p}:${b.name}" pos="${v3(b.pos)}"${euler}>${joint}
       ${boxGeoms(`${p}:${b.name}`, b.boxes, b.mass, attrs, scoop, frame)}

@@ -133,6 +133,8 @@ export class MatchRunner {
   private bagRoots = new Map<number, number>();
   routineHasBag(): boolean {
     const { data } = this.sim;
+    const carried = this.robots[0].ctrl.grippedRoot;
+    if (carried !== undefined && data.xpos[3 * carried + 2] > 1.6 * IN) return true;
     const contacts = data.contact;
     let held = false;
     for (let i = 0; i < contacts.size() && !held; i++) {
@@ -464,6 +466,8 @@ export class MatchRunner {
       this.loader.place(bag.id, { x: 3, y: 0, z: .02, yawDeg: 0 });
       this.outOfField.add(bag.id);
     }
+    this.robots[0].ctrl.clearPossession();
+    this.heldFlags[0] = false;
     const pose = startPose(this.setup, this.setup.robots[0].team), address = model.jnt_qposadr[model.body_jntadr[body]];
     data.qpos.set([pose.x, pose.y, 0, Math.cos(pose.yawDeg * Math.PI / 360), 0, 0, Math.sin(pose.yawDeg * Math.PI / 360)], address);
     for (let b = 1; b < model.nbody; b++) {
@@ -708,7 +712,7 @@ export class MatchRunner {
     switch (run.phase) {
       case 'grip':
         this.stmMessage(i, 'Gripping');
-        // pads close with the claw pressed down to the floor, so a bag lying flat is between them
+        // Close at pickup height so the pads straddle a bag lying flat.
         this.armTargets[i] = -XG_ARM_SWEEP * DEG;
         if (since < 0.3 || (since < 0.6 && !ctrl.gripping)) return { ...cmd, intake: 1, arm: 0 };
         if (!ctrl.gripping && !(ctrl.bagOn('jawL') && ctrl.bagOn('jawR'))) {
@@ -729,19 +733,26 @@ export class MatchRunner {
         if (armDeg > -5) next('drop');
         return { ...cmd, arm: 0, intake: 0 };
       case 'drop':
-        this.stmMessage(i, 'Dropping');
-        if (since < 0.35) return { ...cmd, intake: -1 };
-        next('return');
-        return cmd;
       case 'return':
+        if (run.phase === 'drop') {
+          // Start back once both pads are open and the bag is on the basket.
+          // A missed or bouncing bag still gets the full drop window.
+          const clear = since >= .16 && ctrl.joint('jawL') > 22 * DEG && ctrl.joint('jawR') > 22 * DEG
+            && ctrl.bagOn('cata');
+          if (!clear && since < .35) {
+            this.stmMessage(i, 'Dropping');
+            return { ...cmd, intake: -1 };
+          }
+          next('return');
+        }
         this.stmMessage(i, 'Lowering the claw');
         this.armTargets[i] = -XG_ARM_SWEEP * DEG;
-        if (armDeg < -XG_ARM_SWEEP + 8 || since > 1.2) {
+        if (armDeg < -XG_ARM_SWEEP + 8 || now - run.at > 1.2) {
           this.xgRun.delete(i);
-          // (the floor target stays: the claw settles flat, ready for the next bag, until the driver moves the arm)
+          // Keep the pickup preset until the driver moves the arm.
           this.stmMessage(i, ctrl.loadedSlingshot ? 'Loaded — E-Down fires' : 'Dropped — check the catapult');
         }
-        return { ...cmd, arm: 0, intake: 0 };
+        return { ...cmd, arm: 0, intake: -1 };
     }
   }
 
@@ -844,6 +855,12 @@ export class MatchRunner {
 
     // bags in contact with each robot
     const touching = new Map<RunnerRobot, Set<string>>();
+    for (const r of this.robots) {
+      const root = r.ctrl.grippedRoot;
+      if (root === undefined) continue;
+      const index = this.sim.bagBodyIds.findIndex(ids => ids[0] === root);
+      if (index >= 0) touching.set(r, new Set([this.bags[index].id]));
+    }
     const bagOfGeom = (g: number) => { const n: string = mj.mj_id2name(model, mj.mjtObj.mjOBJ_GEOM.value, g) ?? ''; return n.startsWith('bag:') ? n.slice(4, n.lastIndexOf(':')) : null; };
     const vec = data.contact; const nc = vec.size();
     for (let k = 0; k < nc; k++) {

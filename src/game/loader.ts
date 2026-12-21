@@ -28,14 +28,14 @@ export function loadTablesMjcf(): string {
   }).join('\n');
 }
 
-/** Parking spots on a table: 2 columns x 6 rows, bag long axis along Y. */
+/** Parking spots on a table, with the bag's long axis along X. */
 export function parkedSpawns(team: Team, colours: BagColor[], idPrefix: string): BagSpawn[] {
   const T = LOAD_TABLES[team];
   const cols = 2, dx = (T.max[0] - T.min[0]) / cols, dy = 3.7 * IN;
   return colours.map((color, k) => {
     const c = k % cols, r = Math.floor(k / cols);
     const y = team === 'red' ? T.max[1] - 2.2 * IN - r * dy : T.min[1] + 2.2 * IN + r * dy;
-    return { id: `${idPrefix}${k + 1}`, color, x: T.min[0] + dx * (c + 0.5), y, z: T.z + BAG.thick / 2 + 0.002, yawDeg: 0 };
+    return { id: `${idPrefix}${k + 1}`, color, x: T.min[0] + dx * (c + 0.5), y, z: T.z + BAG.thick / 2, yawDeg: 0 };
   });
 }
 
@@ -61,6 +61,7 @@ export class AutoLoader {
   private manualRequest: Record<Team, boolean> = { red: false, blue: false };
   private bagGeoms = new Map<string, number[]>();
   private robotGeoms: number[] = [];
+  private parked = new Map<string, { masks: [number, number, number][]; supports: [number, number][] }>();
 
   constructor(private sim: Sim, opts: LoaderOptions) {
     this.mode = opts.mode;
@@ -74,6 +75,34 @@ export class AutoLoader {
         this.bagGeoms.get(id)!.push(g);
       } else if (name.startsWith('robot')) this.robotGeoms.push(g);
     }
+    // Off-field reserves have no dynamics until the loader places them. Support
+    // each segment's weight at its centre of mass instead of solving hundreds
+    // of contacts on the two driver tables at every 2 ms physics step.
+    const gravity = model.opt.gravity[2];
+    for (const team of ['red', 'blue'] as const) {
+      const table = LOAD_TABLES[team];
+      for (const id of this.queues[team]) {
+        const index = sim.bags.findIndex(bag => bag.id === id);
+        const bodies = sim.bagBodyIds[index];
+        if (!bodies || this.parked.has(id)) continue;
+        const p = 3 * bodies[0], pos = sim.data.xpos;
+        if (pos[p] < table.min[0] || pos[p] > table.max[0] || pos[p + 1] < table.min[1] || pos[p + 1] > table.max[1]
+            || Math.abs(pos[p + 2] - table.z - BAG.thick / 2) > 1e-6) continue;
+        const masks: [number, number, number][] = [];
+        for (const g of this.bagGeoms.get(id)!) {
+          masks.push([g, model.geom_contype[g], model.geom_conaffinity[g]]);
+          model.geom_contype[g] = model.geom_conaffinity[g] = 0;
+        }
+        const supports: [number, number][] = [];
+        for (const b of bodies) {
+          const weight = -gravity * model.body_mass[b];
+          sim.data.xfrc_applied[6 * b + 2] += weight;
+          supports.push([6 * b + 2, weight]);
+        }
+        this.parked.set(id, { masks, supports });
+      }
+    }
+    if (this.parked.size) mj.mj_forward(model, sim.data);
   }
 
   loadsLeft(team: Team) { return this.queues[team].length; }
@@ -111,6 +140,15 @@ export class AutoLoader {
   /** Teleport a bag to a pose, flat and at rest. */
   place(id: string, pose: { x: number; y: number; z: number; yawDeg: number }) {
     const { mj, model, data } = this.sim;
+    const parked = this.parked.get(id);
+    if (parked) {
+      for (const [g, type, affinity] of parked.masks) {
+        model.geom_contype[g] = type;
+        model.geom_conaffinity[g] = affinity;
+      }
+      for (const [k, weight] of parked.supports) data.xfrc_applied[k] -= weight;
+      this.parked.delete(id);
+    }
     const [centre, plus, minus] = bagBodies(id).map((n) => mj.mj_name2id(model, mj.mjtObj.mjOBJ_BODY.value, n));
     const j = model.body_jntadr[centre];
     const q = model.jnt_qposadr[j], v = model.jnt_dofadr[j];
@@ -129,10 +167,12 @@ export class AutoLoader {
   zoneHasBag(team: Team): boolean {
     const Z = LOAD_ZONES[team];
     const { model, data } = this.sim;
-    for (const geoms of this.bagGeoms.values()) {
+    const positions = data.geom_xpos, radii = model.geom_rbound;
+    for (const [id, geoms] of this.bagGeoms) {
+      if (this.parked.has(id)) continue;
       for (const g of geoms) {
-        const x = data.geom_xpos[3 * g], y = data.geom_xpos[3 * g + 1], z = data.geom_xpos[3 * g + 2];
-        const r = model.geom_rbound[g] * 0.6;
+        const x = positions[3 * g], y = positions[3 * g + 1], z = positions[3 * g + 2];
+        const r = radii[g] * 0.6;
         if (z < 6 * IN && x + r > Z.min[0] && x - r < Z.max[0] && y + r > Z.min[1] && y - r < Z.max[1]) return true;
       }
     }
@@ -143,9 +183,10 @@ export class AutoLoader {
   zoneHasRobot(team: Team): boolean {
     const Z = LOAD_ZONES[team];
     const { model, data } = this.sim;
+    const positions = data.geom_xpos, radii = model.geom_rbound;
     for (const g of this.robotGeoms) {
-      const x = data.geom_xpos[3 * g], y = data.geom_xpos[3 * g + 1];
-      const r = model.geom_rbound[g];
+      const x = positions[3 * g], y = positions[3 * g + 1];
+      const r = radii[g];
       if (x + r > Z.min[0] && x - r < Z.max[0] && y + r > Z.min[1] && y - r < Z.max[1]) return true;
     }
     return false;

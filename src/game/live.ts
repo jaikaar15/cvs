@@ -1,6 +1,6 @@
 // Live referee bridge: turns MuJoCo state into BagState[] for scoreBags().
 import type { Sim } from '../physics/sim';
-import type { BagState, GoalDef } from '../types';
+import { HELD_BAG_BIT, type BagState, type GoalDef } from '../types';
 
 type GeomRole = { kind: 'bag'; bag: number } | { kind: 'goal'; goal: string } | { kind: 'robot' } | { kind: 'outside' } | { kind: 'other' };
 
@@ -48,9 +48,12 @@ export class LiveReferee {
 
   snapshot(): BagState[] {
     const { sim } = this;
+    const types = sim.model.geom_contype;
     const states: BagState[] = sim.bags.map((b, i) => ({
       id: b.id, color: b.color, points: this.bagPoints(i),
-      touchingRobot: false, touchingOutside: false, goalContacts: [], bagContacts: [],
+      // The grip spring replaces pad contact while the jaws carry a bag.
+      touchingRobot: !!(types[this.bagGeoms[i][0]] & HELD_BAG_BIT),
+      touchingOutside: false, goalContacts: [], bagContacts: [],
     }));
     const vec = sim.data.contact;
     const n = vec.size();

@@ -67,7 +67,13 @@ describe('XG Bot in a match', () => {
         m.r.loader.place('red-1', { x: (-6 + 12.7) * IN, y: -20 * IN, z: 0.015, yawDeg: 0 });
         m.run(idle, 0.4, dt);
         m.tap('fUp', dt);
-        const done = m.run(idle, 6, dt, () => !m.message().match(/Gripping|Cocking|Flipping|Dropping|Lowering/));
+        expect(m.run(idle, 3, dt, () => m.message() === 'Dropping')).toBe(true);
+        const drop = m.data.time;
+        expect(m.run(idle, .25, dt, () => m.message() === 'Lowering the claw')).toBe(true);
+        expect(m.ctrl.gripping).toBe(false);
+        expect(m.ctrl.loadedSlingshot).toBe(true);
+        const done = m.run(idle, 1, dt, () => !m.message().match(/Gripping|Cocking|Flipping|Dropping|Lowering/));
+        expect(m.data.time - drop).toBeLessThan(.75);
         m.run(idle, 1.0, dt);
         console.log(`xg macro @${fps}: "${m.message()}", arm ${m.armDeg().toFixed(1)} deg, loaded ${m.ctrl.loadedSlingshot}`);
         expect(done).toBe(true);
@@ -114,6 +120,32 @@ describe('XG Bot in a match', () => {
       } finally { m.dispose(); }
     }, 90000);
   }
+
+  // On the low edge of the floor goal one pad can close much farther than
+  // the other. Restoring pad collisions too soon snags the bag during release.
+  it.each([0, 90])('Q picks up a red bag beside the floor trim and X scores L3 (bag yaw %i)', async yaw => {
+    const m = await xgMatch();
+    try {
+      const x = -43.6, y = 31.75 - 34;
+      m.place(x, y, -90, false);
+      m.run(idle, 3.2, 1 / 60, () => m.r.phase === 'running');
+      m.r.setArmPreset(0, 'L1');
+      m.run(idle, 1.5);
+      m.r.loader.place('red-1', { x: x * IN, y: y * IN - 12.7 * IN, z: .015, yawDeg: yaw - 90 });
+      m.run(idle, .85);
+      m.tap('lUp');
+      expect(m.run(idle, 1, 1 / 60, () => m.ctrl.gripping)).toBe(true);
+      expect(m.run(idle, 1.5, 1 / 60, () => !m.ctrl.gripping)).toBe(true);
+      for (const pad of ['jawL', 'jawR']) expect(m.ctrl.joint(pad)).toBeGreaterThan(0);
+      expect(m.run(idle, 1, 1 / 60, () => m.message() === 'Loaded — E-Down fires')).toBe(true);
+      m.run(idle, .5);
+      expect(m.r.xgAim(0)).toMatchObject({ level: 'L3', good: true });
+      m.tap('eDown');
+      m.run(idle, 2);
+      expect(m.ctrl.shots).toBe(1);
+      expect(m.r.live().score.perBag['red-1']).toEqual({ goal: 'red-L3', points: 12 });
+    } finally { m.dispose(); }
+  }, 60000);
 
   it('fires with the claw folded: the arm dips out of the way by itself and the shot scores L3', async () => {
     const m = await xgMatch();

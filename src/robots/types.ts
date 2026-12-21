@@ -194,6 +194,8 @@ export interface RobotPhysicsSpec {
    *  is launched. A real bag lies squashed flat on the tray; the sim bag's rigid plates sit higher or lower from one load
    *  to the next, and on a steep lob that height alone swings the throw by inches. */
   launchSeat?: number;
+  /** Farthest position of the seated bag centre along the tray's local X axis (m). */
+  maxLaunchRadius?: number;
   /** Two motors through a pair of differentials share the 'arm' and 'aux' jobs (XG's PTO): the driver's arm and aux
    *  commands become motor A = arm - aux, B = arm + aux (each limited to full power), and the outputs get
    *  arm = (A + B) / 2, aux = (B - A) / 2. One job alone gets both motors; doing both at once shares them. */
@@ -206,6 +208,8 @@ export interface RobotPhysicsSpec {
    *  bag, that bag is held at the pose it had relative to `holder` when gripped (a stiff spring-damper on its centre,
    *  capped at `maxForce` N, with the reaction on the holder), until the claw opens or it loses the jaws. */
   gripAssist?: { jaws: string[]; holder: 'arm' | string; stiffness: number; damping: number; maxForce: number;
+    /** Restore solid pad contacts once both opening jaws reach this angle. */
+    releaseDeg?: number;
     /** the pose the jaws squeeze a bag into (holder frame: position m, quaternion w x y z); the held pose eases there
      *  from where the bag was caught, as a real bag centres and straightens between closing pads */
     seat?: { pos: number[]; quat: number[] } };

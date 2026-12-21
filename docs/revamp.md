@@ -36,7 +36,7 @@ This list tracks the changes on the local revamp branch. An unchecked box means 
 - [x] Let the camera target newly installed parts.
 - [x] Remember the last build page on this device.
 - [x] Allow switching between partial and completed models for comparison.
-- [x] Keep the XG model, specification and existing launch behavior.
+- [x] Keep the XG visual model and both gate modes.
 - [x] Improve Flop's procedural electronics and wheel detailing.
 
 ## Physics and scoring
@@ -61,6 +61,26 @@ This list tracks the changes on the local revamp branch. An unchecked box means 
 - [x] Use the target bag and exact goal from the referee to recognize a successful drill.
 - [x] Keep the match clock and physics advance synchronized during a render stall.
 - [x] Stop a manual load request while a robot or bag occupies the zone.
+
+## XG pickup, launch and driving
+
+- [x] Stop the arm at its 190° pickup angle so the pads cannot lift the front wheels on flat tiles.
+- [x] Brake the flip before the bag reaches the tray and soften the return to pickup height.
+- [x] Keep the tray solid while the grip spring carries the bag.
+- [x] Wait for both pads to open before restoring contact with the jaws.
+- [x] Track both end flaps through the drop, including a rotated pickup off the centreline.
+- [x] Start the return once the basket catches the bag and both pads are clear.
+- [x] Keep a bag in one claw out of the other robot’s grip and ready indicators.
+- [x] Track possession while the claw carries a bag and clear cached contacts on a Skills reset.
+- [x] Bound the launch lever by the end plate and the length of the bag.
+- [x] Check acceleration, forward and reverse travel, turn rate and a moving descent.
+- [x] Exercise Q pickup through X launch at the edge of the floor goal and check the L3 score.
+- [x] Share a single contact scan across each robot’s mechanism queries per physics tick.
+- [x] Suspend contact solving for queued bags on the driver tables and restore it at placement.
+
+The claw holds the bag with a spring while its pads compress. The three bag segments keep colliding with the tray and field during the flip. When the driver opens the valve, the pads need time to move. Restoring contact while one pad is still inside the fabric can wedge a flap against the basket. The landing check now follows the physical drop. A clean drop allows the return after 0.16 seconds. A bounce or missed catch gets up to 0.35 seconds.
+
+The launch model uses the arm’s angular velocity and the position of the bag along the tray. The end plate sits nine inches from the pivot. The centre of a four-inch bag seated against it can ride at most seven inches from the pivot. A flap rebounding over the plate after the arm stops can no longer add speed to the shot.
 
 ## Driving and match review
 
@@ -152,14 +172,16 @@ Run `npm run test:sound` with the same browser environment to check the Web Audi
 
 | Check | Result |
 | --- | --- |
-| Regression suite | 374 of 375 passed in the combined run. One practice check took 20.48 seconds against a 20-second timeout under concurrent load. All nine practice tests passed on rerun, with that check at 9.13 seconds. |
+| Regression suite | All 385 checks in 39 files passed, followed by the three isolated performance checks. After the release adjustments, all 42 existing XG checks and two new floor-goal pickup checks passed in focused runs. |
+| XG drive | Lowering the claw had cut straight-line speed to 0.53 m/s. On level tiles it now averages 1.13 m/s in the first second after reaching pickup height. Manual lowering took 0.48 seconds and the preset took 0.58 seconds with a loaded basket. |
+| XG drop | Verified the rendered pickup in Chrome. In MuJoCo, straight and rotated pickups beside the raised floor trim each scored 12 on red L3. |
 | XG controls | A quick press between two frames produced one release and one sound. Tests covered a folded claw, early fire during loading, holding the trigger, a tap during rewind and L4 shots at both posts. |
 | Sound | The browser output meter detected motor and launch audio, silence on pause and mute, and clean replay exit and retry. |
 | Retry timing | On this Mac in Chrome, Retry to a new countdown took 401 ms for RoboHive on Nice and 221 ms for XG on Low. Model reconstruction alone took 5–10 ms for a cached RoboHive. |
-| Isolated simulation throughput | All three checks passed. RoboHive with field and 20 bags ran at 3.2× real time on the development Mac. Rendering is separate. |
+| Isolated simulation throughput | All three checks passed. RoboHive with field and 20 bags ran at 3.1× real time on the development Mac. Rendering is separate. |
 | Physical scoring | Manual and automatic rear launches held L3. Both floor-start and preloaded yellow bags settled on L4. |
 | Timed local teamwork | XG scored 12 and RoboHive scored 16 from the test starts. The referee awarded 28 after the full minute. |
-| Native app | Built and verified the local signature. The Max test completed 60 seconds with hardware lighting and 579 Metal visibility updates. WebKit reported a hidden window, so the verification harness delivered pending animation callbacks on a timer. This fallback runs only with `--verify-match`. |
+| Native app | Verified the local signature and a complete 60-second match on Max. The final run used hardware lighting, recorded 527 Metal visibility updates and completed without fallback animation callbacks. |
 | Browser | Checked practice, step navigation, replay, two local players, team setup, Skills, autonomous scoring, saved plans and history export. |
 | Lightweight edition | Checked the complete roster, workshop and L4 drill without bundling the full CAD or intro movie. |
 

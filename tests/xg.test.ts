@@ -2,10 +2,11 @@
 // into the catapult, the winch + bands shot to each gate stop, and the differential PTO sharing.
 import { describe, it, expect, beforeAll } from 'vitest';
 import loadMujoco from '@mujoco/mujoco';
-import { IN } from '../src/types';
+import { HELD_BAG_BIT, IN } from '../src/types';
 import { fieldMjcf } from '../src/game/field';
+import { presetCommand } from '../src/modes/assist';
 import { worldXml, TIMESTEP, type BagSpawn } from '../src/physics/sim';
-import { robotXml, robotActuatorsXml } from '../src/physics/robotMjcf';
+import { robotXml, robotActuatorsXml, robotCollisionBits } from '../src/physics/robotMjcf';
 import { RobotController } from '../src/physics/robotControl';
 import { XG_PHYSICS, XG_PRELOAD, XG_ARM_SWEEP, XG_CATA } from '../src/robots/xgSpec';
 import type { RobotCommand } from '../src/robots/types';
@@ -111,6 +112,48 @@ describe('XG Bot', () => {
     w.dispose();
   });
 
+  it.each([1, -1])('keeps moving as the claw descends with a loaded basket (drive %i)', dir => {
+    const x = -.76 * dir;
+    const [px, y, z] = XG_PRELOAD.pos;
+    const w = world({ x, y: 0, yawDeg: 0 }, [{ id: 'p', color: 'yellow', x: x + px, y, z, yawDeg: 0 }]);
+    try {
+      w.step(cmd(), .8);
+      w.step(cmd(dir, dir), .5);
+      const dof = w.m.jnt_dofadr[w.m.body_jntadr[w.rc.bodies.chassis]];
+      const initial = dir * w.d.qvel[dof];
+      let slowest = initial;
+      w.step(cmd(dir, dir, -1), .6, () => { slowest = Math.min(slowest, dir * w.d.qvel[dof]); });
+      expect(w.deg('arm')).toBeLessThan(-XG_ARM_SWEEP + 2);
+      expect(initial).toBeGreaterThan(1);
+      expect(slowest).toBeGreaterThan(initial * .85);
+      expect(dir * w.d.qvel[dof]).toBeGreaterThan(initial * .95);
+      expect(w.rc.loadedSlingshot).toBe(true);
+    } finally { w.dispose(); }
+  });
+
+  it.each([false, true])('keeps drive and steering with the claw down (lower button held = %s)', held => {
+    const w = world({ x: -.6, y: 0, yawDeg: 0 });
+    try {
+      const arm = held ? -1 : 0;
+      w.step(cmd(0, 0, -1), 1.2);
+      w.step(cmd(0, 0, arm), .3);
+      expect(w.deg('arm')).toBeLessThan(-XG_ARM_SWEEP + 2);
+      for (const dir of [1, -1]) {
+        w.step(cmd(dir, dir, arm), .3);
+        const start = w.pos()[0];
+        w.step(cmd(dir, dir, arm), .45);
+        expect(dir * (w.pos()[0] - start) / .45).toBeGreaterThan(1);
+        w.step(cmd(0, 0, arm), .3);
+      }
+      const turn = SPEC.steeringScale!;
+      w.step(cmd(-turn, turn, arm), .25);
+      const yaw = w.yaw();
+      w.step(cmd(-turn, turn, arm), .4);
+      const delta = (w.yaw() - yaw) / DEG;
+      expect(Math.abs(Math.atan2(Math.sin(delta), Math.cos(delta))) * DEG / .4).toBeGreaterThan(160);
+    } finally { w.dispose(); }
+  });
+
   it('flips the claw arm down to the floor and back up to the drop pose in under a second each way', () => {
     const w = world({ x: 0, y: 0, yawDeg: 0 });
     w.step(cmd(), 0.3);
@@ -142,7 +185,12 @@ describe('XG Bot', () => {
     const carried = w.rc.gripping ? ['held'] : w.touches('b');
     const bag = w.id('BODY', 'bag:b');
     const high = w.local(bag);
+    expect(w.rc.grippedRoot).toBe(bag);
+    expect(w.rc.loadedSlingshot).toBe(false);
+    const types = () => [0, 1, 2].map(i => w.m.geom_contype[w.id('GEOM', 'bag:b:' + i)]);
+    expect(types()).toEqual(Array(3).fill(robotCollisionBits().contype | HELD_BAG_BIT));
     w.step(cmd(0, 0, 0, -1), 0.6);                 // open over the basket
+    expect(types()).toEqual([1, 1, 1]);
     w.step(cmd(0, 0, -1), 1.2);                    // back down, out of the way
     w.step(cmd(), 0.8);
     const tray = w.touches('b');
@@ -154,6 +202,48 @@ describe('XG Bot', () => {
     expect(tray).toContain('cata');
     expect(w.rc.loadedSlingshot).toBe(true);
     w.dispose();
+  });
+
+  // A trapped end flap still reports "loaded". Measure the lowest corner of
+  // each segment relative to the moving sheet throughout the Q handoff.
+  it.each([[60, 0, 0], [144, 90, 0.8]])('keeps both flaps above the catapult sheet at %i FPS (yaw %i, offset %f)', (fps, yawDeg, offset) => {
+    const w = world({ x: 0, y: 0, yawDeg: 0 }, [{ ...clawBag(15), yawDeg, y: offset * IN }]);
+    try {
+      const floor = w.id('GEOM', `${P}:cata:2`);
+      const pieces = ['0', '1', '2'].map(k => w.id('GEOM', 'bag:b:' + k));
+      const clearance = () => {
+        const R = w.d.geom_xmat, p = w.d.geom_xpos, size = w.m.geom_size;
+        const n = 9 * floor + 2; // local Z axis, the sheet's top normal
+        const dot = (v: ArrayLike<number>, i: number, stride = 1) =>
+          R[n] * v[i] + R[n + 3] * v[i + stride] + R[n + 6] * v[i + 2 * stride];
+        const top = dot(p, 3 * floor) + size[3 * floor + 2];
+        return Math.min(...pieces.map(g => {
+          let bottom = dot(p, 3 * g);
+          for (let j = 0; j < 3; j++) bottom -= size[3 * g + j] * Math.abs(dot(R, 9 * g + j, 3));
+          return (bottom - top) / IN;
+        }));
+      };
+      w.step(cmd(0, 0, -1), 1.2);
+      w.step(cmd(.25, .25), .6);
+      w.step(cmd(), .3);
+      w.step(cmd(0, 0, 0, 1), .35);
+      expect(w.rc.gripping).toBe(true);
+      let worst = Infinity, elapsed = 0;
+      const inspect = () => { if (w.deg('arm') > -20) worst = Math.min(worst, clearance()); };
+      // The preset switches to opening on the frame after crossing -5°.
+      for (let frame = 1; frame <= fps * 2; frame++) {
+        const drop = w.deg('arm') > -5;
+        const ticks = Math.floor(frame / fps / TIMESTEP + 1e-9);
+        w.step(cmd(0, 0, presetCommand(0, w.rc.armAngle, SPEC.arm) ?? 0), (ticks - elapsed) * TIMESTEP, inspect);
+        elapsed = ticks;
+        if (drop) break;
+      }
+      w.step(cmd(0, 0, 0, -1), .35, inspect);
+      w.step(cmd(0, 0, -1), 1.2);
+      expect(w.rc.loadedSlingshot).toBe(true);
+      expect(worst).toBeGreaterThan(-.17);
+      expect(clearance()).toBeGreaterThan(-.03);
+    } finally { w.dispose(); }
   });
 
   // driving the open claw onto a floor bag, the way a driver picks up: several bag angles and off-centre spots
@@ -215,5 +305,19 @@ describe('XG Bot', () => {
     expect(w.touches('p')).toContain('cata');
     expect(w.rc.loadedSlingshot).toBe(true);
     w.dispose();
+  });
+
+  it('a bag in a teammate’s grip can touch this tray without making it ready', () => {
+    const [x, y, z] = XG_PRELOAD.pos;
+    const w = world({ x: 0, y: 0, yawDeg: 0 }, [{ id: 'p', color: 'yellow', x, y, z, yawDeg: 0 }]);
+    try {
+      for (let g = 0; g < w.m.ngeom; g++) {
+        const name = mj.mj_id2name(w.m, mj.mjtObj.mjOBJ_GEOM.value, g);
+        if (name?.startsWith('bag:p:')) w.m.geom_contype[g] = robotCollisionBits(1).contype | HELD_BAG_BIT;
+      }
+      w.step(cmd(), 1);
+      expect(w.touches('p')).toContain('cata');
+      expect(w.rc.loadedSlingshot).toBe(false);
+    } finally { w.dispose(); }
   });
 });

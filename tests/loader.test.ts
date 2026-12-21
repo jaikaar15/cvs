@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { Sim, worldXml, type BagSpawn } from '../src/physics/sim';
 import { fieldMjcf, LOAD_ZONES, GOALS } from '../src/game/field';
-import { AutoLoader, loadTablesMjcf, parkedSpawns } from '../src/game/loader';
+import { AutoLoader, LOAD_TABLES, loadTablesMjcf, parkedSpawns } from '../src/game/loader';
+import { BAG } from '../src/physics/bag';
 import { LiveReferee } from '../src/game/live';
 import { scoreBags } from '../src/game/referee';
 import { IN, type BagColor } from '../src/types';
@@ -39,6 +40,44 @@ describe('auto-loader (SG7)', () => {
     expect(s.loader.loadsLeft('red')).toBe(8);
     for (const b of s.red) expect(inZone(s.sim, b.id, 'red')).toBe(false);
   }, 30000);
+
+  it('keeps both tables still without contact constraints, then restores all segments on direct placement', async () => {
+    const { sim, loader, run } = await setup('manual');
+    const { data, model } = sim;
+    try {
+      run(3);
+      expect(data.ncon).toBe(0);
+      for (const [i, spawn] of sim.bags.entries()) {
+        const table = LOAD_TABLES[spawn.x > 0 ? 'red' : 'blue'];
+        for (const b of sim.bagBodyIds[i]) expect(data.xpos[b * 3 + 2]).toBeCloseTo(table.z + BAG.thick / 2, 8);
+      }
+      expect(Math.max(...Array.from(data.qvel as Float64Array, Math.abs))).toBeLessThan(1e-8);
+      loader.place('load-red-1', { x: 0, y: .3, z: .2, yawDeg: 0 });
+      for (const b of sim.bagBodyIds[0]) {
+        expect(data.xfrc_applied[6 * b + 2]).toBe(0);
+        for (let g = model.body_geomadr[b]; g < model.body_geomadr[b] + model.body_geomnum[b]; g++) {
+          expect(model.geom_contype[g]).toBe(1);
+          expect(model.geom_conaffinity[g]).toBe(1);
+        }
+      }
+      run(.5);
+      expect(data.ncon).toBeGreaterThan(0);
+      expect(data.xpos[3 * sim.bagBodyIds[0][0] + 2]).toBeCloseTo(BAG.thick / 2, 3);
+    } finally { sim.dispose(); }
+  });
+
+  it('does not suspend on-field practice bags when they rejoin the queue', async () => {
+    const { sim, loader, run } = await setup('manual');
+    try {
+      expect(loader.request('red')).toBe(true);
+      run(.2);
+      loader.place('load-red-1', { x: 0, y: .3, z: .2, yawDeg: 0 });
+      loader.enqueue('red', 'load-red-1');
+      run(.5);
+      expect(loader.loadsLeft('red')).toBe(8);
+      expect(sim.data.xpos[3 * sim.bagBodyIds[0][0] + 2]).toBeCloseTo(BAG.thick / 2, 3);
+    } finally { sim.dispose(); }
+  });
 
   it('realistic: waits ~1.2 s, then loads one bag per zone; never a second while one is there', async () => {
     const s = await setup('realistic');

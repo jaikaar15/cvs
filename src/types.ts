@@ -6,6 +6,8 @@ export const IN = 0.0254;
 /** Collision bit for low field trim (the Load Zone / Floor Goal border beams): it touches bags and robot wheels only;
  *  the rest of a robot passes over it (src/physics/robotMjcf.ts). Field and bag geoms use bit 1, robots bits 1..7. */
 export const FIELD_TRIM_BIT = 1 << 8;
+/** A claw carrying a bag can touch its own receiving tray without fighting the grip spring. */
+export const HELD_BAG_BIT = 1 << 9;
 export const FIELD = { length: 96 * IN, width: 72 * IN, tile: 12 * IN };
 
 export type BagColor = 'red' | 'blue' | 'yellow';
