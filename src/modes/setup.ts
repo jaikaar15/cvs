@@ -68,6 +68,8 @@ export function defaultSetup(mode: ModeId): MatchSetup {
 
 /** Live state the runner publishes every frame for the HUD. */
 export interface RobotLiveState {
+  /** Physical releases. Older LAN hosts omit this counter. */
+  shots?: number;
   armAngleRad?: number;
   armRangeRad?: [number, number];
   intake: number;

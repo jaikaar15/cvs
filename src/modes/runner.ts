@@ -112,8 +112,9 @@ export class MatchRunner {
   private xgGate: (1 | -1)[] = [];
   private xgFDown: boolean[] = [];
   private xgLUp: boolean[] = [];
-  /** XG: sim time a fire was asked for with the claw folded (0 = none) */
-  private xgFirePending: number[] = [];
+  /** A trigger edge owns one release, until a physics step actually advances the ratchet. */
+  private xgFirePending = new Map<number, { at: number; shots: number; loading: boolean }>();
+  private xgTrigger: boolean[] = [];
   /** XG: shot count when the driver last set the gate by hand (auto gate stays off until the next shot) */
   private xgGateManual: (number | undefined)[] = [];
   private pendingManualFire = new Set<number>();
@@ -229,7 +230,8 @@ export class MatchRunner {
     this.xgGate = [];
     this.xgFDown = [];
     this.xgLUp = [];
-    this.xgFirePending = [];
+    this.xgFirePending.clear();
+    this.xgTrigger = [];
     this.xgGateManual = [];
     const drill = autonomous === 'pickup' ? 'stm' : practiceDrill(setup);
     if (drill) setup = { ...setup, loader: 'manual' };
@@ -392,13 +394,14 @@ export class MatchRunner {
         const a = presetCommand(target, r.ctrl.armAngle, r.spec.arm);
         if (a === null) this.armTargets[i] = null; else cmd = { ...cmd, arm: a };
       }
-      // A manual tap requests one shot. Wait for a flexible bag entering the tray;
-      // STM owns its moving release and settles the load during its reverse approach.
-      if (!running || this.stm.has(i) || (cmd.aux ?? 0) > .05 || !r.ctrl.loadedSlingshot) this.pendingManualFire.delete(i);
-      if (running && !this.stm.has(i) && (cmd.aux ?? 0) < -.05 && r.ctrl.loadedSlingshot && !r.ctrl.readySlingshot) this.pendingManualFire.add(i);
-      if (this.pendingManualFire.has(i)) {
-        cmd = { ...cmd, aux: r.ctrl.readySlingshot ? -1 : 0 };
-        if (r.ctrl.readySlingshot) this.pendingManualFire.delete(i);
+      if (r.slot.robot === 'robohive') {
+        // The flexible bag must settle on the sliding tray. XG uses a separate hinged ratchet.
+        if (!running || this.stm.has(i) || (cmd.aux ?? 0) > .05 || !r.ctrl.loadedSlingshot) this.pendingManualFire.delete(i);
+        if (running && !this.stm.has(i) && (cmd.aux ?? 0) < -.05 && r.ctrl.loadedSlingshot && !r.ctrl.readySlingshot) this.pendingManualFire.add(i);
+        if (this.pendingManualFire.has(i)) {
+          cmd = { ...cmd, aux: r.ctrl.readySlingshot ? -1 : 0 };
+          if (r.ctrl.readySlingshot) this.pendingManualFire.delete(i);
+        }
       }
       r.ctrl.autoIntake = running; // always-on intakes (RoboHive's conveyor) only run during the match
       r.ctrl.setCommand(cmd);
@@ -411,6 +414,12 @@ export class MatchRunner {
     } else if (running) {
       dt = Math.min(dt, this.timeRemaining);
       this.sim.advance(dt);
+      for (const [i, request] of this.xgFirePending) {
+        if (this.robots[i].ctrl.shots > request.shots) {
+          this.xgFirePending.delete(i);
+          this.stmMessage(i, 'Fired · automatic rewind');
+        }
+      }
       this.elapsed += dt;
       if (this.practice) this.recycleLoads(dt);
       for (const id of this.loader.update(dt)) this.parked.delete(id);
@@ -625,7 +634,18 @@ export class MatchRunner {
       }
     }
     let cmd: RobotCommand = { ...manual, aux2: this.xgGate[i] ?? -1 };
-    if (!input) { this.xgRun.delete(i); return cmd; }
+    if (!input) {
+      this.xgRun.delete(i);
+      this.xgFirePending.delete(i);
+      this.xgTrigger[i] = false;
+      return cmd;
+    }
+    // XG's ratchet releases on a tap. Holding X must not keep the spring
+    // released or continually reset its post-shot auto-wind delay.
+    const trigger = (manual.aux ?? 0) <= -.05;
+    const fire = trigger && !this.xgTrigger[i];
+    this.xgTrigger[i] = trigger;
+    if (trigger) cmd.aux = 0;
     // one button: L-Up (claw close) runs the whole grab -> flip -> drop -> lower sequence, like F-Up
     const closeTap = !!input.lUp && !this.xgLUp[i];
     this.xgLUp[i] = !!input.lUp;
@@ -633,9 +653,10 @@ export class MatchRunner {
     const armDeg = ctrl.armAngle * 180 / Math.PI;
     let run = this.xgRun.get(i);
     // L-Up held after starting the sequence is part of it; L-Down (open), arm or winch input takes over
-    const manualMech = Math.abs(manual.arm) >= 0.05 || manual.intake <= -0.05 || Math.abs(manual.aux ?? 0) >= 0.05;
+    const manualMech = Math.abs(manual.arm) >= .05 || manual.intake <= -.05 || (manual.aux ?? 0) >= .05;
     if (run && (tapped || manualMech || now - run.started > 6)) {
       this.xgRun.delete(i);
+      this.xgFirePending.delete(i);
       this.armTargets[i] = null;
       this.stmMessage(i, now - run.started > 6 ? 'Timed out — check the bag' : 'Cancelled — manual control');
       run = undefined;
@@ -645,23 +666,39 @@ export class MatchRunner {
       run = { phase: 'grip', at: now, started: now };
       this.xgRun.set(i, run);
     }
+    if (fire && !this.xgFirePending.has(i)) {
+      this.xgFirePending.set(i, { at: now, shots: ctrl.shots, loading: !!run });
+    }
     if (run) cmd = this.xgStep(i, run, cmd, armDeg);
-    if ((cmd.aux ?? 0) <= -0.05 && armDeg > XG_FIRE_CLEAR_DEG && !this.xgFirePending[i]) {
-      this.xgFirePending[i] = now;
-      this.armTargets[i] = XG_FIRE_DIP_DEG * Math.PI / 180;
-      this.stmMessage(i, 'Clearing the claw…');
+    const pending = this.xgFirePending.get(i);
+    if (!pending) return cmd;
+
+    // Let the load macro finish its grip and drop instead of cancelling it
+    // and firing an empty basket when the driver taps early.
+    if (run && this.xgRun.has(i)) return cmd;
+    if (pending.loading && !ctrl.loadedSlingshot) {
+      this.xgFirePending.delete(i);
+      this.stmMessage(i, 'Shot cancelled · no bag in the catapult');
+      return cmd;
     }
-    const pending = this.xgFirePending[i];
-    if (pending) {
-      if (Math.abs(manual.arm) >= 0.05 || now - pending > 1.5) {
-        this.xgFirePending[i] = 0;                       // the driver moved the arm, or it never cleared
-      } else if (armDeg <= XG_FIRE_CLEAR_DEG && ['ready', 'settling', 'empty'].includes(ctrl.slingshotState)) {
-        this.xgFirePending[i] = 0;
-        this.stmMessage(i, 'Fired');
-        return { ...cmd, aux: -1 };
-      } else return { ...cmd, aux: 0 };
+    if (manual.arm > .05 || (manual.aux ?? 0) > .05 || now - pending.at > (pending.loading ? 6 : 2.5)) {
+      this.xgFirePending.delete(i);
+      this.stmMessage(i, 'Shot cancelled · check claw and winch');
+      return cmd;
     }
-    return cmd;
+    if (armDeg > XG_FIRE_CLEAR_DEG) {
+      // Preserve an existing floor preset while the claw is already descending.
+      if ((this.armTargets[i] ?? 0) > XG_FIRE_CLEAR_DEG * Math.PI / 180) {
+        this.armTargets[i] = XG_FIRE_DIP_DEG * Math.PI / 180;
+      }
+      this.stmMessage(i, 'Shot queued · clearing the claw');
+      return cmd;
+    }
+    if (!ctrl.winchWound) {
+      this.stmMessage(i, 'Shot queued · rewinding');
+      return cmd;
+    }
+    return { ...cmd, aux: -1 };
   }
 
   private xgStep(i: number, run: { phase: 'grip' | 'wind' | 'flip' | 'drop' | 'return'; at: number; started: number }, cmd: RobotCommand, armDeg: number): RobotCommand {
@@ -748,7 +785,7 @@ export class MatchRunner {
     return true;
   }
 
-  requestLoad(team: Team) { return (!this.execution || this.codingSkills) && this.phase === 'running' && this.loader.request(team); }
+  requestLoad(team: Team) { return (!this.execution || this.codingSkills) && this.phase === 'running' && !this.paused && !this.resumeIn && this.loader.request(team); }
 
   private beginSettling() { this.phase = 'settling'; this.settle = 0; }
 
@@ -922,10 +959,11 @@ export class MatchRunner {
       held: this.robots.map((_, i) => !!this.heldFlags[i]),
       training: this.trainingReadout(),
       mechanisms: this.robots.map((r, i) => ({
+        shots: r.ctrl.shots,
         armAngleRad: r.spec.arm ? r.ctrl.armAngle : undefined,
         armRangeRad: r.spec.arm ? [r.spec.arm.range[0] * Math.PI / 180, r.spec.arm.range[1] * Math.PI / 180] : undefined,
         intake: this.phase === 'running' ? r.ctrl.intakeCommand : 0,
-        slingshot: this.pendingManualFire.has(i) ? 'queued' : r.ctrl.slingshotState,
+        slingshot: this.pendingManualFire.has(i) || this.xgFirePending.has(i) ? 'queued' : r.ctrl.slingshotState,
       })),
       stm: this.robots.map((_, i) => {
         const message = this.stmFeedback.get(i);

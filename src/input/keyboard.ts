@@ -81,6 +81,7 @@ function isTextTarget(t: EventTarget | null): boolean {
 
 export class KeyboardDriver {
   private down = new Set<string>();
+  private taps = new Set<string>();
   private codes: Set<string>;
   private target: Window | null = null;
 
@@ -91,13 +92,14 @@ export class KeyboardDriver {
   private onKeyDown = (e: KeyboardEvent) => {
     if (isTextTarget(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
     if (!this.codes.has(e.code)) return;
+    if (!e.repeat && !this.down.has(e.code)) this.taps.add(e.code);
     this.down.add(e.code);
     e.preventDefault();
   };
   private onKeyUp = (e: KeyboardEvent) => {
     this.down.delete(e.code);
   };
-  private onBlur = () => this.down.clear();
+  private onBlur = () => this.clear();
 
   attach(target: Window = window): void {
     if (this.target) return;
@@ -113,19 +115,35 @@ export class KeyboardDriver {
     this.target.removeEventListener('keyup', this.onKeyUp);
     this.target.removeEventListener('blur', this.onBlur);
     this.target = null;
-    this.down.clear();
+    this.clear();
   }
 
   /** Swap in new key maps (e.g. after rebinding in Settings). */
   setMaps(maps: KeyMap[]): void {
     this.maps = maps;
     this.codes = allMappedCodes(maps);
-    this.down.clear();
+    this.clear();
   }
+
+  clear() {
+    this.down.clear();
+    this.taps.clear();
+  }
+
+  /** Retain a short mechanism tap through the next poll of both players.
+   * Steering axes always reflect the current state, never a delayed pulse. */
+  finishPoll() { this.taps.clear(); }
 
   read(player: number): DriverInput {
     const m = this.maps[player];
-    return m ? mapKeys(this.down, m) : emptyInput();
+    if (!m) return emptyInput();
+    const input = mapKeys(this.down, m);
+    if (this.taps.size) {
+      for (const k of BUTTON_KEYS) {
+        if (m.buttons[k]?.some(code => this.taps.has(code))) input[k] = true;
+      }
+    }
+    return input;
   }
 }
 

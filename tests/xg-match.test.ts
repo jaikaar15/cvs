@@ -134,6 +134,61 @@ describe('XG Bot in a match', () => {
     } finally { m.dispose(); }
   }, 30000);
 
+  it('one press fires through the folded-arm guard and rewinds even while the key stays down', async () => {
+    const m = await xgMatch();
+    try {
+      m.run(idle, 3.2, .02, () => m.r.phase === 'running');
+      const fire = { ...idle, eDown: true };
+      m.run(fire, .02, .02);
+      expect(m.ctrl.shots).toBe(0);
+      expect(m.r.live().mechanisms?.[0].slingshot).toBe('queued');
+      expect(m.run(fire, .5, .02, () => m.ctrl.shots === 1)).toBe(true);
+      expect(m.armDeg()).toBeLessThan(-15);
+      m.run(fire, 2.5, .02);
+      expect(m.ctrl.shots).toBe(1);
+      expect(m.ctrl.slingshotState).toBe('empty');
+      m.run(idle, .02, .02);
+      // One key press can end before the next 2 ms physics step.
+      m.r.frame(.0005, [fire]);
+      m.r.frame(.002, [idle]);
+      expect(m.ctrl.shots).toBe(2);
+
+      // A short wind assist must not disable the automatic recoil cycle.
+      // A fresh trigger edge waits for full tension, never a partial shot.
+      m.run(idle, .42, .02);
+      m.run({ ...idle, eUp: true }, .06, .02);
+      m.run(idle, .02, .02);
+      expect(m.ctrl.slingshotState).toBe('winding');
+      m.tap('eDown', .02);
+      expect(m.ctrl.shots).toBe(2);
+      expect(m.r.live().mechanisms?.[0].slingshot).toBe('queued');
+      expect(m.run(idle, 2.5, .02, () => m.ctrl.shots === 3)).toBe(true);
+    } finally { m.dispose(); }
+  }, 30000);
+
+  it('keeps a single fire tap during the load macro until the bag drops and the claw clears', async () => {
+    const m = await xgMatch();
+    try {
+      m.place(-6, -20, 0, false);
+      m.run(idle, 3.2, 1 / 60, () => m.r.phase === 'running');
+      m.r.setArmPreset(0, 'L1');
+      m.run(idle, 1.5);
+      m.r.loader.place('red-1', { x: (-6 + 12.7) * IN, y: -20 * IN, z: .015, yawDeg: 0 });
+      m.run(idle, .4);
+      m.tap('lUp');
+      expect(m.run(idle, 3, 1 / 60, () => m.message() === 'Flipping into the catapult')).toBe(true);
+      m.tap('eDown');
+      expect(m.ctrl.shots).toBe(0);
+      expect(m.r.live().mechanisms?.[0].slingshot).toBe('queued');
+      expect(m.run(idle, 3, 1 / 60, () => m.ctrl.shots === 1)).toBe(true);
+      expect(m.armDeg()).toBeLessThan(-15);
+      expect(m.message()).toMatch(/Fired/);
+      m.run(idle, 2.5);
+      expect(m.ctrl.shots).toBe(1);
+      expect(m.ctrl.slingshotState).toBe('empty');
+    } finally { m.dispose(); }
+  }, 30000);
+
   it('F-Down overrides the auto gate until the next shot', async () => {
     const m = await xgMatch();
     try {

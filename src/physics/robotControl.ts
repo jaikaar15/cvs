@@ -147,8 +147,14 @@ export class RobotController {
   private trayStableFor = 0;
   private trayReady = false;
   private traySample = 0;
-  /** Bag has settled relative to the wound carriage; first contact alone is not a safe shot. */
-  get readySlingshot() { return this.trayReady && this.loadedSlingshot; }
+  /** XG's hinged ratchet is ready once the winch and basket reach the cocked stop.
+   * The sliding tray also needs the bag to settle relative to the carriage. */
+  get winchWound(): boolean {
+    const w = this.winches[0];
+    return !!w && this.data.qpos[w.qadr] >= w.hi - w.tol && (!w.hinge || w.stop >= w.hi - 1e-3);
+  }
+
+  get readySlingshot() { return (this.winches[0]?.hinge || this.trayReady) && this.loadedSlingshot; }
 
   private sampleTray(w: Winch) {
     this.traySample += this.dt;
@@ -169,7 +175,7 @@ export class RobotController {
   }
   get loadedSlingshot(): boolean {
     const winch = this.winches[0];
-    return !!winch && this.data.qpos[winch.qadr] >= winch.hi - winch.tol && this.trayHasBag(winch.body);
+    return this.winchWound && this.trayHasBag(winch.body);
   }
   /** a bag rests on the tray; a resting bag's contacts can blink out for a step or two, so this holds 0.2 s */
   private trayTouchAt = -1;
@@ -183,8 +189,7 @@ export class RobotController {
   get slingshotState(): 'ready' | 'settling' | 'winding' | 'released' | 'empty' | 'unavailable' {
     const w = this.winches[0];
     if (!w) return 'unavailable';
-    const wound = this.data.qpos[w.qadr] >= w.hi - w.tol;
-    if (wound) return this.trayHasBag(w.body) ? (this.trayReady ? 'ready' : 'settling') : 'empty';
+    if (this.winchWound) return this.trayHasBag(w.body) ? (w.hinge || this.trayReady ? 'ready' : 'settling') : 'empty';
     const manual = this.value(w.channel);
     const winding = manual >= WINCH.deadband || (this.autoIntake && (this.autoLoad || this.rearm)
       && this.releaseDwell === 0 && Math.abs(manual) < WINCH.deadband);
@@ -483,11 +488,13 @@ export class RobotController {
         ? dwell
         : Math.max(0, this.releaseDwell - this.dt);
       for (const w of this.winches) {
-        this.sampleTray(w);
+        if (!w.hinge) this.sampleTray(w);
         if (w.emptyDamping && this.bagsOnBody(w.body).size === 0) this.data.qfrc_applied[w.dof] -= w.emptyDamping * this.data.qvel[w.dof];
         const manual = this.value(w.channel);
         const q = this.data.qpos[w.qadr];
-        if (manual >= WINCH.deadband || (q >= w.hi - w.tol && w.stop >= w.hi - 1e-3)) this.rearm = false; // the driver took over, or wound back
+        // XG keeps winding after a brief manual assist. Stopping partway
+        // would leave its ratchet stuck between released and cocked.
+        if ((!w.hinge && manual >= WINCH.deadband) || (q >= w.hi - w.tol && w.stop >= w.hi - 1e-3)) this.rearm = false;
         const auto = this.autoIntake && (this.autoLoad || this.rearm) && this.releaseDwell === 0 && Math.abs(manual) < WINCH.deadband;
         const v = auto ? 1 : manual;
         if (this.spec.cleanLaunch && w.hinge) this.launchStep(w, q);

@@ -145,11 +145,19 @@ export function openSettings(opts: SettingsOptions = {}): void {
   // ---------- General ----------
   function general(): HTMLElement[] {
     const s = getSettings();
+    const volume = (key: 'masterVolume' | 'robotVolume' | 'fieldVolume', name: string) =>
+      slider(name, 0, 100, 1, s[key], v => v + '%', v => write({ [key]: v }), !s.sound);
+    const preview = (cue: 'fire' | 'score', text: string) => h('button', {
+      class: 'cvs-btn cvs-btn-sm', type: 'button', text, disabled: !s.sound, onclick: () => playCue(cue),
+    });
     return [
       section('Sound',
         h('div', { class: 'cvs-switches' },
-          toggle('sound', 'Sound effects', 'Drive motors, mechanisms, bags, crowd and field signals. M mutes during a match.'),
-          toggle('endgameCue', 'Endgame cue', 'Three percussion hits at 0:15 left.'))),
+          toggle('sound', 'Sound effects', 'Press M during a match to switch sound on or off.', () => render('sound')),
+          toggle('endgameCue', 'Endgame cue', 'Three taps at 15 seconds left.')),
+        h('div', { class: 'cvs-mixer' },
+          volume('masterVolume', 'Overall volume'), volume('robotVolume', 'Robot volume'), volume('fieldVolume', 'Field volume')),
+        h('div', { class: 'cvs-audition' }, preview('fire', 'Test launch'), preview('score', 'Test score'))),
       section('Match',
         h('div', { class: 'cvs-switches' },
           toggle('resumeCountdown', 'Resume countdown', '3-2-1 before play continues after a pause.'),

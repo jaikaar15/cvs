@@ -117,10 +117,21 @@ export class CameraRig {
     return this.mode;
   }
 
-  update(dt: number, robot: Target | null, team: Team) {
+  update(dt: number, robot: Target | null, team: Team, seek = false) {
     if (this.aspect !== this.camera.aspect) this.fit();
-    if (this.mode === 'overview') { this.controls.update(dt); return; }
+    if (this.mode === 'overview') {
+      // OrbitControls applies damping per update, even on high-refresh displays.
+      // Keep manual inspection available while the replay clock is stopped.
+      const damping = this.controls.dampingFactor;
+      if (dt > 0 && this.controls.enableDamping) this.controls.dampingFactor = 1 - (1 - damping) ** (dt * 60);
+      this.controls.update(dt);
+      this.controls.dampingFactor = damping;
+      return;
+    }
     if (this.mode === 'top') return;
+    // A seek, reset, or long stall invalidates the previous follow target.
+    // With dt=0 an ordinary pause keeps the composition exactly still.
+    if (seek || dt > .25) this.snap = true;
     const { camera, point, forward, focus } = this;
     if (this.mode === 'driver') {
       // Drivers stand at a fixed eye height. Let their gaze follow the robot.
@@ -134,14 +145,19 @@ export class CameraRig {
         const height = robot.robot === 'flop' ? .19 : robot.robot === 'xg' ? .43 : .415;
         const offset = robot.robot === 'flop' ? -.055 : .106;
         forward.set(Math.cos(robot.yaw), Math.sin(robot.yaw), 0);
-        camera.position.copy(robot.pos).addScaledVector(forward, offset).addScaledVector(Z, height);
+        // Isolate small wheel/contact vibrations without adding yaw or input lag.
+        focus.z += (robot.pos.z - focus.z) * (this.snap ? 1 : 1 - Math.exp(-dt * 22));
+        camera.position.set(robot.pos.x, robot.pos.y, focus.z + height).addScaledVector(forward, offset);
         camera.lookAt(point.copy(camera.position).add(forward).addScaledVector(Z, -.51));
       } else {
         // Interpolate the heading on the circle. Blending Cartesian eye
         // positions would pull the camera through the chassis on fast turns.
         const snap = this.snap || focus.distanceToSquared(robot.pos) > .36;
         const turn = robot.yaw - this.heading;
-        this.heading += Math.atan2(Math.sin(turn), Math.cos(turn)) * (snap ? 1 : 1 - Math.exp(-dt * 9));
+        const delta = Math.atan2(Math.sin(turn), Math.cos(turn));
+        // Catch up faster through rapid spins, with gentle damping near centre.
+        const response = 9 + 13 * Math.abs(delta);
+        this.heading = snap ? robot.yaw : this.heading + delta * (1 - Math.exp(-dt * response));
         focus.lerp(robot.pos, snap ? 1 : 1 - Math.exp(-dt * 14));
         forward.set(Math.cos(this.heading), Math.sin(this.heading), 0);
         const angle = deg(THREE.MathUtils.clamp(this.angleDeg, 10, 80));

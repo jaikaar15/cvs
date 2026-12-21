@@ -2,6 +2,7 @@
 // tables that hold the match loads.
 import * as THREE from 'three';
 import { BagMesh } from './bagMesh';
+import { modelDetail } from './partLibrary';
 import { LOAD_TABLES } from '../game/loader';
 import { robotEntry } from '../robots/registry';
 import type { RobotVisual } from '../robots/flopVisual';
@@ -13,6 +14,20 @@ import { TIERS } from '../game/field';
 import { getSettings } from '../settings';
 
 const ONE = new THREE.Vector3(1, 1, 1);
+
+// Keep detached rigs for a retry. Never clone the groups: poseJoints closes
+// over a specific set of meshes. Both drivers must own a distinct rig.
+type Rig = { robot: string; detail: ReturnType<typeof modelDetail>; visual: RobotVisual };
+const parked: Rig[] = [];
+function discardRig({ visual }: Rig) {
+  visual.root.traverse(object => {
+    const mesh = object as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    // The chain uses cached part geometry and a private instance buffer.
+    if (mesh instanceof THREE.InstancedMesh) mesh.dispose();
+    else if (!mesh.name.startsWith('part:')) mesh.geometry.dispose();
+  });
+}
 
 type RobotLayout = {
   robot: string;
@@ -63,18 +78,19 @@ export class MatchView {
   readonly group = new THREE.Group();
   private bagMeshes: BagMesh[] = [];
   private bagBodyIds: number[][] = [];
-  private robots: (RobotLayout & { visual: RobotVisual })[] = [];
+  private robots: (RobotLayout & Rig & { values: Record<string, number> })[] = [];
+  private disposed = false;
 
   private contacts?: THREE.InstancedMesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
   private weave?: boolean;
   private jointFrame?: ArrayLike<number>;
   /** The same joint samples drive local and networked robot audio. */
-  audioPose(slot: number) {
+  audioPose(slot: number, time: number, shots?: number) {
     const robot = this.robots[slot], frame = this.jointFrame;
     if(!robot || !frame) return;
     const values = Object.values(robot.q.wheels);
-    return { left: frame[values[0]] ?? 0, right: frame[values[values.length-1]] ?? 0,
-      arm: frame[robot.joints.arm] ?? 0, carriage: frame[robot.joints.carriage] ?? 0 };
+    return { robot: robot.robot, time, shots, left: frame[values[0]] ?? 0, right: frame[values[values.length-1]] ?? 0,
+      arm: frame[robot.joints.arm] ?? 0, carriage: frame[robot.robot === 'xg' ? robot.joints.cata : robot.joints.carriage] ?? 0 };
   }
   private footprints: { body: number; bottom: number; diameter: number }[] = [];
   private contactMatrix = new THREE.Matrix4();
@@ -84,15 +100,22 @@ export class MatchView {
   constructor(private runner?: MatchRunner) { this.group.name = 'match'; }
 
   async build(layout = describeMatchView(this.runner!)) {
+    const detail = modelDetail();
+    for (let i = parked.length - 1; i >= 0; i--) {
+      if (parked[i].detail !== detail) discardRig(parked.splice(i, 1)[0]);
+    }
     this.group.add(tables());
     this.bagBodyIds = layout.bags.map(b => b.bodies);
     this.bagMeshes = layout.bags.map(b => { const mesh = new BagMesh(b.color); this.group.add(mesh.mesh); return mesh; });
     for (const robot of layout.robots) {
-      const visual = await robotEntry(robot.robot).buildVisual!();
+      const slot = parked.findIndex(r => r.robot === robot.robot && r.detail === detail);
+      const visual = slot >= 0 ? parked.splice(slot, 1)[0].visual : await robotEntry(robot.robot).buildVisual!();
+      // Guests receive the first pose asynchronously. Never show the old pose.
+      visual.root.visible = false;
       this.group.add(visual.root);
-      this.robots.push({ ...robot, visual });
+      this.robots.push({ ...robot, detail, visual, values: {} });
     }
-    for (const bag of layout.bags) this.footprints.push({ body: bag.bodies[1], bottom: .014, diameter: .13 });
+    for (const bag of layout.bags) this.footprints.push({ body: bag.bodies[0], bottom: .014, diameter: .13 });
     for (const robot of layout.robots) {
       for (const wheel of robotEntry(robot.robot).physics?.wheels ?? []) {
         this.footprints.push({ body: robot.ids.wheels[wheel.name], bottom: wheel.radius, diameter: wheel.radius * 2 });
@@ -128,12 +151,12 @@ export class MatchView {
       o.quaternion.set(xq[4 * b + 1], xq[4 * b + 2], xq[4 * b + 3], xq[4 * b]);
     };
     this.updateAims();
-    for (const { visual, ids, q, joints } of this.robots) {
+    for (const { visual, ids, q, joints, values } of this.robots) {
+      visual.root.visible = true;
       put(visual.chassis, ids.chassis);
       if (visual.poseJoints) {
-        const vals: Record<string, number> = {};
-        for (const [k, a] of Object.entries(joints)) vals[k] = qpos[a];
-        visual.poseJoints(vals);
+        for (const name in joints) values[name] = qpos[joints[name]];
+        visual.poseJoints(values);
         continue;
       }
       if (visual.mounts) { this.rig(visual, q, qpos); continue; }
@@ -223,9 +246,25 @@ export class MatchView {
   }
 
   dispose() {
-    this.group.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.geometry && !m.name.startsWith('part:')) m.geometry.dispose?.(); });
+    if (this.disposed) return;
+    this.disposed = true;
+    // At most one two-driver lineup stays resident, including its GPU buffers.
+    for (const { robot, detail, visual } of this.robots) {
+      visual.root.removeFromParent();
+      parked.push({ robot, detail, visual });
+      if (parked.length > 2) discardRig(parked.shift()!);
+    }
+    this.robots.length = 0;
+    const materials = new Set<THREE.Material>();
+    this.group.traverse(object => {
+      const mesh = object as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      mesh.geometry.dispose();
+      if (Array.isArray(mesh.material)) mesh.material.forEach(m => materials.add(m));
+      else materials.add(mesh.material);
+    });
+    materials.forEach(material => material.dispose());
     this.contacts?.material.map?.dispose();
-    this.contacts?.material.dispose();
     this.contacts?.dispose();
     this.group.removeFromParent();
   }
@@ -235,7 +274,6 @@ export class MatchView {
 function tables(): THREE.Group {
   const g = new THREE.Group();
   const top = new THREE.MeshStandardMaterial({ color: 0x2f3236, roughness: 0.7 });
-  const edge = new THREE.MeshStandardMaterial({ color: 0x8a8e94, roughness: 0.5 });
   for (const team of ['red', 'blue'] as Team[]) {
     const T = LOAD_TABLES[team];
     const w = T.max[0] - T.min[0], d = T.max[1] - T.min[1];
@@ -245,7 +283,6 @@ function tables(): THREE.Group {
     const stripe = new THREE.Mesh(new THREE.BoxGeometry(w + 0.004, 0.012, T.z * 0.3), new THREE.MeshStandardMaterial({ color: team === 'red' ? 0xd42a2a : 0x18a6df, roughness: 0.5 }));
     stripe.position.set(slab.position.x, team === 'red' ? T.min[1] : T.max[1], T.z * 0.8);
     g.add(slab, stripe);
-    void edge;
   }
   return g;
 }

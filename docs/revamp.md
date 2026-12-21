@@ -115,6 +115,29 @@ With the arm down, a bag rides over the lip and into the cradle. The lift swings
 
 The spring stiffness of 66 N/m, 60 mm preload, 90 g moving mass, friction and backing compliance are tuning estimates. A 127 mm draw stores about 1.04 J above the relaxed stop. This is a simulator calibration. Measurements of an actual build would be needed to establish range, timing and consistency on a competition field.
 
+## Sound, responsiveness and playback
+
+- [x] Buffer short keyboard taps for both drivers through the next input poll.
+- [x] Separate XG’s hinged ratchet from RoboHive’s sliding tray stability check.
+- [x] Accept an XG shot during loading, claw clearance or rewind and show its pending state.
+- [x] Fire once per XG press and let the winch rewind while the button is held.
+- [x] Use the correct claw and catapult names in XG’s controller display.
+- [x] Give the catapult and sliding tray separate release and stop sounds.
+- [x] Drive wheel, lift and winch audio from measured joint travel per simulated second.
+- [x] Fade motors when updates stall and stop active sounds when leaving play.
+- [x] Replace the burst of crowd noise with a short score chime and hand-shaped field cues.
+- [x] Filter repeated contacts, warnings and overlapping loads before playing feedback.
+- [x] Share mute across the speaker button, settings and M. Keep held controls active while changing volume.
+- [x] Add independent robot and field levels, a master level and two sound previews.
+- [x] Reuse up to two detached robot rigs at matching detail on retry.
+- [x] Reduce shadow preparation work and reuse native lighting buffers.
+- [x] Skip redundant controller display and hidden panel updates.
+- [x] Interpolate replay poses and rotate along the shortest arc between samples.
+- [x] Hold discontinuous bag placements until the new pose and preserve the judged score on seek.
+- [x] Smooth follow cameras and restore the live target on replay exit.
+- [x] Keep the recent 12 seconds of practice footage and retain full timed matches.
+- [x] Prevent overlapping pause countdowns and block loads during resume.
+
 ## Running the checks
 
 `npm test` runs the regression suite with bounded concurrency, followed by isolated real-time checks. `npm run build` and `npm run build:shared` type-check both editions. The shared build uses dimension proxies for licensed meshes. The detailed build uses the local IQ models.
@@ -123,15 +146,20 @@ For a full-minute scoring check, run `npm run test:teamwork`. The fixture sets t
 
 With the app running locally, set `CVS_URL` and `CHROMIUM_PATH` and run `npm run test:workshop` and `node scripts/browser-l3.mjs`. They drive the drills with keyboard input and read the simulated result. The first also checks the Workshop, replay, pause, Skills, history and CSV. For development, `node scripts/robot-previews.mjs` regenerates the three selector portraits from a running Vite development server.
 
+Run `npm run test:sound` with the same browser environment to check the Web Audio output. The test meters the output before it reaches the speakers, sends a complete XG press between two frames, and checks for one physical shot and one launch sound. It also checks that mute, pause, replay and returning to the menu silence the robot.
+
 ## Verification results
 
 | Check | Result |
 | --- | --- |
-| Regression suite | 334 tests passed in 35 files. |
+| Regression suite | 374 of 375 passed in the combined run. One practice check took 20.48 seconds against a 20-second timeout under concurrent load. All nine practice tests passed on rerun, with that check at 9.13 seconds. |
+| XG controls | A quick press between two frames produced one release and one sound. Tests covered a folded claw, early fire during loading, holding the trigger, a tap during rewind and L4 shots at both posts. |
+| Sound | The browser output meter detected motor and launch audio, silence on pause and mute, and clean replay exit and retry. |
+| Retry timing | On this Mac in Chrome, Retry to a new countdown took 401 ms for RoboHive on Nice and 221 ms for XG on Low. Model reconstruction alone took 5–10 ms for a cached RoboHive. |
 | Isolated simulation throughput | All three checks passed. RoboHive with field and 20 bags ran at 3.2× real time on the development Mac. Rendering is separate. |
 | Physical scoring | Manual and automatic rear launches held L3. Both floor-start and preloaded yellow bags settled on L4. |
 | Timed local teamwork | XG scored 12 and RoboHive scored 16 from the test starts. The referee awarded 28 after the full minute. |
-| Native app | Built and verified the local signature. The Max test completed 60 seconds with hardware lighting and 471 Metal visibility updates. |
+| Native app | Built and verified the local signature. The Max test completed 60 seconds with hardware lighting and 579 Metal visibility updates. WebKit reported a hidden window, so the verification harness delivered pending animation callbacks on a timer. This fallback runs only with `--verify-match`. |
 | Browser | Checked practice, step navigation, replay, two local players, team setup, Skills, autonomous scoring, saved plans and history export. |
 | Lightweight edition | Checked the complete roster, workshop and L4 drill without bundling the full CAD or intro movie. |
 

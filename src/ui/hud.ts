@@ -12,8 +12,9 @@ import { MODE_INFO, type MatchLiveState, type MatchSetup, type Team } from '../m
 import { PRACTICE_DRILLS, practiceDrill, drillTarget } from '../modes/practice';
 import type { RuleWarning } from '../game/rules';
 import { h, isolateKeys, noFocus, setText } from './dom';
-import { RULE_TITLE, TEAM_NAME, WarningDeduper, cleanMessage, clockView, isPractice, isSkills, levelRows, loadTotals, ruleForCode } from './format';
+import { RULE_TITLE, TEAM_NAME, cleanMessage, clockView, isPractice, isSkills, levelRows, loadTotals, ruleForCode } from './format';
 import { playCue } from './sound';
+import { HudFeedback } from './hudFeedback';
 import { DEFAULT_HOTKEYS, getSettings } from '../settings';
 import { effectiveKeymap } from './settingsModel';
 import { keyLabel } from './controls';
@@ -21,7 +22,7 @@ import { keyLabel } from './controls';
 export interface Hud {
   update(state: MatchLiveState, onlineTeam?: Team): void;
   flash(text: string): void;
-  setVisible(v: boolean): void;
+  setVisible(v: boolean, preserveState?: boolean): void;
   resetSpeed(): void;
   onEndEarly(cb: () => void): void;
   onLoad(cb: (team: Team) => void): void;
@@ -57,7 +58,7 @@ export function createHud(tools?: MatchTools): Hud {
   const chipEls = levelRows({ byKind: { floor: 0, L1: 0, L2: 0, L3: 0, L4: 0 } }).map((r) => {
     const n = h('b', { text: '0' }), p = h('span', { class: 'cvs-chip-p', text: '0' });
     const el = h('div', { class: 'cvs-chip is-zero', 'data-kind': r.kind }, h('span', { class: 'cvs-chip-k', text: r.name }), n, p);
-    return { el, n, p, kind: r.kind };
+    return { el, n, p, row: r, last: -1 };
   });
   const scorePanel = h('div', { class: 'cvs-hud-panel cvs-hud-score' },
     h('div', { class: 'cvs-hud-scorehead' }, scoreLbl, scoreVal),
@@ -127,15 +128,18 @@ export function createHud(tools?: MatchTools): Hud {
   document.body.classList.add('cvs-hud-on');
 
   // ---- state ----
-  const dedupe = new WarningDeduper();
-  let setupKey = '';
-  let lastPhase: MatchLiveState['phase'] | '' = '';
-  let lastCount = '';
+  const output = { cue: playCue, flash, count: showCount, toast };
+  let feedback = new HudFeedback(output);
+  let activeSetup: MatchSetup | undefined;
+  let activeTeam: Team | undefined;
+  let keymap = getSettings().keys;
+  let lastWidth = -1;
+  let drill: ReturnType<typeof practiceDrill>;
+  let target: ReturnType<typeof drillTarget>;
+  let stmKeys = '', fireKeys = '', gateKeys = '', loadKeys = '', pickup = '';
+  const hotkey = (key: 'preset1' | 'preset3' | 'preset4' | 'stow') => keyLabel(DEFAULT_HOTKEYS[key]);
   let totals: Record<Team, number> = { red: 8, blue: 8 };
   let skills = false, optIn = false, manual = false, practice = false;
-  let previousScore: number | undefined, wasHeld = false, nextCheer = 0;
-  let lastTime = Infinity, lastResume = false;
-  let lastLeft: Record<Team, number> = { red: NaN, blue: NaN };
 
   function applySetup(setup: MatchSetup, onlineTeam?: Team) {
     const info = MODE_INFO[setup.mode];
@@ -150,11 +154,23 @@ export function createHud(tools?: MatchTools): Hud {
     for (const team of TEAMS) {
       const button = zones[team].btn;
       button.hidden = !manual || (!!onlineTeam && onlineTeam !== team);
-      const keys = effectiveKeymap(onlineTeam || team==='red' ? 0 : 1, getSettings().keys).buttons.matchLoad;
+      const keys = effectiveKeymap(onlineTeam || team==='red' ? 0 : 1, keymap).buttons.matchLoad;
       setText(button.querySelector('kbd')!, (keys ?? []).map(keyLabel).join(' / ') || LOAD_KEY[team]);
     }
     root.classList.toggle('is-skills', skills);
     root.classList.toggle('is-practice', practice);
+    practicePanel.hidden = !practice;
+    drill = practiceDrill(setup);
+    target = drillTarget(setup);
+    if (practice) {
+      const keyboard = effectiveKeymap(0, keymap);
+      stmKeys = keyboard.buttons.fUp?.map(keyLabel).join(' / ') || 'STM';
+      fireKeys = keyboard.buttons.eDown?.map(keyLabel).join(' / ') || 'Fire';
+      gateKeys = keyboard.buttons.fDown?.map(keyLabel).join(' / ') || 'F-Down';
+      loadKeys = keyboard.buttons.lUp?.map(keyLabel).join(' / ') || 'L-Up';
+      pickup = 'Hold Shift + '+keyLabel(keyboard.leftY[1])+' for a gentle pickup.';
+      setText(drillTitle, [setup.practiceTeam, drill ? PRACTICE_DRILLS[drill].name : 'Free practice'].filter(Boolean).join(' · '));
+    }
   }
 
   function renderPips(team: Team, total: number, left: number) {
@@ -183,48 +199,42 @@ export function createHud(tools?: MatchTools): Hud {
       h('span', { class: 'cvs-rule', text: rule ?? 'Rule' }),
       h('span', { class: 'cvs-toast-text' }, h('b', { text: (rule && RULE_TITLE[rule]) || 'Rule warning' }), h('span', { text: cleanMessage(w.message, rule) })));
     toasts.append(el);
-    playCue('warning');
     while (toasts.children.length > MAX_TOASTS) toasts.firstElementChild?.remove();
     setTimeout(() => el.classList.add('is-out'), TOAST_MS);
     setTimeout(() => el.remove(), TOAST_MS + 400);
   }
 
-  function flash(text: string) {
-    flashEl.textContent = text;
-    flashEl.classList.remove('is-on');
-    void flashEl.offsetWidth; // restart the animation
-    flashEl.classList.add('is-on');
+  function animate(el: HTMLElement, text: string) {
+    setText(el, text);
+    if (!text) el.classList.remove('is-on');
+    else if (el.classList.contains('is-on')) {
+      // Rewind the CSS animation without forcing a synchronous layout.
+      for (const animation of el.getAnimations()) {
+        animation.currentTime = 0;
+        animation.play();
+      }
+    } else el.classList.add('is-on');
   }
 
-  function update(s: MatchLiveState, onlineTeam?: Team) {
-    const isPrac = !!s.practice || isPractice(s.setup.mode);
-    const key = `${JSON.stringify(getSettings().keys)}|${s.setup.mode}|${s.setup.loader}|${s.setup.stopTimeOptIn ? 1 : 0}|${isPrac ? 1 : 0}|${onlineTeam ?? ''}|${s.setup.drill ?? ''}`;
-    if (key !== setupKey) {
-      setupKey = key;
-      practice = isPrac;
-      applySetup(s.setup, onlineTeam);
-      for (const t of TEAMS) { zones[t].last = ''; zones[t].pipEls = []; } // pip colours depend on the mode
-    }
+  function flash(text: string) { animate(flashEl, text); }
+  function showCount(text: string) { animate(countEl, text); }
 
-    practicePanel.hidden = !practice;
-    retryBtn.disabled = s.phase === 'idle';
-    const drill = practiceDrill(s.setup), settings = getSettings();
-    const hotkey = (key: 'preset3' | 'preset4' | 'stow') => keyLabel(DEFAULT_HOTKEYS[key]);
-    const keyboard = effectiveKeymap(0,settings.keys);
-    const stmKeys = keyboard.buttons.fUp?.map(keyLabel).join(' / ') || 'STM';
-    const fireKeys = keyboard.buttons.eDown?.map(keyLabel).join(' / ') || 'Fire';
-    setText(drillTitle, [s.setup.practiceTeam, drill ? PRACTICE_DRILLS[drill].name : 'Free practice'].filter(Boolean).join(' · '));
-    replay.disabled = s.elapsed < .3;
-    const target = drillTarget(s.setup);
-    const success = !!target && s.score.perBag[target.bag]?.goal === target.goal;
+  function updatePractice(s: MatchLiveState) {
+    if (retryBtn.disabled !== (s.phase === 'idle')) retryBtn.disabled = s.phase === 'idle';
+    if (replay.disabled !== (s.elapsed < .3)) replay.disabled = s.elapsed < .3;
+    const success = feedback.scored;
     const state = s.mechanisms?.[0];
     const info = s.training;
     const armed = state?.slingshot === 'ready';
     const low = (state?.armAngleRad ?? 0) < .2;
-    const drive = keyLabel(keyboard.leftY[1]);
-    const pickup = 'Hold Shift + '+drive+' for a gentle pickup.';
     const hint = () => {
       if (success) return 'Scored! Retry to repeat the drill.';
+      if (s.setup.robots[0].robot === 'xg') {
+        if (state?.slingshot === 'queued') return 'Shot queued. The catapult fires once the claw clears and the winch is wound.';
+        if (armed) return 'Aim the rear and tap '+fireKeys+' to fire. '+gateKeys+' switches between the L4 lob and L3 shot.';
+        if (state?.slingshot === 'released' || state?.slingshot === 'winding') return 'Rewinding automatically. Lower the claw with '+hotkey('preset1')+' for the next bag.';
+        return 'Press '+hotkey('preset1')+' to lower the claw. Center a bag between the jaws and tap '+loadKeys+' to load.';
+      }
       if (!drill || !info) {
         if (s.setup.robots[0].robot !== 'robohive') return 'Retry restores the starting field.';
         if (armed) return 'Aim the rear at L3. Tap '+fireKeys+' to launch.';
@@ -251,86 +261,75 @@ export function createHud(tools?: MatchTools): Hud {
     };
     setText(drillHint, hint());
     drillHint.classList.toggle('is-scored',success);
-    metrics.hidden = !info;
+    if (metrics.hidden === !!info) metrics.hidden = !info;
     if (info) {
       const phase = success ? 'Scored' : info.cradle ? 'In cradle' : info.shots ? 'Released' : armed ? 'Ready' :
         state?.slingshot === 'settling' ? 'On tray' : state?.slingshot === 'queued' ? 'Queued' :
         info.heightIn>1.5 ? 'Lifting' : 'On field';
       setText(metrics,phase+'  ·  Bag '+info.heightIn.toFixed(1)+' in  ·  Arm '+Math.round((state?.armAngleRad??0)*180/Math.PI)+'°');
     }
-    const message = s.stm?.[onlineTeam === 'blue' ? 1 : 0] ?? '';
-    setText(stmTitle, s.setup.robots[onlineTeam === 'blue' ? 1 : 0]?.robot === 'xg' ? 'Load' : 'STM');
-    stmPanel.hidden = !message;
-    setText(stmText, message);
+  }
 
-    // phase transitions
-    if (s.phase !== lastPhase) {
-      if ((s.phase === 'countdown' || s.phase === 'idle') && (lastPhase === 'ended' || lastPhase === 'settling' || lastPhase === '')) {
-        dedupe.reset();
-        toasts.replaceChildren();
-        lastTime = Infinity;
-        lastLeft = { red: NaN, blue: NaN };
+  function update(s: MatchLiveState, onlineTeam?: Team) {
+    if (root.hidden) return;
+    const { setup } = s;
+    const keys = getSettings().keys;
+    const isPrac = !!s.practice || isPractice(setup.mode);
+    // Local setup is constant for a match. Online snapshots reconstruct it,
+    // but only mode, loader and opt-in affect those controls.
+    const changed = !activeSetup || activeTeam !== onlineTeam || practice !== isPrac ||
+      (setup !== activeSetup && (!onlineTeam || setup.mode !== activeSetup.mode ||
+        setup.loader !== activeSetup.loader || setup.stopTimeOptIn !== activeSetup.stopTimeOptIn));
+    if (changed || keys !== keymap) {
+      if (changed) {
+        for (const t of TEAMS) { zones[t].last = ''; zones[t].pipEls = []; }
       }
-      if (s.phase === 'running' && lastPhase === 'countdown') { flash('GO!'); playCue('go'); }
-      if (s.phase === 'settling' && lastPhase === 'running') { flash(s.timeRemaining <= 0.05 ? 'TIME!' : 'STOPPED'); playCue('end'); }
-      root.dataset.phase = s.phase;
-      lastPhase = s.phase;
+      keymap = keys;
+      activeSetup = setup;
+      activeTeam = onlineTeam;
+      practice = isPrac;
+      applySetup(setup, onlineTeam);
     }
 
-    // clock
     const cv = clockView(s);
+    const slot = onlineTeam === 'blue' ? 1 : 0;
+    feedback.update(s, slot, cv.text, !!target && s.score.perBag[target.bag]?.goal === target.goal);
+    if (root.dataset.phase !== s.phase) root.dataset.phase = s.phase;
+    if (practice) updatePractice(s);
+    const message = s.stm?.[slot] ?? '';
+    setText(stmTitle, setup.robots[slot]?.robot === 'xg' ? 'XG' : 'STM');
+    if (stmPanel.hidden === !!message) stmPanel.hidden = !message;
+    setText(stmText, message);
+
+    // clock
     setText(clockEl, cv.text);
     setText(clockSub, cv.sub);
     if (clockEl.dataset.tone !== cv.tone) clockEl.dataset.tone = cv.tone;
     const frac = practice ? 1 : s.phase === 'running' || s.phase === 'settling' || s.phase === 'ended' ? Math.max(0, Math.min(1, s.timeRemaining / 60)) : 1;
-    const w = `${(frac * 100).toFixed(1)}%`;
-    if (barFill.style.width !== w) barFill.style.width = w;
-
-    // endgame cue at 0:15 left (Teamwork and Skills; Practice has no clock)
-    if (s.phase === 'running' && !practice && !s.paused) {
-      if (lastTime > 15 && s.timeRemaining <= 15 && s.timeRemaining > 0) playCue('endgame');
-      lastTime = s.timeRemaining;
+    const width = Math.round(frac * 1000);
+    if (lastWidth !== width) {
+      lastWidth = width;
+      barFill.style.width = `${width / 10}%`;
     }
+    root.classList.toggle('is-paused', !!s.paused);
 
-    // big centre 3-2-1: match start countdown, or resuming from pause
-    const resuming = (s.resumeIn ?? 0) > 0;
-    const count = s.phase === 'countdown' ? cv.text : resuming ? String(Math.min(3, Math.max(1, Math.ceil(s.resumeIn - 1e-6)))) : '';
-    if (count !== lastCount) {
-      lastCount = count;
-      countEl.textContent = count;
-      countEl.classList.remove('is-on');
-      if (count) { void countEl.offsetWidth; countEl.classList.add('is-on'); playCue('countdown'); }
-    }
-    if (lastResume && !resuming && !s.paused && s.phase === 'running') { flash('GO!'); playCue('go'); }
-    lastResume = resuming;
-
-    // paused: dim the view and say so (the pause menu, if open, sits on top)
-    const paused = !!s.paused && !resuming;
-    if (root.classList.contains('is-paused') !== paused) root.classList.toggle('is-paused', paused);
-
-    // Celebrate a new live score, with a cooldown for bags settling on tier edges.
-    const score = s.score?.total ?? 0, held = !!s.held?.[onlineTeam === 'blue' ? 1 : 0];
-    if (s.phase === 'running' && !s.paused) {
-      if (previousScore !== undefined && score > previousScore && s.elapsed >= nextCheer) {
-        playCue('score'); nextCheer = s.elapsed+2;
-      }
-      if (previousScore !== undefined && held && !wasHeld) playCue('pickup');
-      previousScore = score; wasHeld = held;
-    } else { previousScore = undefined; nextCheer = 0; wasHeld = held; }
-    // score
+    // Keep the live scoreboard immediate. Celebration waits for a stable score.
     setText(scoreVal, String(s.score?.total ?? 0));
-    const rows = levelRows(s.score ?? { byKind: { floor: 0, L1: 0, L2: 0, L3: 0, L4: 0 } });
-    rows.forEach((r, i) => {
-      const c = chipEls[i];
-      setText(c.n, String(r.count));
-      setText(c.p, `${r.points}`);
-      c.el.classList.toggle('is-zero', r.count === 0);
-      const tip = `${r.name}: ${r.count} × ${r.each} = ${r.points} pts`;
-      if (c.el.title !== tip) c.el.title = tip;
-    });
+    for (const c of chipEls) {
+      const { kind, name, each } = c.row;
+      const points = s.score?.byKind?.[kind] ?? 0;
+      if (points === c.last) continue;
+      c.last = points;
+      const count = Math.round(points / each);
+      setText(c.n, String(count));
+      setText(c.p, String(points));
+      c.el.classList.toggle('is-zero', count === 0);
+      c.el.title = `${name}: ${count} × ${each} = ${points} pts`;
+    }
 
     // load zones
     const running = s.phase === 'running';
+    const canDrive = running && !s.paused && !s.resumeIn;
     for (const team of TEAMS) {
       if (team === 'blue' && skills) continue;
       const left = Math.max(0, s.loadsLeft?.[team] ?? 0);
@@ -340,11 +339,9 @@ export function createHud(tools?: MatchTools): Hud {
       } else {
         renderPips(team, Math.max(totals[team], left), left);
       }
-      if (running && left < lastLeft[team]) playCue('load');
-      lastLeft[team] = left;
       const busy = !!s.loaderBusy?.[team] && left > 0 && (running || s.phase === 'countdown');
       if (z.busy.hidden === busy) z.busy.hidden = !busy;
-      const can = manual && running && !busy && left > 0;
+      const can = manual && canDrive && !busy && left > 0;
       if (z.btn.disabled === can) z.btn.disabled = !can;
     }
 
@@ -352,23 +349,24 @@ export function createHud(tools?: MatchTools): Hud {
     const swap = !skills && !practice && !!s.driverSwapWindow;
     if (swapBanner.hidden === swap) swapBanner.hidden = !swap;
     const done = optIn && running;
+    if (doneBtn.disabled === canDrive) doneBtn.disabled = !canDrive;
     if (doneBtn.hidden === done) doneBtn.hidden = !done;
-
-    // rule warnings
-    for (const w of dedupe.next(s.warnings ?? [], performance.now())) toast(w);
   }
 
   const hud: Hud = {
     update,
     flash,
     resetSpeed() { speed.setAttribute('aria-pressed','false'); },
-    setVisible(v) {
+    setVisible(v, preserveState = false) {
       if (!v) {
-        nextCheer=0; previousScore=undefined; lastPhase=''; lastCount=''; setupKey=''; lastResume=false;
-        delete root.dataset.phase;
-        toasts.replaceChildren(); dedupe.reset();
-        flashEl.classList.remove('is-on');
-        countEl.classList.remove('is-on');
+        if (!preserveState) {
+          feedback = new HudFeedback(output);
+          activeSetup = undefined;
+          delete root.dataset.phase;
+        }
+        toasts.replaceChildren();
+        animate(flashEl, '');
+        animate(countEl, '');
       }
       root.hidden = !v;
       document.body.classList.toggle('cvs-hud-on', v);

@@ -13,6 +13,7 @@
     "start:shared": "node scripts/serve-shared.mjs",
     "test:perf": "CVS_PERF=1 vitest run --no-file-parallelism -t \"real time\"",
     "test:teamwork": "vite-node scripts/verify-teamwork.ts",
+    "test:sound": "node scripts/browser-sound.mjs",
     "test:workshop": "node scripts/browser-workshop.mjs",
     "test:browser": "node scripts/browser-regression.mjs"
   },

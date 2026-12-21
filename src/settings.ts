@@ -9,6 +9,9 @@ export type CameraModeSetting = 'overview' | 'chase' | 'driver' | 'fpv' | 'top';
 export interface CvsSettings {
   // General
   sound: boolean;
+  masterVolume: number;
+  robotVolume: number;
+  fieldVolume: number;
   endgameCue: boolean;          // sound at 15 s left
   resumeCountdown: boolean;     // 3-2-1 after un-pausing
   showControlsCard: boolean;    // in-match controls card (H toggles)
@@ -39,7 +42,7 @@ export const DEFAULT_HOTKEYS: Record<HotkeyAction, string> = {
 };
 
 export const DEFAULT_SETTINGS: CvsSettings = {
-  sound: true, endgameCue: true, resumeCountdown: true, showControlsCard: false, showStats: true,
+  sound: true, masterVolume: 75, robotVolume: 65, fieldVolume: 80, endgameCue: true, resumeCountdown: true, showControlsCard: false, showStats: true,
   camera: 'overview', cameraAngle: 35, graphics: 'nice',
   stickResponse: 'normal', speedCap: 1, mouseTurn: false, mouseSensitivity: 1,
   keys: { p1: {}, p2: {} }, padButtons: {},
@@ -49,10 +52,21 @@ const KEY = 'cvs.settings.v1';
 let current: CvsSettings = load();
 const listeners = new Set<(s: CvsSettings) => void>();
 
+function normalizeVolumes(settings: CvsSettings) {
+  for (const key of ['masterVolume', 'robotVolume', 'fieldVolume'] as const) {
+    const value = settings[key];
+    settings[key] = Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : DEFAULT_SETTINGS[key];
+  }
+  return settings;
+}
+
 function load(): CvsSettings {
   try {
     const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(KEY) : null;
-    if (raw) return { ...DEFAULT_SETTINGS, ...JSON.parse(raw), keys: { ...DEFAULT_SETTINGS.keys, ...(JSON.parse(raw).keys ?? {}) } };
+    if (raw) {
+      const saved = JSON.parse(raw);
+      return normalizeVolumes({ ...DEFAULT_SETTINGS, ...saved, keys: { ...DEFAULT_SETTINGS.keys, ...saved.keys } });
+    }
   } catch { /* storage blocked or corrupt */ }
   return structuredClone(DEFAULT_SETTINGS);
 }
@@ -60,7 +74,7 @@ function load(): CvsSettings {
 export function getSettings(): Readonly<CvsSettings> { return current; }
 
 export function updateSettings(patch: Partial<CvsSettings>) {
-  current = { ...current, ...patch };
+  current = normalizeVolumes({ ...current, ...patch });
   try { localStorage.setItem(KEY, JSON.stringify(current)); } catch { /* ignore */ }
   for (const fn of listeners) fn(current);
 }

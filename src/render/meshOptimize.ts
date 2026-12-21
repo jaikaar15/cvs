@@ -105,17 +105,49 @@ export async function mergeBodies(bodies: Iterable<THREE.Object3D>, keep: Set<TH
 
 const shadowMaterial = new THREE.MeshBasicMaterial({ colorWrite: false });
 
+// Match mergeVertices(positionOnly, 1e-6) in first-index order. A full CAD
+// robot can have millions of indices. Walk the material batches directly and
+// avoid building both a duplicate merged mesh and a string per index.
+export function weldShadowPositions(geometries: THREE.BufferGeometry[]) {
+  let vertices = 0, corners = 0;
+  for (const g of geometries) {
+    vertices += g.attributes.position.count;
+    corners += g.index?.count ?? g.attributes.position.count;
+  }
+  const positions = new Float32Array(vertices * 3);
+  const indices = new Uint32Array(corners);
+  const slots = new Uint32Array(2 ** Math.ceil(Math.log2(Math.max(2, vertices * 2))));
+  const mask = slots.length - 1;
+  const cell = (v: number) => Math.trunc(v * 1e6 + .5);
+  let count = 0, cursor = 0;
+  for (const g of geometries) {
+    const pos = g.attributes.position, index = g.index;
+    for (let i = 0, n = index?.count ?? pos.count; i < n; ++i) {
+      const j = index ? index.getX(i) : i;
+      const x = pos.getX(j), y = pos.getY(j), z = pos.getZ(j);
+      const a = cell(x), b = cell(y), c = cell(z);
+      let slot = (Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ Math.imul(c, 83492791)) & mask;
+      // A hash collision never merges unrelated points.
+      while (slots[slot]) {
+        const p = (slots[slot] - 1) * 3;
+        if (cell(positions[p]) === a && cell(positions[p + 1]) === b && cell(positions[p + 2]) === c) break;
+        slot = (slot + 1) & mask;
+      }
+      if (!slots[slot]) {
+        const p = count * 3;
+        positions[p] = x; positions[p + 1] = y; positions[p + 2] = z;
+        slots[slot] = ++count;
+      }
+      indices[cursor++] = slots[slot] - 1;
+    }
+  }
+  return { positions: positions.subarray(0, count * 3), indices };
+}
+
 /** One coarse position-only copy of a body's shadow-casting geometry. */
 function shadowProxy(geometries: THREE.BufferGeometry[]): THREE.BufferGeometry {
-  const positionOnly = mergeGeometries(geometries.map((g) => {
-    const p = new THREE.BufferGeometry();
-    p.setAttribute('position', g.getAttribute('position'));
-    p.setIndex(g.index);
-    return p;
-  }), false)!;
-  const welded = mergeVertices(positionOnly, 1e-6);
-  const positions = welded.getAttribute('position').array as Float32Array;
-  const [kept] = MeshoptSimplifier.simplify(Uint32Array.from(welded.index!.array), positions, 3, 0, SHADOW_ERROR, ['ErrorAbsolute', 'Prune']);
+  const { positions, indices } = weldShadowPositions(geometries);
+  const [kept] = MeshoptSimplifier.simplify(indices, positions, 3, 0, SHADOW_ERROR, ['ErrorAbsolute', 'Prune']);
   // drop the vertices the coarse copy no longer uses (compactMesh renumbers `kept` in place, remap: old -> new)
   const [remap, count] = MeshoptSimplifier.compactMesh(kept);
   const compact = new Float32Array(count * 3);

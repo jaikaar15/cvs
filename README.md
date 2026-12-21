@@ -87,7 +87,11 @@ The app serves the simulator on loopback port 5186, uses WebKit for the existing
 
 Max also captures a field-centre reflection probe of the arena and overhead lights, adds warm and cool edge lighting, sharpens steel and clear-coat glints, and brings out the weave on bean bags. Short Metal rays measure contact shading around objects on the floor.
 
-The sound mix is available at every graphics setting. Wheel, arm and winch voices follow joint motion. Loads, pickups, the slingshot, scoring and field signals have distinct sounds with short stereo hall reflections. The Sound setting and M mute the whole mix.
+### Catapult controls and sound
+
+With XG, **Q** grips a bag and flips it into the basket. Tap **X** once to shoot. A tap during loading waits for the bag. A folded claw automatically swings clear, and a tap during rewind waits for the winch. Holding the button fires once and lets the motor rewind. **B** switches between the L4 lob and L3 shot. These are the default keyboard bindings.
+
+Open **Settings → General → Sound** to adjust overall, robot and field levels. **Test launch** previews the robot mix and **Test score** previews the field mix. The menu speaker and **M** during play share one saved mute setting. Motors follow joint travel, and the two launchers have distinct release sounds. Instant replay stays quiet when you scrub or play back a shot.
 
 ### Local preview build
 

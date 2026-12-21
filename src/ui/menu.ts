@@ -41,7 +41,7 @@ import {
   type AiDifficulty,
   type PracticeDrill,
 } from '../modes/setup';
-import { getSettings, onSettings, updateSettings } from '../settings';
+import { getSettings, onSettings } from '../settings';
 import { GamepadDriver, mapGamepad } from '../input/gamepad';
 import { isVexGamepadId } from '../input/vexController';
 import { h, fill, isolateKeys } from './dom';
@@ -588,12 +588,10 @@ export function showMainMenu(opts: MainMenuOptions) {
     fill(team, icon(Users, 17), h('span', { text: saved?.name ?? 'My team' }));
   }
   const sound = tool('Mute sound', Volume2, () => {
-    const wasOn = getSettings().sound && !isMuted();
-    setMuted(false);
-    updateSettings({ sound: !wasOn });
+    setMuted(!isMuted());
   });
   function syncSound() {
-    const on = getSettings().sound && !isMuted();
+    const on = !isMuted();
     sound.setAttribute('aria-label', (sound.title = on ? 'Mute sound' : 'Enable sound'));
     fill(sound, icon(on ? Volume2 : VolumeX, 19));
   }
@@ -665,9 +663,11 @@ export function showMainMenu(opts: MainMenuOptions) {
   syncSound();
   showPlay();
   startPadWatch(padList);
-  unSettings = onSettings(() => {
-    fill(table, controlsTable());
-    syncSound();
+  let previousSettings = getSettings();
+  unSettings = onSettings((next) => {
+    if (previousSettings.keys !== next.keys || previousSettings.padButtons !== next.padButtons) fill(table, controlsTable());
+    if (previousSettings.sound !== next.sound) syncSound();
+    previousSettings = next;
   });
   teardown = () => {
     build?.stop();

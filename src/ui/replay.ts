@@ -1,16 +1,17 @@
 import { Pause, Play, Camera, X, SkipBack } from 'lucide';
-import { frameAt, type ReplayFrame } from '../modes/replay';
+import { ReplayPlayer, type ReplayFrame } from '../modes/replay';
 import { h, fill, setText, isolateKeys } from './dom';
 import { icon, tool } from './icons';
 
 export function replayPanel(frames: ReplayFrame[], camera: () => string, close: () => void) {
-  const start = frames[0].time,
-    end = frames[frames.length - 1].time;
-  let time = start,
-    playing = true;
+  const player = new ReplayPlayer(frames);
+  const { start, end } = player;
+  const duration = end - start;
+  let playing = true;
+  let lastTime = -Infinity;
   const play = tool('Pause replay', Pause, () => {
-    if (time >= end) time = start;
-    setPlaying(!playing);
+    player.toggle();
+    syncButton();
   });
   const rate = h(
     'select',
@@ -18,7 +19,7 @@ export function replayPanel(frames: ReplayFrame[], camera: () => string, close: 
     ...[0.25, 0.5, 1, 2].map((s) => h('option', { value: s, text: s + '×' }))
   );
   rate.value = '0.5';
-  const slider = h('input', { type: 'range', min: 0, max: end - start, step: 0.001, value: 0, 'aria-label': 'Replay time' });
+  const slider = h('input', { type: 'range', min: 0, max: duration, step: 'any', value: 0, 'aria-label': 'Replay time' });
   const counter = h('span');
   const status = h('span');
   const score = h('strong');
@@ -32,8 +33,8 @@ export function replayPanel(frames: ReplayFrame[], camera: () => string, close: 
       'div',
       { class: 'cv-replay-bar' },
       tool('Replay from start', SkipBack, () => {
-        time = start;
-        setPlaying(true);
+        player.seek(start, true);
+        syncButton();
       }),
       play,
       slider,
@@ -48,35 +49,43 @@ export function replayPanel(frames: ReplayFrame[], camera: () => string, close: 
       e.preventDefault();
       close();
     }
-    if (e.code === 'Space' && e.target === slider) {
+    if (e.target !== slider) return;
+    if (e.code === 'Space') {
       e.preventDefault();
-      play.click();
+      if (!e.repeat) play.click();
+    } else if (e.code === 'ArrowRight' || e.code === 'ArrowLeft') {
+      e.preventDefault();
+      const direction = e.code === 'ArrowRight' ? 1 : -1;
+      slider.valueAsNumber += direction * (e.shiftKey ? 1 : 0.04);
+      scrub();
     }
   });
-  slider.oninput = () => {
-    time = start + slider.valueAsNumber;
-    setPlaying(false);
-  };
-  function setPlaying(on: boolean) {
-    playing = on;
-    fill(play, icon(on ? Pause : Play));
-    play.setAttribute('aria-label', (play.title = on ? 'Pause replay' : 'Play replay'));
+  slider.oninput = scrub;
+  function scrub() {
+    const offset = slider.valueAsNumber;
+    player.seek(offset >= duration ? end : start + offset);
+    syncButton();
+  }
+  function syncButton() {
+    if (playing === player.playing) return;
+    playing = player.playing;
+    fill(play, icon(playing ? Pause : Play));
+    play.setAttribute('aria-label', (play.title = playing ? 'Pause replay' : 'Play replay'));
   }
   document.body.append(panel);
   slider.focus();
   return {
     frame(dt: number) {
-      if (playing) {
-        time = Math.min(end, time + dt * Number(rate.value));
-        if (time >= end) setPlaying(false);
-      }
-      const ix = frameAt(frames, time);
-      const frame = frames[ix];
-      slider.value = String(time - start);
-      setText(counter, (time - start).toFixed(1) + ' / ' + (end - start).toFixed(1) + ' s');
+      const state = player.tick(dt * Number(rate.value));
+      syncButton();
+      const { frame } = state;
+      if (frame.time === lastTime) return state;
+      lastTime = frame.time;
+      slider.valueAsNumber = frame.time - start;
+      setText(counter, (frame.time - start).toFixed(2) + ' / ' + duration.toFixed(2) + ' s');
       setText(score, frame.score + ' pts');
       setText(status, frame.phase);
-      return ix;
+      return state;
     },
     destroy: () => panel.remove(),
   };

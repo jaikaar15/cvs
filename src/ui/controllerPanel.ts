@@ -7,6 +7,7 @@ import { h, isolateKeys, setText } from './dom';
 export type SlingshotState = 'ready' | 'settling' | 'queued' | 'winding' | 'released' | 'empty' | 'unavailable';
 export interface ControllerPanelState {
   robotName: string;
+  robotId?: string;
   /** The actual active input source, e.g. Keyboard, Gamepad, or VEX IQ · USB. */
   sourceLabel: string;
   armAngleRad?: number;
@@ -32,7 +33,7 @@ const BUTTONS = [
   ['fUp', 'F▲', 200, 123], ['fDown', 'F▼', 181, 149],
 ] as const;
 const SLINGSHOT_LABEL: Record<SlingshotState, string> = {
-  ready: 'Loaded · ready', settling: 'Bag settling · wait', queued: 'Shot queued · settling', winding: 'Winding', released: 'Released',
+  ready: 'Loaded · ready', settling: 'Bag settling · wait', queued: 'Shot queued', winding: 'Winding', released: 'Released',
   empty: 'Wound · no bag', unavailable: 'Not fitted',
 };
 const axis = (value: number) => Number.isFinite(value) ? Math.max(-1, Math.min(1, value)) : 0;
@@ -52,6 +53,9 @@ export function createControllerPanel(): ControllerPanel {
   // Keep mouse clicks from stealing driving focus, while retaining Tab/Enter
   // accessibility. Space on this button is isolated from the driving hotkeys.
   toggle.addEventListener('mousedown', event => event.preventDefault());
+  toggle.addEventListener('keydown', event => {
+    if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault();
+  });
 
   const diagram = h('div', { class: 'cvs-controller-diagram' });
   // Only static, source-owned SVG markup is interpolated here. Player/device
@@ -76,8 +80,9 @@ export function createControllerPanel(): ControllerPanel {
   const robot = h('div', { class: 'cvs-controller-robot', text: 'Robot status' });
   const metric = (label: string) => {
     const value = h('b', { text: '—' });
-    const el = h('div', { class: 'cvs-controller-metric' }, h('span', { text: label }), value);
-    return { el, value };
+    const title = h('span', { text: label });
+    const el = h('div', { class: 'cvs-controller-metric' }, title, value);
+    return { el, title, value };
   };
   const arm = metric('Arm'), bag = metric('Bag'), intake = metric('Intake'), slingshot = metric('Slingshot');
   const travel = h('div', { class: 'cvs-controller-travel', hidden: true });
@@ -92,12 +97,18 @@ export function createControllerPanel(): ControllerPanel {
   isolateKeys(root);
   document.body.append(root);
   let expanded = false;
+  let latestInput: DriverInput | undefined;
+  let latestState: ControllerPanelState | undefined;
+  let lastTravel: number | undefined;
 
   function syncVisibility() {
     document.body.classList.toggle('cvs-controller-on', !root.hidden);
     document.body.classList.toggle('cvs-controller-expanded', !root.hidden && expanded);
+    // Paint the latest controls immediately on opening, even while paused.
+    if (!root.hidden && expanded && latestInput && latestState) panel.update(latestInput, latestState);
   }
   function setExpanded(value: boolean) {
+    if (expanded === value) return;
     expanded = value;
     details.hidden = !value;
     toggle.setAttribute('aria-expanded', String(value));
@@ -109,8 +120,15 @@ export function createControllerPanel(): ControllerPanel {
 
   const panel: ControllerPanel = {
     update(input, state) {
-      setText(source, state.sourceLabel || 'Input unavailable');
-      source.title = state.sourceLabel || 'Input unavailable';
+      const label = state.sourceLabel || 'Input unavailable';
+      if (source.title !== label) {
+        setText(source, label);
+        source.title = label;
+      }
+      latestInput = input;
+      latestState = state;
+      if (!expanded || root.hidden) return;
+
       setText(robot, state.robotName || 'Robot status');
       const leftX = axis(input.leftX), leftY = axis(input.leftY), rightX = axis(input.rightX), rightY = axis(input.rightY);
       for (const [side, x, y] of [['left', leftX, leftY], ['right', rightX, rightY]] as const) {
@@ -127,23 +145,34 @@ export function createControllerPanel(): ControllerPanel {
       setText(arm.value, typeof angle === 'number' && Number.isFinite(angle) ? `${Math.round(angle * 180 / Math.PI)}°` : '—');
       const range = state.armRangeRad;
       const hasTravel = typeof angle === 'number' && Number.isFinite(angle) && range && range.every(Number.isFinite) && range[1] > range[0];
-      travel.hidden = !hasTravel;
-      if (hasTravel) {
-        const percent = Math.round(Math.max(0, Math.min(1, (angle! - range[0]) / (range[1] - range[0]))) * 100);
-        travelFill.style.width = `${percent}%`;
-        arm.el.title = `Arm at ${percent}% of its travel`;
-      } else arm.el.removeAttribute('title');
+      const percent = hasTravel ? Math.round(Math.max(0, Math.min(1, (angle! - range[0]) / (range[1] - range[0]))) * 100) : undefined;
+      if (percent !== lastTravel) {
+        lastTravel = percent;
+        if (travel.hidden !== !hasTravel) travel.hidden = !hasTravel;
+        if (percent === undefined) arm.el.removeAttribute('title');
+        else {
+          travelFill.style.width = `${percent}%`;
+          arm.el.title = `Arm at ${percent}% of its travel`;
+        }
+      }
       setText(bag.value, state.held === undefined ? '—' : state.held ? 'Held' : 'None');
       bag.el.classList.toggle('is-active', state.held === true);
+      const xg = state.robotId === 'xg';
+      setText(slingshot.title, xg ? 'Catapult' : 'Slingshot');
+      setText(intake.title, xg ? 'Claw' : 'Intake');
       const amount = state.intake;
-      setText(intake.value, typeof amount !== 'number' || !Number.isFinite(amount) ? '—' : amount > 0.05 ? 'In' : amount < -0.05 ? 'Reverse' : 'Stopped');
+      setText(intake.value, typeof amount !== 'number' || !Number.isFinite(amount) ? '—' : amount > 0.05 ? (xg ? 'Close' : 'In') : amount < -0.05 ? (xg ? 'Open' : 'Reverse') : (xg ? 'Hold' : 'Stopped'));
       intake.el.classList.toggle('is-warning', typeof amount === 'number' && amount < -0.05);
       setText(slingshot.value, state.slingshot ? SLINGSHOT_LABEL[state.slingshot] ?? '—' : '—');
       slingshot.el.classList.toggle('is-active', state.slingshot === 'ready');
-      stm.hidden = !state.stm;
-      setText(stm, state.stm ? `STM · ${state.stm}` : '');
+      if (stm.hidden !== !state.stm) stm.hidden = !state.stm;
+      setText(stm, state.stm ? `${xg ? 'XG' : 'STM'} · ${state.stm}` : '');
     },
-    setVisible(value) { root.hidden = !value; syncVisibility(); },
+    setVisible(value) {
+      if (root.hidden === !value) return;
+      root.hidden = !value;
+      syncVisibility();
+    },
     setExpanded,
     toggle() { root.hidden = !root.hidden; syncVisibility(); },
     destroy() {

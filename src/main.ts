@@ -31,7 +31,7 @@ import { showPause, hidePause, isPauseOpen } from './ui/pause';
 import { createStatsPanel } from './ui/statsPanel';
 import { createControlsCard } from './ui/controlsCard';
 import { createControllerPanel } from './ui/controllerPanel';
-import { robotSound, playCue, setMuted, isMuted } from './ui/sound';
+import { robotSound, stopSounds, playCue, setMuted, isMuted } from './ui/sound';
 import { getSettings, updateSettings, onSettings, shapeAxis, DEFAULT_HOTKEYS, type CvsSettings } from './settings';
 import { PRESET_KEYS } from './modes/assist';
 import { MouseTurn } from './input/mouse';
@@ -95,12 +95,16 @@ input.attach();
 const mouse = new MouseTurn(canvas);
 
 // ---- settings: key overrides, driving feel, camera angle, graphics ----
+let applied: CvsSettings | undefined;
 function applySettings(st: CvsSettings) {
-  input.keyboard.setMaps([keymapWithOverrides(DEFAULT_KEYMAPS[0], st.keys.p1), keymapWithOverrides(DEFAULT_KEYMAPS[1], st.keys.p2)]);
+  const previous = applied;
+  applied = st;
+  if (previous?.keys !== st.keys) input.keyboard.setMaps([keymapWithOverrides(DEFAULT_KEYMAPS[0], st.keys.p1), keymapWithOverrides(DEFAULT_KEYMAPS[1], st.keys.p2)]);
   input.gamepad.overrides = st.padButtons as typeof input.gamepad.overrides;
   mouse.enabled = st.mouseTurn; mouse.sensitivity = st.mouseSensitivity;
   if (!st.mouseTurn) mouse.release();
   rig.angleDeg = st.cameraAngle;
+  if (previous?.graphics === st.graphics) return;
   const g = ({
     low: { pr: 0.75, sh: false, map: 512, detail: 'low' },
     fast: { pr: 1, sh: true, map: 1024, detail: 'medium' },
@@ -175,24 +179,23 @@ function startReplay(results = false) {
   if (trail) scene.add(trail.line);
   if (resultPanel) resultPanel.hidden = true;
   if (!results) {
-    hud.setVisible(false);
+    hud.setVisible(false, true);
     stats.setVisible(false);
     controllerPanel.setVisible(false);
     card.setVisible(false);
   }
   mouse.release();
-  robotSound(undefined);
+  stopSounds();
   const panel = replayPanel(frames,()=>CAMERA_LABEL[rig.next()],()=>replay?.close());
   const aims = display.group.children.filter(o=>o.name==='xg-aim');
   replay = {
     tick(dt) {
-      const ix=panel.frame(dt);
-      const frame=frames[ix];
+      const { frame, index: ix, seek, playing } = panel.frame(dt);
       display.sync(frame);
       for (const ring of aims) ring.visible = false;
       trail?.show(ix);
       arena.setScoreboard({mode:'Replay',score:frame.score,time:Math.max(0,60-frame.time),practice:match.practice});
-      rig.update(dt,display.robotPose(0),match.robots[0].slot.team);
+      rig.update(playing ? dt : 0, display.robotPose(0), match.robots[0].slot.team, seek);
       renderer.render(scene,camera);
     },
     close() {
@@ -200,6 +203,8 @@ function startReplay(results = false) {
       panel.destroy();
       trail?.dispose();
       display.sync();
+      rig.update(0, display.robotPose(0), match.robots[0].slot.team, true);
+      input.keyboard.clear();
       hudUpdate(match.live());
       if (resultPanel) {
         renderer.render(scene,camera);
@@ -222,6 +227,7 @@ let hudUpdate: (s: MatchLiveState) => void = (s) => {
   arena.setScoreboard({ mode: MODE_INFO[s.setup.mode].name, time: s.timeRemaining, score: s.score.total, practice: s.practice });
 };
 let onResult: (r: MatchResult) => void = (r) => {
+  robotSound();
   hud.setVisible(false);
   stats.setVisible(false);
   card.setVisible(false);
@@ -233,7 +239,7 @@ function openMenu() {
   replay?.close();
   recording = new ReplayBuffer();
   status('');
-  robotSound(undefined);
+  stopSounds();
   mouse.release();
   controllerLive = undefined;
   controllerPanel.setVisible(false);
@@ -282,6 +288,7 @@ let starting = false;
 async function startMatch(setup: MatchSetup, session?: OnlineMatch) {
   if (starting) return;
   starting = true;
+  stopSounds();
   const r = new MatchRunner();
   let pending: MatchView | undefined;
   const loading = h('div',{class:'cv-loading',role:'status'},h('span'),h('b',{text:'Preparing the field…'}));
@@ -293,7 +300,7 @@ async function startMatch(setup: MatchSetup, session?: OnlineMatch) {
   slowPractice = false;
   hud.resetSpeed();
   status('');
-  recording = new ReplayBuffer();
+  recording = new ReplayBuffer(setup.mode === 'practice' ? 302 : 1650);
   recordOrigin = -1; recordedEnd = false;
   try {
     lastSetup = setup;
@@ -307,7 +314,9 @@ async function startMatch(setup: MatchSetup, session?: OnlineMatch) {
     await v.build();
     if (session && online !== session) { v.dispose(); r.sim.dispose(); return; }
     scene.add(v.group);
+    input.keyboard.clear();
     runner = r; view = v;
+    fpsAcc = fpsN = 0;
     r.onEnd = (res) => {
       if (session) { session.finished = true; session.peer.send({ type: 'result', result: res }); }
       onResult(res);
@@ -426,6 +435,7 @@ async function joinOnline(code: string, lan = false) {
           const mine = robotEntry(packet.setup.robots[1].robot);
           card.show(mine.name, mine.controls, 'guest');
           rig.set(getSettings().camera);
+          input.keyboard.clear();
           match.ready = true;
           match.peer.send({ type: 'ready' });
         })().catch(error => onlineError(match, error));
@@ -544,9 +554,11 @@ applySettings(getSettings());
 function pauseMatch() {
   if (!runner || runner.phase === 'ended' || runner.phase === 'settling') return;
   runner.pause();
+  stopSounds();
+  input.keyboard.clear();
   mouse.release();
   showPause({
-    onResume: () => runner?.resume(getSettings().resumeCountdown),
+    onResume: () => runner?.resume(getSettings().resumeCountdown && runner.phase === 'running'),
     onRestart: online ? undefined : () => void startMatch(lastSetup),
     onSettings: () => openSettings(),
     onMenu: () => openMenu(),
@@ -585,7 +597,8 @@ function shapeInputs(all: DriverInput[], dt: number): DriverInput[] {
 
 let last = performance.now(), fps = 60, fpsAcc = 0, fpsN = 0;
 function frame(now: number) {
-  const dt = Math.min((now - last) / 1000, 0.05);
+  const realDt = Math.max(0, (now - last) / 1000);
+  const dt = Math.min(realDt, 0.05);
   last = now;
   if (workspace) {
     workspace.frame(dt, now);
@@ -618,7 +631,7 @@ function frame(now: number) {
       hudUpdate(match.live);
       const slot = match.role === 'host' ? 0 : 1;
       rig.update(dt, view.robotPose(slot), slot === 0 ? 'red' : 'blue');
-      stats.update({ held: !!match.live.held[slot], fps: dt ? Math.round(1 / dt) : 60,
+      stats.update({ held: !!match.live.held[slot], fps: realDt ? Math.round(1 / realDt) : 60,
         loads: `${match.live.loadsLeft.red} / ${match.live.loadsLeft.blue}`, input: match.role === 'host' ? 'Online host' : 'Online guest' });
     }
   } else if (runner && view && !menuOpen) {
@@ -641,13 +654,13 @@ function frame(now: number) {
     }
     view.sync();
     hudUpdate(state);
-    fpsAcc += dt; fpsN++;
+    fpsAcc += realDt; fpsN++;
     if (fpsAcc >= 0.5) { fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; }
     const meIdx = runner.robots.findIndex((r) => r.slot.driver === 'player1');
     const loads = state.practice ? '∞' : `${state.loadsLeft.red}${MODE_INFO[state.setup.mode].teamwork ? ` / ${state.loadsLeft.blue}` : ''}`;
     stats.update({ held: !!state.held[Math.max(0, meIdx)], fps: Math.round(fps), loads, input: mouse.locked() ? 'Keyboard + mouse' : input.gamepad.pads().length ? 'Gamepad' : 'Keyboard' });
-    const me = runner.robots.findIndex((r) => r.slot.driver === 'player1');
-    rig.update(dt, view.robotPose(Math.max(0, me)), runner.robots[Math.max(0, me)]?.slot.team ?? 'red');
+    const me = Math.max(0, meIdx);
+    rig.update(dt, view.robotPose(me), runner.robots[me].slot.team);
   } else if (runner && view) {
     // paused / settings open: keep the frozen match on screen and the HUD state current
     hudUpdate(runner.live());
@@ -659,13 +672,16 @@ function frame(now: number) {
     const state = controllerLive!, slot = online?.role === 'guest' ? 1 : 0;
     const source = input.source(0);
     controllerPanel.update(polled[0] ?? emptyInput(), {
+      robotId: state.setup.robots[slot].robot,
       robotName: robotEntry(state.setup.robots[slot].robot).name,
       sourceLabel: source === 'usb' ? 'VEX IQ · USB' : source === 'gamepad' ? 'Gamepad' : 'Keyboard',
       ...state.mechanisms?.[slot], held: state.held?.[slot], stm: state.stm?.[slot],
     });
   }
-  const playing = online ? online.live?.phase === 'running' && !online.live.paused && !online.finished : runner?.phase === 'running' && !runner.paused;
-  robotSound(playing && !menuOpen ? view?.audioPose(online?.role === 'guest' ? 1 : 0) : undefined);
+  const live = controllerLive;
+  const slot = online?.role === 'guest' ? 1 : 0;
+  const playing = live?.phase === 'running' && !live.paused && !live.resumeIn && !menuOpen && !online?.finished;
+  robotSound(playing ? view?.audioPose(slot, live.elapsed, live.mechanisms?.[slot]?.shots) : undefined);
   renderer.render(scene, camera);
   void metalField?.update(now, view?.group);
   requestAnimationFrame(frame);

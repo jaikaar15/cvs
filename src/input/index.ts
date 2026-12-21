@@ -69,6 +69,7 @@ export class InputManager {
       next.push(mergeInputs(keyboard, pad));
       this.sources[p] = pad && (hasActivity(pad) || !hasActivity(keyboard)) ? padSources[p] : 'keyboard';
     }
+    this.keyboard.finishPoll();
     this.cur = next;
     return next;
   }
