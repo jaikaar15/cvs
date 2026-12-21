@@ -2,7 +2,7 @@
 // real straight wall pieces and corners, laid out for Level Up's 6 x 8 ft field (7 pieces along each long side, 5 along
 // each short side, a corner piece covering the last 6 in of each side). They replace the plain boxes drawn for the
 // perimeter; the collision boxes in field.ts sit where these walls' inner faces are. Merged into one mesh (one draw
-// call, and a plain mesh so the native Metal field lighting traces it as an occluder). The floor stays the textured
+// call, with the original four walls retained as the native Metal shadow proxies). The floor stays the textured
 // plane (the tile CAD's top is flat; its puzzle edges only show as the seams the texture already draws).
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';

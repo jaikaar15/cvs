@@ -215,11 +215,11 @@ export class MatchView {
   }
 
   /** world position of a robot's chassis (for cameras) */
-  robotPose(i: number): { pos: THREE.Vector3; yaw: number } | null {
+  robotPose(i: number): { pos: THREE.Vector3; yaw: number; robot: string } | null {
     const v = this.robots[i]?.visual.chassis;
     if (!v) return null;
     const e = new THREE.Euler().setFromQuaternion(v.quaternion, 'ZYX');
-    return { pos: v.position.clone(), yaw: e.z };
+    return { pos: v.position.clone(), yaw: e.z, robot: this.robots[i].robot };
   }
 
   dispose() {

@@ -1,6 +1,6 @@
 # CVS Strategy Board and Autonomous Lab
 
-Open **Strategy & autonomous** from the main menu. The workspace controls one simulated Flop or RoboHive.
+Open **Strategy Lab** from the main menu. The workspace controls one simulated Flop or RoboHive.
 
 ## Plan a route
 

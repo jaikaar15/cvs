@@ -186,7 +186,9 @@ export function exampleRoutine(scenario: Scenario): Routine {
     ] };
     case 'stm': return { ...base, robot: 'robohive', outcome: 'score', commands: [
       { kind: 'arm', preset: 'L3', timeout: 4 }, { kind: 'wind', timeout: 4 },
-      { kind: 'speed', fraction: 0.25 }, { kind: 'intake', direction: 1 },
+      // Use the practice approach speed so the bag slides flat onto the
+      // wound tray. A faster pickup can leave one end on a side bracket.
+      { kind: 'speed', fraction: 0.22 }, { kind: 'intake', direction: 1 },
       { kind: 'drive', inches: 9.3, timeout: 6 }, { kind: 'possession', timeout: 3 },
       { kind: 'wait', seconds: 0.6 }, { kind: 'stm', timeout: 8 },
     ] };

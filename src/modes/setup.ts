@@ -35,6 +35,9 @@ export interface MatchSetup {
   stopTimeOptIn?: boolean;
   /** Unranked RoboHive practice starts; omitted for free driving and all matches. */
   drill?: PracticeDrill;
+  /** Mirrored training lane and optional full conveyor pickup. Never applied to timed matches. */
+  drillSide?: Team;
+  floorPickup?: boolean;
   /** Local practice team; no tournament or online identity. */
   practiceTeam?: string;
 }
@@ -93,6 +96,8 @@ export interface MatchLiveState {
   stm?: string[];
   /** Physical mechanism state, also sent by the LAN host for the guest's display. */
   mechanisms?: RobotLiveState[];
+  /** Instrumented drill feedback, measured from live MuJoCo bodies. */
+  training?: { heightIn: number; cradle: boolean; shots: number; toStopIn: number; reversing: boolean };
 }
 
 export interface MatchResult {

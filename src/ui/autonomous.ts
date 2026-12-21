@@ -1,3 +1,4 @@
+import { recordFinish } from './history';
 import './autonomous.css';
 import { compileCode, formatCode } from '../autonomous/code';
 import type { MatchSetup, MatchResult, LoaderMode } from '../modes/setup';
@@ -702,7 +703,7 @@ export class AutonomousWorkspace {
       this.runner = runner;
       if (runner.codingSkills) {
         runner.setup.stopTimeOptIn = this.skillsStopTime;
-        runner.onEnd = result => { this.skillsResult = result; addAttempt(result); this.refreshTransport(); };
+        runner.onEnd = result => { this.skillsResult = result; recordFinish(result); addAttempt(result); this.refreshTransport(); };
       }
       this.loadedRoutine = routine;
       this.originalScore = this.score(routine, runner);

@@ -5,8 +5,11 @@
 // end-buzzer / load / warning sound cues from state changes. update() is cheap enough to call every frame: it only
 // touches the DOM when something changed.
 import './ui.css';
+import './match.css';
+import { Pause, Camera, Keyboard, History } from 'lucide';
+import { icon, tool } from './icons';
 import { MODE_INFO, type MatchLiveState, type MatchSetup, type Team } from '../modes/setup';
-import { PRACTICE_DRILLS, practiceDrill } from '../modes/practice';
+import { PRACTICE_DRILLS, practiceDrill, drillTarget } from '../modes/practice';
 import type { RuleWarning } from '../game/rules';
 import { h, isolateKeys, noFocus, setText } from './dom';
 import { RULE_TITLE, TEAM_NAME, WarningDeduper, cleanMessage, clockView, isPractice, isSkills, levelRows, loadTotals, ruleForCode } from './format';
@@ -19,6 +22,7 @@ export interface Hud {
   update(state: MatchLiveState, onlineTeam?: Team): void;
   flash(text: string): void;
   setVisible(v: boolean): void;
+  resetSpeed(): void;
   onEndEarly(cb: () => void): void;
   onLoad(cb: (team: Team) => void): void;
   onMenu(cb: () => void): void;
@@ -33,7 +37,14 @@ const TOAST_MS = 4500, MAX_TOASTS = 4;
 
 let current: Hud | null = null;
 
-export function createHud(): Hud {
+interface MatchTools {
+  pause(): void;
+  camera(): void;
+  controls(): void;
+  replay(): void;
+  slow(active: boolean): void;
+}
+export function createHud(tools?: MatchTools): Hud {
   current?.destroy();
 
   const endEarlyCbs: (() => void)[] = [], loadCbs: ((t: Team) => void)[] = [], menuCbs: (() => void)[] = [], retryCbs: (() => void)[] = [];
@@ -55,7 +66,18 @@ export function createHud(): Hud {
   const retryBtn = noFocus(h('button', { class: 'cvs-btn cvs-btn-sm', type: 'button', text: 'Retry',
     onclick: () => retryCbs.forEach(f => f()) }));
   const drillTitle = h('b'), drillHint = h('p');
-  const practicePanel = h('div', { class: 'cvs-hud-panel cvs-hud-practice', hidden: true }, drillTitle, drillHint, retryBtn);
+  const speed = noFocus(h('button', { class:'cvs-btn cvs-btn-sm', 'aria-pressed':'false', title:'Half-speed practice', text:'0.5×', onclick:()=>{
+    const slow = speed.getAttribute('aria-pressed')!=='true';
+    speed.setAttribute('aria-pressed',String(slow));
+    tools?.slow(slow);
+  }}));
+  const replay = noFocus(h('button',{class:'cvs-btn cvs-btn-sm',onclick:()=>tools?.replay()},icon(History,14),'Replay'));
+  const metrics = h('div',{class:'cv-measured'});
+  const practicePanel = h('div', { class: 'cvs-hud-panel cvs-hud-practice', hidden: true }, drillTitle, drillHint,
+    metrics, h('div',{class:'cv-practice-tools'},retryBtn,tools&&speed,tools&&replay));
+  const pause = noFocus(tool('Pause',Pause,()=>tools?.pause()));
+  const controlBar = h('div',{class:'cvs-hud-bar'},menuBtn,
+    tools && pause,tools && noFocus(tool('Change camera',Camera,tools.camera)),tools && noFocus(tool('Toggle controls',Keyboard,tools.controls)));
   const stmText = h('span');
   const stmTitle = h('b', { text: 'STM' });
   const stmPanel = h('div', { class: 'cvs-hud-panel cvs-hud-stm', hidden: true, role: 'status' }, stmTitle, stmText);
@@ -76,7 +98,7 @@ export function createHud(): Hud {
   const makeZone = (team: Team): Zone => {
     const count = h('b', { class: 'cvs-zone-count', text: '0' });
     const pips = h('div', { class: 'cvs-pips' });
-    const busy = h('span', { class: 'cvs-zone-busy', hidden: true, text: 'loading' });
+    const busy = h('span', { class: 'cvs-zone-busy', hidden: true, text: 'occupied' });
     const btn = noFocus(h('button', { class: 'cvs-btn cvs-btn-sm cvs-zone-load', type: 'button', hidden: true, onclick: () => loadCbs.forEach((f) => f(team)) },
       'Load', h('kbd', { text: LOAD_KEY[team] })));
     const el = h('div', { class: `cvs-zone is-${team}` },
@@ -96,7 +118,7 @@ export function createHud(): Hud {
 
   const root = h('div', { class: 'cvs-hud' },
     h('div', { class: 'cvs-hud-top' },
-      h('div', { class: 'cvs-hud-left' }, h('div', { class: 'cvs-hud-bar' }, menuBtn, h('span', { class: 'cvs-hud-brand', text: 'CVS' })), scorePanel, practicePanel, stmPanel),
+      h('div', { class: 'cvs-hud-left' }, controlBar, scorePanel, practicePanel, stmPanel),
       h('div', { class: 'cvs-hud-center' }, clockPanel, swapBanner, doneBtn),
       h('div', { class: 'cvs-hud-right' }, loadsPanel)),
     pausedEl, countEl, flashEl, toasts);
@@ -117,6 +139,7 @@ export function createHud(): Hud {
 
   function applySetup(setup: MatchSetup, onlineTeam?: Team) {
     const info = MODE_INFO[setup.mode];
+    pause.hidden = onlineTeam === 'blue';
     skills = isSkills(setup.mode);
     optIn = skills && !!setup.stopTimeOptIn;
     manual = setup.loader === 'manual';
@@ -127,8 +150,8 @@ export function createHud(): Hud {
     for (const team of TEAMS) {
       const button = zones[team].btn;
       button.hidden = !manual || (!!onlineTeam && onlineTeam !== team);
-      const keys = effectiveKeymap(0, getSettings().keys).buttons.matchLoad;
-      setText(button.querySelector('kbd')!, onlineTeam ? (keys ?? []).map(keyLabel).join(' / ') : LOAD_KEY[team]);
+      const keys = effectiveKeymap(onlineTeam || team==='red' ? 0 : 1, getSettings().keys).buttons.matchLoad;
+      setText(button.querySelector('kbd')!, (keys ?? []).map(keyLabel).join(' / ') || LOAD_KEY[team]);
     }
     root.classList.toggle('is-skills', skills);
     root.classList.toggle('is-practice', practice);
@@ -175,7 +198,7 @@ export function createHud(): Hud {
 
   function update(s: MatchLiveState, onlineTeam?: Team) {
     const isPrac = !!s.practice || isPractice(s.setup.mode);
-    const key = `${s.setup.mode}|${s.setup.loader}|${s.setup.stopTimeOptIn ? 1 : 0}|${isPrac ? 1 : 0}|${onlineTeam ?? ''}|${s.setup.drill ?? ''}`;
+    const key = `${JSON.stringify(getSettings().keys)}|${s.setup.mode}|${s.setup.loader}|${s.setup.stopTimeOptIn ? 1 : 0}|${isPrac ? 1 : 0}|${onlineTeam ?? ''}|${s.setup.drill ?? ''}`;
     if (key !== setupKey) {
       setupKey = key;
       practice = isPrac;
@@ -186,17 +209,55 @@ export function createHud(): Hud {
     practicePanel.hidden = !practice;
     retryBtn.disabled = s.phase === 'idle';
     const drill = practiceDrill(s.setup), settings = getSettings();
-    const hotkey = (key: 'preset4' | 'stow') => keyLabel(DEFAULT_HOTKEYS[key]);
-    const stmKeys = effectiveKeymap(0, settings.keys).buttons.fUp?.map(keyLabel).join(' / ') || 'STM';
-    const fireKeys = effectiveKeymap(0, settings.keys).buttons.eDown?.map(keyLabel).join(' / ') || 'Fire';
+    const hotkey = (key: 'preset3' | 'preset4' | 'stow') => keyLabel(DEFAULT_HOTKEYS[key]);
+    const keyboard = effectiveKeymap(0,settings.keys);
+    const stmKeys = keyboard.buttons.fUp?.map(keyLabel).join(' / ') || 'STM';
+    const fireKeys = keyboard.buttons.eDown?.map(keyLabel).join(' / ') || 'Fire';
     setText(drillTitle, [s.setup.practiceTeam, drill ? PRACTICE_DRILLS[drill].name : 'Free practice'].filter(Boolean).join(' · '));
-    const target = drill === 'stm' || drill === 'manual-l3' ? 'red-1' : 'preload-red';
-    const success = !!drill && s.score.perBag[target]?.goal === (drill === 'stm' || drill === 'manual-l3' ? 'red-L3' : 'L4-a');
-    setText(drillHint, success ? 'Scored! Retry to repeat the drill.' : drill === 'stm'
-      ? `Hold Shift for a gentle pickup. Release drive, then tap ${stmKeys} at the load zone.`
-      : drill === 'manual-l3' ? `Hold Shift for a gentle pickup, then stop. Wait for Ready and tap ${fireKeys} to fire. Keep the rear aimed at the middle of L3.`
-      : drill === 'l4' ? `Hold Shift to approach the post, stop, then ${hotkey('preset4')} to throw. ${hotkey('stow')} lowers the arm to release the bag.`
-      : 'Retry restores your starting field.');
+    replay.disabled = s.elapsed < .3;
+    const target = drillTarget(s.setup);
+    const success = !!target && s.score.perBag[target.bag]?.goal === target.goal;
+    const state = s.mechanisms?.[0];
+    const info = s.training;
+    const armed = state?.slingshot === 'ready';
+    const low = (state?.armAngleRad ?? 0) < .2;
+    const drive = keyLabel(keyboard.leftY[1]);
+    const pickup = 'Hold Shift + '+drive+' for a gentle pickup.';
+    const hint = () => {
+      if (success) return 'Scored! Retry to repeat the drill.';
+      if (!drill || !info) {
+        if (s.setup.robots[0].robot !== 'robohive') return 'Retry restores the starting field.';
+        if (armed) return 'Aim the rear at L3. Tap '+fireKeys+' to launch.';
+        if (state?.slingshot === 'settling') return 'Brake and let the bag settle into the tray.';
+        return 'L4 pickup · Keep the arm down. L3 pickup · Press '+hotkey('preset3')+' before driving in.';
+      }
+      if (drill === 'l4') {
+        if (!low && (state?.armAngleRad ?? 0) < 1.5 && info.cradle) return 'Hold still as the arm swings toward the platform.';
+        if (!low) return 'Press '+hotkey('stow')+' to lower the arm clear of the platform.';
+        if (!info.cradle) return pickup+' Keep the arm down until the bag reaches the cradle.';
+        return info.toStopIn > .25 ? 'Drive slowly toward the post until the front reaches the base.'
+          : 'Stop driving. Press '+hotkey('preset4')+' to throw, then '+hotkey('stow')+' to lower the arm.';
+      }
+      if (info.shots) return 'Check the flight in Replay. The bag must settle clear of the robot.';
+      if ((state?.armAngleRad ?? 0) < .85) return s.elapsed < 1.5 ? 'Preparing the tray. Wait for the cradle to clear the conveyor.' : 'Press '+hotkey('preset3')+' to lift the cradle and wind the tray before pickup.';
+      if (info.reversing) return 'Keep the sticks centered while STM lines up the rear shot.';
+      if (drill === 'stm' && info.toStopIn < .65) return armed ? 'Release drive and tap '+stmKeys+' to reverse and fire.' : 'Stop driving. Wait for the bag to settle on the tray.';
+      if (info.toStopIn > .65) return pickup+' '+info.toStopIn.toFixed(1)+' in to the stop mark.';
+      if (info.toStopIn < -2) return 'Reverse slowly by '+(-info.toStopIn).toFixed(1)+' in to line up the shot.';
+      if (state?.slingshot==='queued') return 'Shot queued. Keep still while the bag settles.';
+      if (armed) return 'Ready. Aim the rear at L3 and tap '+fireKeys+' to launch.';
+      if (state?.slingshot==='settling') return 'Stop driving. Let the bag settle on the tray.';
+      return 'Stop driving. Let the conveyor move the bag onto the tray.';
+    };
+    setText(drillHint, hint());
+    drillHint.classList.toggle('is-scored',success);
+    metrics.hidden = !info;
+    if (info) {
+      const phase = success ? 'Scored' : info.cradle ? 'In cradle' : info.shots ? 'Released' : armed ? 'Ready' :
+        state?.slingshot === 'settling' ? 'On tray' : state?.slingshot === 'queued' ? 'Queued' :
+        info.heightIn>1.5 ? 'Lifting' : 'On field';
+      setText(metrics,phase+'  ·  Bag '+info.heightIn.toFixed(1)+' in  ·  Arm '+Math.round((state?.armAngleRad??0)*180/Math.PI)+'°');
+    }
     const message = s.stm?.[onlineTeam === 'blue' ? 1 : 0] ?? '';
     setText(stmTitle, s.setup.robots[onlineTeam === 'blue' ? 1 : 0]?.robot === 'xg' ? 'Load' : 'STM');
     stmPanel.hidden = !message;
@@ -283,7 +344,7 @@ export function createHud(): Hud {
       lastLeft[team] = left;
       const busy = !!s.loaderBusy?.[team] && left > 0 && (running || s.phase === 'countdown');
       if (z.busy.hidden === busy) z.busy.hidden = !busy;
-      const can = manual && running && left > 0;
+      const can = manual && running && !busy && left > 0;
       if (z.btn.disabled === can) z.btn.disabled = !can;
     }
 
@@ -300,7 +361,15 @@ export function createHud(): Hud {
   const hud: Hud = {
     update,
     flash,
+    resetSpeed() { speed.setAttribute('aria-pressed','false'); },
     setVisible(v) {
+      if (!v) {
+        nextCheer=0; previousScore=undefined; lastPhase=''; lastCount=''; setupKey=''; lastResume=false;
+        delete root.dataset.phase;
+        toasts.replaceChildren(); dedupe.reset();
+        flashEl.classList.remove('is-on');
+        countEl.classList.remove('is-on');
+      }
       root.hidden = !v;
       document.body.classList.toggle('cvs-hud-on', v);
     },

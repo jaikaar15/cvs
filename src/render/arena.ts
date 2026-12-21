@@ -74,16 +74,16 @@ function ledWallTexture(): { tex: THREE.CanvasTexture | null; draw: (s: Paramete
     c.fillStyle = '#c9d4ff'; c.font = '600 64px system-ui, -apple-system, Segoe UI, sans-serif';
     c.fillText('CVS  ·  Crappy Vex Simulator', 1024, s ? 380 : 600);
     if (s) {
-      const t = s.practice || !Number.isFinite(s.time) ? 'PRACTICE' : `${Math.floor(Math.max(0, s.time) / 60)}:${String(Math.max(0, Math.ceil(s.time)) % 60).padStart(2, '0')}`;
+      const t = s.practice || !Number.isFinite(s.time) ? 'PRACTICE' : `${Math.floor(Math.max(0, Math.ceil(s.time)) / 60)}:${String(Math.max(0, Math.ceil(s.time)) % 60).padStart(2, '0')}`;
       c.fillStyle = '#ffffff'; c.font = '800 300px ui-monospace, Menlo, monospace';
-      c.fillText(t, 700, 680);
+      c.fillText(t, 700, 680, 1090);
       c.fillStyle = '#9fb0e8'; c.font = '600 56px system-ui, -apple-system, sans-serif';
-      c.fillText(s.mode.toUpperCase(), 700, 880);
+      c.fillText(s.practice ? 'UNLIMITED LOADS' : s.mode.toUpperCase(), 700, 880, 1080);
       c.fillStyle = 'rgba(255,255,255,0.08)'; c.fillRect(1320, 500, 560, 380);
       c.fillStyle = '#ffd23a'; c.font = '800 260px ui-monospace, Menlo, monospace';
       c.fillText(String(s.score), 1600, 680);
       c.fillStyle = '#9fb0e8'; c.font = '600 56px system-ui, -apple-system, sans-serif';
-      c.fillText('ALLIANCE SCORE', 1600, 840);
+      c.fillText(s.practice ? 'PRACTICE SCORE' : 'SCORE', 1600, 840, 510);
     }
     tex.needsUpdate = true;
   };

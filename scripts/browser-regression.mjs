@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 const baseURL = process.env.CVS_URL ?? 'http://127.0.0.1:5180';
 const output = process.env.CVS_ARTIFACTS ?? 'artifacts/qa';
 await mkdir(output, { recursive: true });
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH ?? '/usr/bin/chromium', headless: process.env.CVS_HEADED !== '1', args: ['--no-sandbox'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH ?? (process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : '/usr/bin/chromium'), headless: process.env.CVS_HEADED !== '1', args: ['--no-sandbox'] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1050 } });
 page.setDefaultTimeout(30000);
 await page.addInitScript(() => localStorage.setItem('cvs.settings.v1', JSON.stringify({ graphics: 'low', sound: false })));

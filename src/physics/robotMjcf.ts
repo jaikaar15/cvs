@@ -109,7 +109,7 @@ export function robotCollisionBits(slot = 0): { contype: number; conaffinity: nu
   return { contype: own, conaffinity: 1 | FIELD_TRIM_BIT | (all & ~own) };
 }
 
-const boxVolume = (b: BoxDef) => 8 * b.half[0] * b.half[1] * b.half[2];
+const boxVolume = (b: BoxDef) => b.contactOnly ? 0 : 8 * b.half[0] * b.half[1] * b.half[2];
 
 /** A body frame in the robot's start pose, in the XZ plane: origin (x, z) and pitch (radians about +Y). */
 interface Frame2 { x: number; z: number; pitch: number }

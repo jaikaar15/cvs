@@ -1,3 +1,8 @@
+import { replayPanel } from './ui/replay';
+import { ReplayBuffer } from './modes/replay';
+import { shotTrail } from './render/shotTrail';
+import { drillTarget } from './modes/practice';
+import { h } from './ui/dom';
 import { maxArenaFinish } from './render/maxFinish';
 import { MetalField, hasMetalField } from './render/metalField';
 import { addFieldCad } from './render/fieldCad';
@@ -37,7 +42,7 @@ import { remoteInput, snapshot, type ClientPacket, type HostPacket } from './net
 import { hideOnlineLobby, browseLan, lanRequest, showOnlineLobby } from './ui/onlineLobby';
 
 const canvas = document.getElementById('view') as HTMLCanvasElement;
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -118,7 +123,14 @@ onSettings(applySettings);
 
 // ---- HUD / menus (src/ui) ----
 const $ = (id: string) => document.getElementById(id);
-const hud = createHud();
+let slowPractice = false;
+const hud = createHud({
+  pause: () => pauseMatch(),
+  camera: () => status(CAMERA_LABEL[rig.next()]),
+  controls: () => card.toggle(),
+  slow: slow => { slowPractice = slow; },
+  replay: () => startReplay(),
+});
 hud.setVisible(false);
 const stats = createStatsPanel();
 stats.setVisible(false);
@@ -145,6 +157,63 @@ interface OnlineMatch {
   finished?: boolean;
 }
 let online: OnlineMatch | undefined;
+let recording = new ReplayBuffer();
+let replay: { tick(dt:number): void; close(): void } | undefined;
+let recordOrigin = -1, recordedEnd = false;
+
+// Replays use the same view with independent pose arrays. While reviewing a
+// practice run, physics and input polling are suspended at the exact live step.
+function startReplay(results = false) {
+  if (online || !runner || !view || recording.length < 2 || replay) return;
+  const match = runner, display = view;
+  const frames = recording.recent(results ? Infinity : 12);
+  const resultPanel = document.querySelector<HTMLElement>('.cvs-results');
+  const showCard = !document.querySelector<HTMLElement>('.cvs-ctrlcard')?.hidden;
+  const target = drillTarget(match.setup);
+  const bag = target && match.sim.bagBodyIds[match.bags.findIndex(b => b.id === target.bag)]?.[0];
+  const trail = bag !== undefined ? shotTrail(frames,bag) : undefined;
+  if (trail) scene.add(trail.line);
+  if (resultPanel) resultPanel.hidden = true;
+  if (!results) {
+    hud.setVisible(false);
+    stats.setVisible(false);
+    controllerPanel.setVisible(false);
+    card.setVisible(false);
+  }
+  mouse.release();
+  robotSound(undefined);
+  const panel = replayPanel(frames,()=>CAMERA_LABEL[rig.next()],()=>replay?.close());
+  const aims = display.group.children.filter(o=>o.name==='xg-aim');
+  replay = {
+    tick(dt) {
+      const ix=panel.frame(dt);
+      const frame=frames[ix];
+      display.sync(frame);
+      for (const ring of aims) ring.visible = false;
+      trail?.show(ix);
+      arena.setScoreboard({mode:'Replay',score:frame.score,time:Math.max(0,60-frame.time),practice:match.practice});
+      rig.update(dt,display.robotPose(0),match.robots[0].slot.team);
+      renderer.render(scene,camera);
+    },
+    close() {
+      replay=undefined;
+      panel.destroy();
+      trail?.dispose();
+      display.sync();
+      hudUpdate(match.live());
+      if (resultPanel) {
+        renderer.render(scene,camera);
+        resultPanel.hidden = false;
+        resultPanel.querySelector<HTMLButtonElement>('.cvs-res-foot button')?.focus();
+      } else {
+        hud.setVisible(true);
+        stats.setVisible(true);
+        card.setVisible(showCard);
+      }
+    }
+  };
+}
+
 let lastSetup: MatchSetup = defaultSetup('teamwork-solo');
 let controllerLive: MatchLiveState | undefined;
 let hudUpdate: (s: MatchLiveState) => void = (s) => {
@@ -157,10 +226,15 @@ let onResult: (r: MatchResult) => void = (r) => {
   stats.setVisible(false);
   card.setVisible(false);
   controllerPanel.setVisible(false);
-  showResults(r, { onRetry: online ? undefined : () => { hideResults(); void startMatch(lastSetup); }, onMenu: () => { hideResults(); openMenu(); } });
+  showResults(r, { onReplay: !online && recording.length > 1 ? () => startReplay(true) : undefined, onRetry: online ? undefined : () => { hideResults(); void startMatch(lastSetup); }, onMenu: () => { hideResults(); openMenu(); } });
 };
 
 function openMenu() {
+  replay?.close();
+  recording = new ReplayBuffer();
+  status('');
+  robotSound(undefined);
+  mouse.release();
   controllerLive = undefined;
   controllerPanel.setVisible(false);
   const session = online;
@@ -181,9 +255,11 @@ function openMenu() {
   hidePause();
   hideResults();
   runner?.sim.dispose();
-  runner = null; // the field keeps showing the last match frozen behind the menu
+  runner = null;
+  view?.dispose();
+  view = null;
   rig.set('overview');
-  showMainMenu({ robots: ROBOTS.map((r) => ({ id: r.id, name: r.name, available: r.available })), onStart: (setup, lan) => { hideMainMenu(); if (setup.mode === 'auto-skills') { workspace = new AutonomousWorkspace(() => { workspace = undefined; openMenu(); }, renderAutonomousPreview, setup); } else if (setup.mode === 'teamwork-online') void hostOnline(setup, lan); else void startMatch(setup); },
+  showMainMenu({ studio: { renderer, environment: scene.environment! }, robots: ROBOTS.map((r) => ({ id: r.id, name: r.name, available: r.available })), onStart: (setup, lan) => { hideMainMenu(); if (setup.mode === 'auto-skills') { workspace = new AutonomousWorkspace(() => { workspace = undefined; openMenu(); }, renderAutonomousPreview, setup); } else if (setup.mode === 'teamwork-online') void hostOnline(setup, lan); else void startMatch(setup); },
     onAutonomous: () => {
       hideMainMenu();
       workspace = new AutonomousWorkspace(() => { workspace = undefined; openMenu(); }, renderAutonomousPreview);
@@ -206,15 +282,28 @@ let starting = false;
 async function startMatch(setup: MatchSetup, session?: OnlineMatch) {
   if (starting) return;
   starting = true;
+  const r = new MatchRunner();
+  let pending: MatchView | undefined;
+  const loading = h('div',{class:'cv-loading',role:'status'},h('span'),h('b',{text:'Preparing the field…'}));
+  if (!session) document.body.append(loading);
+  hud.setVisible(false);
+  controllerPanel.setVisible(false);
+  card.setVisible(false);
+  stats.setVisible(false);
+  slowPractice = false;
+  hud.resetSpeed();
+  status('');
+  recording = new ReplayBuffer();
+  recordOrigin = -1; recordedEnd = false;
   try {
     lastSetup = setup;
     controllerLive = undefined;
     view?.dispose();
+    view = null;
     runner?.sim.dispose();
     runner = null;
-    const r = new MatchRunner();
     await r.start(setup);
-    const v = new MatchView(r);
+    const v = pending = new MatchView(r);
     await v.build();
     if (session && online !== session) { v.dispose(); r.sim.dispose(); return; }
     scene.add(v.group);
@@ -230,7 +319,13 @@ async function startMatch(setup: MatchSetup, session?: OnlineMatch) {
     card.show(mine.name, mine.controls, session ? 'host' : undefined);
     rig.set(setup.mode === 'teamwork-local' ? 'overview' : getSettings().camera);
     (window as any).cvs.flop = (v as any).robots?.[0]?.visual;
-  } finally { starting = false; }
+  } catch (error) {
+    pending?.dispose();
+    r.sim.dispose();
+    runner = null; view = null;
+    if (session) throw error;
+    showOnlineLobby({title:'Unable to start the match',message:error instanceof Error ? error.message : 'Check the local model files and try again.',cancel:openMenu});
+  } finally { starting = false; loading.remove(); }
 }
 
 function makeOnline(role: OnlineMatch['role']): OnlineMatch {
@@ -460,8 +555,10 @@ function pauseMatch() {
 
 // ---- hotkeys: Esc pause, H controls card, M mute, V camera, 1-4 / 0 arm presets ----
 addEventListener('keydown', (e) => {
-  if (isMainMenuOpen() || isSettingsOpen() || isPauseOpen() || (!runner && online?.role !== 'guest') || e.repeat) return;
+  if (replay || isMainMenuOpen() || isSettingsOpen() || isPauseOpen() || (!runner && online?.role !== 'guest') || e.repeat) return;
+  if (runner?.phase === 'ended' || online?.finished) return;
   const code = e.code;
+  if (code === 'Home') { e.preventDefault(); rig.set('overview'); status(CAMERA_LABEL.overview); return; }
   if (code === DEFAULT_HOTKEYS.pause) { if (online?.role === 'guest') hud.flash('The host controls match pause.'); else pauseMatch(); e.preventDefault(); return; }
   if (code === DEFAULT_HOTKEYS.toggleCard) { card.toggle(); return; }
   if (code === DEFAULT_HOTKEYS.mute) { setMuted(!isMuted()); hud.flash(isMuted() ? 'Sound off' : 'Sound on'); return; }
@@ -475,7 +572,7 @@ addEventListener('keydown', (e) => {
     }
   }
 });
-addEventListener('blur', () => { if (!online && runner?.phase === 'running' && !runner.paused) pauseMatch(); });
+addEventListener('blur', () => { if (!online && !replay && runner?.phase === 'running' && !runner.paused) pauseMatch(); });
 
 /** Stick shaping (response curve + top-speed cap) and mouse turning on player 1. */
 function shapeInputs(all: DriverInput[], dt: number): DriverInput[] {
@@ -495,6 +592,8 @@ function frame(now: number) {
     requestAnimationFrame(frame);
     return;
   }
+  if (isMainMenuOpen() || (!online && runner?.phase === 'ended' && !replay)) { requestAnimationFrame(frame); return; }
+  if (replay) { replay.tick(dt); requestAnimationFrame(frame); return; }
   const usb = getVexConnection();
   const polled = input.poll(usb && (usb.transport === 'hid' || usb.transport === 'native') ? usb.getInput(input.gamepad.overrides) : null);
   const all = shapeInputs(polled, dt);
@@ -525,7 +624,21 @@ function frame(now: number) {
   } else if (runner && view && !menuOpen) {
     if (input.pressed(0, 'matchLoad')) runner.requestLoad('red' as Team);
     if (input.pressed(1, 'matchLoad')) runner.requestLoad('blue' as Team);
-    const state = runner.frame(dt, playerInputs(all));
+    const scale = runner.practice && slowPractice && runner.phase==='running' && !runner.resumeIn ? .5 : 1;
+    const state = runner.frame(dt*scale, playerInputs(all));
+    if (!recordedEnd && (state.phase === 'running' || state.phase === 'settling' || state.phase === 'ended')) {
+      const data = runner.sim.data;
+      if (recordOrigin < 0) recordOrigin = data.time;
+      const info = state.training;
+      const target = info && drillTarget(state.setup);
+      const scored = target && state.score.perBag[target.bag]?.goal === target.goal;
+      const path = scored ? 'Scored' : info?.cradle ? 'In cradle' : info?.shots ? 'Released'
+        : state.setup.drill === 'l4' ? (info && info.heightIn > 12 ? 'In flight' : 'Intake')
+        : state.mechanisms?.[0].slingshot;
+      const phase = info ? 'Bag ' + info.heightIn.toFixed(1) + ' in · ' + path : MODE_INFO[state.setup.mode].name;
+      recording.capture(data,data.time-recordOrigin,state.score.total,phase,state.phase==='ended');
+      recordedEnd = state.phase === 'ended';
+    }
     view.sync();
     hudUpdate(state);
     fpsAcc += dt; fpsN++;

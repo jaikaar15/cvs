@@ -19,7 +19,7 @@ let busy = false;
 let frames = 0;
 const rooms = createRoomHandler();
 const routes = new Map();
-const mime = {'.html':'text/html','.js':'text/javascript','.css':'text/css','.wasm':'application/wasm','.glb':'model/gltf-binary','.json':'application/json'};
+const mime = {'.html':'text/html','.js':'text/javascript','.css':'text/css','.wasm':'application/wasm','.woff2':'font/woff2','.webp':'image/webp','.glb':'model/gltf-binary','.json':'application/json'};
 const server = createServer(async (req,res) => {
   try {
     const host = '127.0.0.1:'+server.address().port;
@@ -85,5 +85,5 @@ tracer.on('exit',()=>{hardware=false});
 process.stdin.resume();process.stdin.on('end',()=>{tracer.kill();process.exit()});
 process.on('SIGTERM',()=>{tracer.kill();process.exit()});
 // Stable origin preserves settings and Skills records between launches.
-server.listen(5186,'127.0.0.1');await once(server,'listening');
+server.listen(process.argv.includes('--preview') ? 5196 : 5186,'127.0.0.1');await once(server,'listening');
 console.log('http://127.0.0.1:'+server.address().port+'/');

@@ -37,6 +37,10 @@ function fieldTriangles(group: THREE.Group): Float32Array {
   group.traverse(object => {
     const mesh = object as THREE.Mesh;
     if (!mesh.isMesh || !mesh.castShadow || (mesh as THREE.InstancedMesh).isInstancedMesh || mesh.geometry.type === 'PlaneGeometry') return;
+    // The visible CAD perimeter alone contains 688,800 triangles on Max.
+    // Its four hidden box walls already describe the same occluder. Traverse
+    // those boxes even after fieldCad hides them, keeping the frame below 16 MiB.
+    if (mesh.name === 'field:perimeter-cad') return;
     const pos = mesh.geometry.attributes.position, index = mesh.geometry.index;
     for (let i = 0; i < (index?.count ?? pos.count); ++i) {
       v.fromBufferAttribute(pos, index ? index.getX(i) : i).applyMatrix4(mesh.matrixWorld);

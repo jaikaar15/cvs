@@ -4,7 +4,7 @@ import type { ButtonKey } from './input/keyboard';
 
 export type GraphicsPreset = 'low' | 'fast' | 'nice' | 'ultra' | 'max';
 export type StickResponse = 'normal' | 'precise';
-export type CameraModeSetting = 'overview' | 'chase' | 'driver' | 'fpv';
+export type CameraModeSetting = 'overview' | 'chase' | 'driver' | 'fpv' | 'top';
 
 export interface CvsSettings {
   // General
@@ -39,7 +39,7 @@ export const DEFAULT_HOTKEYS: Record<HotkeyAction, string> = {
 };
 
 export const DEFAULT_SETTINGS: CvsSettings = {
-  sound: true, endgameCue: true, resumeCountdown: true, showControlsCard: true, showStats: true,
+  sound: true, endgameCue: true, resumeCountdown: true, showControlsCard: false, showStats: true,
   camera: 'overview', cameraAngle: 35, graphics: 'nice',
   stickResponse: 'normal', speedCap: 1, mouseTurn: false, mouseSensitivity: 1,
   keys: { p1: {}, p2: {} }, padButtons: {},

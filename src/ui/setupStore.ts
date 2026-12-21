@@ -66,7 +66,11 @@ export function setupForMode(mode: ModeId, prefs?: Partial<MatchSetup> | null, r
   if (base.aiDifficulty !== undefined) out.aiDifficulty = isDifficulty(p.aiDifficulty) ? p.aiDifficulty : base.aiDifficulty;
   if (base.stopTimeOptIn !== undefined) out.stopTimeOptIn = typeof p.stopTimeOptIn === 'boolean' ? p.stopTimeOptIn : base.stopTimeOptIn;
   const drill = practiceDrill({ ...out, drill: p.drill });
-  if (drill) out.drill = drill;
+  if (drill) {
+    out.drill = drill;
+    if (p.drillSide === 'blue') out.drillSide = 'blue';
+    if (drill === 'l4' && p.floorPickup === true) out.floorPickup = true;
+  }
   if (mode === 'practice' && typeof p.practiceTeam === 'string' && p.practiceTeam.trim()) out.practiceTeam = p.practiceTeam.trim().slice(0, 50);
   return out;
 }

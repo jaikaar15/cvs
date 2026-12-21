@@ -7,7 +7,9 @@ app="${1:-$PWD/CVS.app}"
 ./native/fetch-sparkle.sh
 sparkle="$PWD/native/vendor/Sparkle"
 mkdir -p "$(dirname "$app")"
-if [[ -e "$app" ]] && [[ "$(plutil -extract CFBundleIdentifier raw -o - "$app/Contents/Info.plist" 2>/dev/null || true)" != local.cvs.simulator ]]; then
+identifier=local.cvs.simulator
+if [[ "${CVS_LOCAL_PREVIEW:-0}" == 1 ]]; then identifier=local.cvs.simulator.preview; fi
+if [[ -e "$app" ]] && [[ "$(plutil -extract CFBundleIdentifier raw -o - "$app/Contents/Info.plist" 2>/dev/null || true)" != "$identifier" ]]; then
   echo "Destination already contains another file or application." >&2
   exit 1
 fi
@@ -40,10 +42,14 @@ plist["CFBundleVersion"] = os.environ.get("CVS_BUILD", str(config["build"]))
 plist["CFBundleShortVersionString"] = os.environ.get("CVS_VERSION", config["version"])
 feed = os.environ.get("CVS_UPDATE_FEED") or (
     f'https://github.com/{config["repository"]}/releases/latest/download/appcast.xml' if config["repository"] else "")
+if os.environ.get("CVS_LOCAL_PREVIEW") == "1":
+    plist["CFBundleIdentifier"] = "local.cvs.simulator.preview"
+    plist["CFBundleName"] = "CVS Revamp"
+    feed = ""
 if feed:
     plist["SUFeedURL"] = feed
 plist["SUPublicEDKey"] = config["publicKey"]
-plist["SUEnableAutomaticChecks"] = True
+plist["SUEnableAutomaticChecks"] = bool(feed)
 plist["SUAutomaticallyUpdate"] = False
 plist["SUVerifyUpdateBeforeExtraction"] = True
 plist["LSMinimumSystemVersion"] = "13.0"

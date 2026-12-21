@@ -12,7 +12,7 @@ if (!process.env.CVS_TURN_SECRET || !process.env.CVS_TURN_URLS?.split(',').every
   throw new Error('Set CVS_TURN_SECRET and CVS_TURN_URLS to the shared secret and URLs for your TURN service.');
 }
 const rooms = createRoomHandler();
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.json': 'application/json' };
+const types = { '.glb': 'model/gltf-binary', '.woff2': 'font/woff2', '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.json': 'application/json' };
 createServer(async (req, res) => {
   try {
     const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);

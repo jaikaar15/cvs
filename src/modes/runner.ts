@@ -19,7 +19,7 @@ import { Execution, NEUTRAL, type RobotPose } from '../autonomous/execution';
 import { scenarioSetup, validateRoutine, type Routine, type Scenario } from '../autonomous/model';
 import { ROBOHIVE } from '../robots/robohiveSpec';
 import { XG_ARM_SWEEP, XG_L3_THROW_IN, XG_L4_THROW_IN } from '../robots/xgSpec';
-import { practiceDrill } from './practice';
+import { practiceDrill, drillTarget } from './practice';
 import { AI_PARTNER_ROBOT, defaultSetup, MODE_INFO, type MatchLiveState, type MatchResult, type MatchSetup, type LoaderMode, type RobotSlot, type Team } from './setup';
 
 /** XG: only the fully folded claw (0 deg, lying over the catapult) is in a shot's way; measured, every arm angle from
@@ -42,9 +42,14 @@ type Pose = { x: number; y: number; yawDeg: number };
 
 export function startPose(setup: MatchSetup, team: Team, scenario?: Scenario): Pose {
   const drill = scenario === 'pickup' ? 'stm' : practiceDrill(setup);
-  if (drill === 'stm') return { x: 25 * IN, y: 29 * IN, yawDeg: 0 };
-  if (drill === 'manual-l3') return { x: -43 * IN, y: 4.2 * IN, yawDeg: -90 };
-  if (drill === 'l4') return { x: 12 * IN, y: 20.5 * IN, yawDeg: -90 };
+  if (drill) {
+    const sign = setup.drillSide === 'blue' ? -1 : 1;
+    const pose = (x: number, y: number, yaw: number): Pose =>
+      ({ x: sign*x*IN, y: sign*y*IN, yawDeg: yaw + (sign < 0 ? 180 : 0) });
+    if (drill === 'stm') return pose(25, 29, 0);
+    if (drill === 'manual-l3') return pose(-43, 4.2, -90);
+    return pose(12, setup.floorPickup ? 28 : 20.5, -90);
+  }
   if (!MODE_INFO[setup.mode].teamwork) return Field.SKILLS_ROBOT_START; // by the red pyramid (RSC3)
   return Field.ROBOT_STARTS[team]; // red = Team 1 (wall shared with the blue pyramid), blue = Team 2 (SG1)
 }
@@ -52,12 +57,19 @@ export function startPose(setup: MatchSetup, team: Team, scenario?: Scenario): P
 export function scenarioBags(setup: MatchSetup, scenario?: Scenario): BagSpawn[] {
   const source = MODE_INFO[setup.mode].teamwork ? Field.BAG_STARTS : Field.SKILLS_BAG_STARTS;
   const bags: BagSpawn[] = source.map(bag => ({ ...bag }));
-  if (scenario === 'pickup' || practiceDrill(setup) === 'stm') {
-    Object.assign(bags.find(bag => bag.id === 'red-1')!, { x: 42 * IN, y: 29 * IN, z: 0.015, yawDeg: 90 });
-  }
-  if (practiceDrill(setup) === 'manual-l3') {
-    Object.assign(bags.find(bag => bag.id === 'red-1')!, { x: -43 * IN,
-      y: (4.2 - ROBOHIVE.ramp.foot[0][0] - 5) * IN, z: .015, yawDeg: 0 });
+  const drill = scenario === 'pickup' ? 'stm' : practiceDrill(setup);
+  const blue = setup.drillSide === 'blue', sign = blue ? -1 : 1;
+  const place = (id: string, x: number, y: number, yaw: number) => {
+    Object.assign(bags.find(bag => bag.id === id)!, { x: x*sign*IN, y: y*sign*IN, z:.015, yawDeg:yaw + (blue ? 180 : 0) });
+  };
+  const target = blue ? 'blue-1' : 'red-1';
+  if (drill === 'stm') place(target, 42, 29, 90);
+  if (drill === 'manual-l3') place(target, -43, 4.2 - ROBOHIVE.ramp.foot[0][0] - 5, 0);
+  if (drill === 'l4' && setup.floorPickup) {
+    // The standard corner bag at (18,30) overlaps a rear wheel in this start.
+    // Move it outside the approach corridor before compiling the world.
+    place(blue ? 'blue-5' : 'red-7', 23, 30, 90);
+    place('yellow-1', 12, 28 - ROBOHIVE.ramp.foot[0][0] - 4, -45);
   }
   return bags;
 }
@@ -182,6 +194,7 @@ export class MatchRunner {
   stopRoutine() {
     if (!this.execution) return;
     this.execution.stop();
+    this.pendingManualFire.clear();
     this.stm.clear();
     this.armTargets[0] = null;
     const { ctrl } = this.robots[0];
@@ -252,7 +265,7 @@ export class MatchRunner {
       }
       robotXmls.push(robotXml(spec, pose, i));
       actXmls.push(robotActuatorsXml(spec));
-      if (entry.preload && drill !== 'stm' && drill !== 'manual-l3') {
+      if (entry.preload && (!drill || (drill === 'l4' && !setup.floorPickup))) {
         const t = (pose.yawDeg * Math.PI) / 180, [px, py, pz] = entry.preload.pos;
         preloads.push({ id: `preload-${slot.team}`, color: 'yellow', x: pose.x + px * Math.cos(t) - py * Math.sin(t), y: pose.y + px * Math.sin(t) + py * Math.cos(t), z: pz, yawDeg: pose.yawDeg + entry.preload.yawDeg });
       }
@@ -260,7 +273,8 @@ export class MatchRunner {
     if (!skills) {
       for (const team of ['red', 'blue'] as Team[]) {
         if (!slots.some((s) => s.team === team)) {
-          const p = zoneDropPose(team);
+          // Leave the active training lane clear, including in the mirrored STM exercise.
+          const p = zoneDropPose(drill && setup.drillSide === 'blue' ? 'red' : team);
           preloads.push({ id: `preload-${team}`, color: 'yellow', x: p.x, y: p.y, z: p.z + 0.001, yawDeg: p.yawDeg });
         }
       }
@@ -342,6 +356,10 @@ export class MatchRunner {
    * AI / remote drivers pass their commands in `commands` instead.
    */
   frame(dt: number, inputs: (DriverInput | undefined)[], commands: (RobotCommand | undefined)[] = []): MatchLiveState {
+    // The wall clock, loader, referee and physics share a frame budget. A tab
+    // stall must never consume match time in which no dynamics were integrated.
+    if (!Number.isFinite(dt) || dt <= 0) return this.live();
+    dt = Math.min(.05, dt);
     if (this.codingSkills) return this.skillsFrame(dt);
     if (this.execution) {
       const execution = this.execution;
@@ -391,12 +409,13 @@ export class MatchRunner {
       if (this.countdown <= 0) { this.phase = 'running'; this.countdown = 0; }
       this.sim.advance(dt); // robots stationary until the timer starts (SG1)
     } else if (running) {
+      dt = Math.min(dt, this.timeRemaining);
       this.sim.advance(dt);
       this.elapsed += dt;
       if (this.practice) this.recycleLoads(dt);
       for (const id of this.loader.update(dt)) this.parked.delete(id);
       this.monitor(dt);
-      if (!this.practice && this.elapsed >= MATCH_SECONDS) this.beginSettling();
+      if (!this.practice && this.elapsed >= MATCH_SECONDS - 1e-9) { this.elapsed = MATCH_SECONDS; this.beginSettling(); }
     } else if (this.phase === 'settling') {
       this.sim.advance(dt);
       this.settle += dt;
@@ -495,6 +514,9 @@ export class MatchRunner {
     const loaded = r.ctrl.loadedSlingshot;
     if (loaded) run.lastLoaded = now;
     if (run.firedAt !== undefined) {
+      // The input frame and the first physics substep can sample the same
+      // instant. Hold the release until the winch has actually stepped.
+      if (now === run.firedAt) return { ...ZERO, aux: -1 };
       if (now - run.firedAt > 0.3) {
         this.stm.delete(i);
         this.stmMessage(i, 'Shot released — manual control');
@@ -513,7 +535,13 @@ export class MatchRunner {
     const target = Math.atan2(y - sign * 33, x + sign * 43);
     const error = Math.atan2(Math.sin(target - heading), Math.cos(target - heading));
     const dof = this.sim.model.body_dofadr[body];
-    const turn = Math.max(-0.16, Math.min(0.16, 0.7 * error - 0.06 * d.qvel[dof + 5]));
+    // Correct a large heading error before building up speed. Otherwise the
+    // rear corner can sweep a floor bag under the chassis and spin the robot.
+    const aimTolerance = 0.12; // radians
+    const excess = Math.max(0, Math.abs(error) - aimTolerance);
+    const reverse = 0.92 - Math.min(0.72, 4 * excess);
+    const steering = 0.7 * error - 0.06 * d.qvel[dof + 5] + Math.sign(error) * excess * 1.5;
+    const turn = Math.max(-0.36, Math.min(0.36, steering));
     const speed = Math.max(0, -sign * d.qvel[dof]);
     // Empirical release window includes the moving launch and braking stroke. Higher
     // reverse speed needs an earlier release; full-match tests cover both lanes and FPS.
@@ -525,7 +553,7 @@ export class MatchRunner {
     const inWindow = sign * x <= fireX;
     // A bouncing bag may lose a contact for one frame while it is still in the tray.
     // Keep aiming if the shot isn't ready; never discard the macro at the firing boundary.
-    if ((inWindow || brake) && Math.abs(error) < 0.12 && now - run.lastLoaded < 0.15) {
+    if ((inWindow || brake) && Math.abs(error) < aimTolerance && now - run.lastLoaded < 0.15) {
       run.firedAt = now;
       this.stmMessage(i, 'Firing at L3');
       return { ...ZERO, aux: -1 };
@@ -536,7 +564,7 @@ export class MatchRunner {
       return ZERO;
     }
     this.stmMessage(i, 'Backing up · aiming at L3');
-    return { ...ZERO, left: -0.92 - turn, right: -0.92 + turn };
+    return { ...ZERO, left: -reverse - turn, right: -reverse + turn };
   }
 
   /**
@@ -852,6 +880,29 @@ export class MatchRunner {
     return Math.abs(data.xpos[3 * bi]) > FIELD.length / 2 + 1 * IN;
   }
 
+  private trainingReadout() {
+    const target = drillTarget(this.setup);
+    if (!target) return;
+    const index = this.bags.findIndex(b => b.id === target.bag);
+    const id = this.sim.bagBodyIds[index]?.[0];
+    if (id === undefined) return;
+    const ctrl = this.robots[0].ctrl, pos = this.sim.data.xpos;
+    const sign = this.setup.drillSide === 'blue' ? -1 : 1;
+    const ch = 3 * ctrl.bodies.chassis;
+    // Along-track distance to the drill's starting shot. Only drives the coach.
+    // The arm reaches L4 with the scoop against the base. At the manual mark
+    // the robot's rear is about 15 in from L1. STM starts in the load zone.
+    const x = sign * pos[ch] / IN, y = sign * pos[ch + 1] / IN;
+    const toStopIn = this.setup.drill === 'l4' ? Math.hypot(x - 12, y - 6) - 12.65
+      : this.setup.drill === 'stm' ? 34 - x : y + 6.5;
+    return {
+      heightIn: pos[3*id+2]/IN,
+      cradle: ctrl.bagOn('cradle'),
+      shots: ctrl.shots,
+      toStopIn, reversing: !!this.stm.get(0)?.reversing,
+    };
+  }
+
   live(): MatchLiveState {
     const t = this.timeRemaining;
     return {
@@ -869,6 +920,7 @@ export class MatchRunner {
       paused: this.paused,
       resumeIn: this.resumeIn,
       held: this.robots.map((_, i) => !!this.heldFlags[i]),
+      training: this.trainingReadout(),
       mechanisms: this.robots.map((r, i) => ({
         armAngleRad: r.spec.arm ? r.ctrl.armAngle : undefined,
         armRangeRad: r.spec.arm ? [r.spec.arm.range[0] * Math.PI / 180, r.spec.arm.range[1] * Math.PI / 180] : undefined,

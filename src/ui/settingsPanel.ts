@@ -17,7 +17,7 @@ import {
 import { playCue } from './sound';
 import type { PadAction } from '../settings';
 
-export interface SettingsOptions { onClose?(): void }
+export interface SettingsOptions { tab?: Tab; onClose?(): void }
 type Tab = 'general' | 'controls';
 
 let root: HTMLElement | null = null;
@@ -38,7 +38,7 @@ export function openSettings(opts: SettingsOptions = {}): void {
   onCloseCb = opts.onClose;
   returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
-  let tab: Tab = lastTab;
+  let tab: Tab = opts.tab ?? lastTab;
   let writing = false;
   const write = (patch: Partial<CvsSettings>) => { writing = true; try { updateSettings(patch); } finally { writing = false; } };
 
@@ -157,7 +157,7 @@ export function openSettings(opts: SettingsOptions = {}): void {
           toggle('showStats', 'Stats panel', 'Bag held, FPS, loads left and active input.'))),
       section('Camera',
         h('p', { class: 'cvs-note cvs-set-lead', text: 'Starting view. V or Tab cycles views during a match.' }),
-        choice(['overview', 'chase', 'driver', 'fpv'] as const, s.camera, (v) => CAMERA_INFO[v], (v) => write({ camera: v }), 4),
+        choice(['overview', 'chase', 'driver', 'fpv', 'top'] as const, s.camera, (v) => CAMERA_INFO[v], (v) => write({ camera: v }), 5),
         slider('Camera angle', 15, 75, 1, s.cameraAngle, (v) => `${v}°`, (v) => write({ cameraAngle: v }))),
       section('Graphics',
         choice(hasMetalField() ? ['low', 'fast', 'nice', 'ultra', 'max'] as const : ['low', 'fast', 'nice', 'ultra'] as const, s.graphics, (v) => GRAPHICS_INFO[v], (v) => write({ graphics: v }), 4)),

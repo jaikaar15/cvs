@@ -1,4 +1,5 @@
 import Cocoa
+import UniformTypeIdentifiers
 import WebKit
 import Sparkle
 
@@ -11,6 +12,7 @@ final class Simulator: NSObject, NSApplicationDelegate, WKNavigationDelegate, WK
     var web: WKWebView!
     var origin: URL?
     var quitting = false
+    let preview = Bundle.main.bundleIdentifier == "local.cvs.simulator.preview"
     let smoke = CommandLine.arguments.contains("--verify-match")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -21,7 +23,7 @@ final class Simulator: NSObject, NSApplicationDelegate, WKNavigationDelegate, WK
         main.submenu?.addItem(withTitle: "About CVS", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
         let checkUpdates = NSMenuItem(title: "Check for Updates…", action: #selector(checkForUpdates(_:)), keyEquivalent: "")
         checkUpdates.target = self
-        main.submenu?.addItem(checkUpdates)
+        if !preview { main.submenu?.addItem(checkUpdates) }
         main.submenu?.addItem(.separator())
         main.submenu?.addItem(withTitle: "Quit CVS", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         let edit = NSMenuItem(title:"Edit", action:nil, keyEquivalent:"")
@@ -32,9 +34,10 @@ final class Simulator: NSObject, NSApplicationDelegate, WKNavigationDelegate, WK
         }
         NSApp.mainMenu = menu
         window = NSWindow(contentRect:NSRect(x:0,y:0,width:1120,height:760),styleMask:[.titled,.closable,.miniaturizable,.resizable],backing:.buffered,defer:false)
-        window.title="CVS"; window.center()
+        window.title = preview ? "CVS Revamp" : "CVS"; window.center()
         let config = WKWebViewConfiguration()
         config.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "iqUSB")
+        config.userContentController.addScriptMessageHandler(self, contentWorld: .page, name: "matchCSV")
         if smoke { config.websiteDataStore = .nonPersistent() }
         web = WKWebView(frame:window.contentView!.bounds,configuration:config)
         web.navigationDelegate=self
@@ -46,10 +49,11 @@ final class Simulator: NSObject, NSApplicationDelegate, WKNavigationDelegate, WK
         let resources=Bundle.main.resourceURL!
         server.executableURL=Bundle.main.bundleURL.appendingPathComponent("Contents/MacOS/node")
         server.arguments=[resources.appendingPathComponent("server.mjs").path]
+        if preview { server.arguments?.append("--preview") }
         let port=Pipe();server.standardOutput=port;server.standardInput=lifetime
         server.terminationHandler={ [weak self] _ in DispatchQueue.main.async {
             guard let self, !self.quitting else {return}
-            self.error("The local simulator server stopped. Check that port 5186 is available.")
+            self.error("The local simulator server stopped. Check that port \(self.preview ? 5196 : 5186) is available.")
         }}
         do { try server.run() } catch { self.error(error.localizedDescription); return }
         DispatchQueue.global().async {
@@ -78,6 +82,24 @@ final class Simulator: NSObject, NSApplicationDelegate, WKNavigationDelegate, WK
         guard message.frameInfo.isMainFrame, let origin,
               message.frameInfo.securityOrigin.protocol == "http", message.frameInfo.securityOrigin.host == origin.host,
               message.frameInfo.securityOrigin.port == origin.port else { replyHandler(nil, "Invalid origin"); return }
+        if message.name == "matchCSV" {
+            guard let csv = message.body as? String, csv.utf8.count < 65536,
+                  csv.hasPrefix("Finished (UTC),Mode,Robots,Points,Warnings,Loads,Stop time (s)") else {
+                replyHandler(nil, "Invalid match history")
+                return
+            }
+            let panel = NSSavePanel()
+            panel.allowedContentTypes = [.commaSeparatedText]
+            panel.nameFieldStringValue = "cvs-matches.csv"
+            panel.beginSheetModal(for: window) { result in
+                guard result == .OK, let destination = panel.url else { replyHandler(false, nil); return }
+                do {
+                    try csv.write(to: destination, atomically: true, encoding: .utf8)
+                    replyHandler(true, nil)
+                } catch { replyHandler(nil, error.localizedDescription) }
+            }
+            return
+        }
         switch message.body as? String {
         case "connect": replyHandler(self.controller.connect(), nil)
         case "read": replyHandler(self.controller.poll(), nil)

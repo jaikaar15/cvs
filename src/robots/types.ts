@@ -17,7 +17,11 @@ export type V3 = [number, number, number];
 
 /** Collision box: centre + half sizes, in the owning body's frame; optional pitch (degrees about +Y, + tips the box's
  *  +X end downward) for sloped members like arm rails. */
-export interface BoxDef { pos: V3; half: V3; pitch?: number; }
+export interface BoxDef {
+  pos: V3; half: V3; pitch?: number;
+  /** Collision envelope only. The mass is already represented by the body's other boxes. */
+  contactOnly?: boolean;
+}
 
 export interface MotorDef {
   /** output shaft rpm at full voltage after gearing (VEX IQ Smart Motor: 120 rpm free at the motor) */
@@ -138,6 +142,9 @@ export interface MechActuatorDef {
   startState?: 1 | -1;
   /** winch: start fully wound (the joint is authored at its wound end), e.g. a catapult that starts cocked */
   startWound?: boolean;
+  /** A slide winch with a flexible tray back. Index into the body's collision boxes, maximum
+   *  sheet deflection and length of the stop zone (m), viscous drag on the paying-out spool (N·s/m). */
+  slideRelease?: { wallBox: number; flex: number; stopZone: number; payoutDrag: number };
 }
 
 export interface MechBodyDef {
@@ -181,10 +188,7 @@ export interface RobotPhysicsSpec {
   steeringScale?: number;
   /** The winch re-arms (winds back down) automatically this long after every release, in seconds. */
   autoLoadDwell?: number;
-  /** A winch-driven slide that launches bags (RoboHive's slingshot): when the released carriage reaches its top stop,
-   *  every bag it carried leaves with the carriage's velocity just before the stop (a clean release, like the real
-   *  tray). Without it the soft contacts of the floppy 3-segment bag against the tray wall at the stop scrubbed most
-   *  of the backward speed off and the shot went straight up, differently for every bag orientation. */
+  /** XG's hinged catapult uses the arm velocity at the bag's seat on release. */
   cleanLaunch?: boolean;
   /** with cleanLaunch on a hinge: the height (m) above the throwing body's origin, along its local z, at which the bag
    *  is launched. A real bag lies squashed flat on the tray; the sim bag's rigid plates sit higher or lower from one load

@@ -10,6 +10,7 @@ const button=name=>page.getByRole('button',{name,exact:true});
 const activate=async name=>{await button(name).focus();await page.keyboard.press('Enter');};
 try{
  await page.goto(process.env.CVS_URL??'http://127.0.0.1:5184');
+ await page.getByRole('radio',{name:'Skills',exact:true}).check();
  await page.getByRole('radio',{name:/Autonomous Coding Skills/}).click();
  await page.getByLabel('Record a Stop Time',{exact:false}).check();
  await activate('Start Autonomous Coding Skills run');

@@ -1,69 +1,156 @@
-// Camera modes: free overview (orbit controls), chase cam behind the player's robot, and the driver-station view
-// (eye height behind the team's wall, like a real driver).
+// All camera positions are in metres, Z up. The tactical view uses the same
+// field orientation as the Strategy Board (red pyramid on the upper left).
 import * as THREE from 'three';
 import type { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { FIELD } from '../types';
+import { FIELD, IN } from '../types';
 import type { Team } from '../modes/setup';
+import { LOAD_TABLES } from '../game/loader';
+import { PERIMETER } from '../game/field';
 
-export type CameraMode = 'overview' | 'chase' | 'driver' | 'fpv';
-export const CAMERA_MODES: CameraMode[] = ['overview', 'chase', 'driver', 'fpv'];
-export const CAMERA_LABEL: Record<CameraMode, string> = { overview: 'Field overview', chase: 'Chase cam', driver: 'Driver station', fpv: 'Robot view' };
+export type CameraMode = 'overview' | 'chase' | 'driver' | 'fpv' | 'top';
+export const CAMERA_MODES: CameraMode[] = ['overview', 'chase', 'driver', 'fpv', 'top'];
+export const CAMERA_LABEL: Record<CameraMode, string> = {
+  overview: 'Field overview', chase: 'Chase cam', driver: 'Driver station', fpv: 'Robot view', top: 'Tactical overhead',
+};
+
+type Target = { pos: THREE.Vector3; yaw: number; robot?: string };
+const Z = new THREE.Vector3(0, 0, 1);
+const deg = THREE.MathUtils.degToRad;
+
+// Include the outside edges of both load tables, the tall backstops, and
+// the perimeter. A circle enclosing the arena wastes space on wider screens.
+const limits: THREE.Vector3[] = [];
+const edge = PERIMETER.thick + PERIMETER.gap;
+for (const sign of [-1, 1]) {
+  for (const end of [-1, 1]) {
+    const x = sign * (FIELD.length / 2 + edge), y = end * (FIELD.width / 2 + edge);
+    limits.push(new THREE.Vector3(x, y, 0), new THREE.Vector3(x, y, sign === -end ? 10 * IN : PERIMETER.height));
+  }
+  const table = LOAD_TABLES[sign < 0 ? 'blue' : 'red'];
+  for (const x of [table.min[0], table.max[0]]) for (const y of [table.min[1], table.max[1]]) {
+    limits.push(new THREE.Vector3(x, y, 0), new THREE.Vector3(x, y, table.z + 1.1 * IN));
+  }
+}
+
+/** Fit the perspective frustum around the field. Shift the gaze toward the near
+ * edge to centre the projected outline. Keeping the eye below the lighting rig
+ * also avoids trusses across the top of the view on portrait screens. */
+function frameField(camera: THREE.PerspectiveCamera, controls: OrbitControls, top: boolean) {
+  const aspect = camera.aspect;
+  const pitch = deg(top ? 90 : 43);
+  const yaw = deg(top ? 0 : aspect < .94 ? 84 : 17);
+  const right = new THREE.Vector3(Math.cos(yaw), -Math.sin(yaw), 0);
+  const behind = new THREE.Vector3(-Math.sin(yaw) * Math.cos(pitch), -Math.cos(yaw) * Math.cos(pitch), Math.sin(pitch));
+  const up = new THREE.Vector3().crossVectors(behind, right);
+  const distance = top ? 3.65 : 3.8;
+  // For projected slope k, a centre c fits point p if |p - c| <= k * depth.
+  // Each pair supplies a lower bound on k. Evaluate only on mode/size changes.
+  function fit(axis: THREE.Vector3, margin: number) {
+    const points = limits.map(p => ({ value: p.dot(axis), depth: distance - p.dot(behind) }));
+    let slope = 0, centre = 0;
+    for (const a of points) for (const b of points) {
+      const k = (a.value - b.value) / (a.depth + b.depth);
+      if (k > slope) { slope = k; centre = a.value - k * a.depth; }
+    }
+    return { centre, slope: slope / margin };
+  }
+  const horizontal = fit(right, aspect < 1.1 ? .92 : .87);
+  const vertical = fit(up, .79);
+  const scale = Math.max(horizontal.slope / aspect, vertical.slope);
+  camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(scale));
+  const target = controls.target.copy(right).multiplyScalar(horizontal.centre).addScaledVector(up, vertical.centre);
+  camera.position.copy(target).addScaledVector(behind, distance);
+  // Place the pivot near the playing surface so orbiting keeps it in view.
+  target.addScaledVector(behind, (.07 - target.z) / behind.z);
+  if (top) {
+    camera.quaternion.identity();
+  } else {
+    controls.update();
+  }
+  camera.updateProjectionMatrix();
+}
 
 export class CameraRig {
   mode: CameraMode = 'overview';
-  private chasePos = new THREE.Vector3();
-  private chaseLook = new THREE.Vector3();
+  private focus = new THREE.Vector3();
+  private point = new THREE.Vector3();
+  private forward = new THREE.Vector3();
+  private heading = 0;
   private snap = true;
-  /** degrees above horizontal for the chase camera (Settings > camera angle) */
+  private aspect = -1;
+  /** Degrees above horizontal for the chase camera (Settings > Camera angle). */
   angleDeg = 35;
 
-  constructor(private camera: THREE.PerspectiveCamera, private controls: OrbitControls) {}
+  constructor(private camera: THREE.PerspectiveCamera, private controls: OrbitControls) {
+    controls.minDistance = .14;
+    controls.maxTargetRadius = 1.8;
+    controls.screenSpacePanning = false;
+  }
 
   set(mode: CameraMode) {
+    // Discard outstanding pan/orbit inertia before resetting to the home pose.
+    if (this.mode === 'overview' && this.controls.enableDamping) {
+      this.controls.enableDamping = false;
+      this.controls.update();
+      this.controls.enableDamping = true;
+    }
     this.mode = mode;
     this.snap = true;
     this.controls.enabled = mode === 'overview';
-    if (mode === 'overview') {
-      this.camera.position.set(-1.9, -2.3, 2.0);
-      this.controls.target.set(0, 0, 0.1);
-      this.controls.update();
-    }
+    this.fit();
   }
 
-  next() { this.set(CAMERA_MODES[(CAMERA_MODES.indexOf(this.mode) + 1) % CAMERA_MODES.length]); return this.mode; }
+  private fit() {
+    this.aspect = this.camera.aspect;
+    if (this.mode === 'overview' || this.mode === 'top') {
+      frameField(this.camera, this.controls, this.mode === 'top');
+      return;
+    }
+    // Keep a usable horizontal viewing angle even on a narrow display.
+    const fov = this.mode === 'driver' ? 56 : this.mode === 'chase' ? 54 : 76;
+    this.camera.fov = Math.min(102, Math.max(fov, THREE.MathUtils.radToDeg(2 * Math.atan(.64 / this.aspect))));
+    this.camera.updateProjectionMatrix();
+  }
 
-  /** call every frame; `robot` is the followed robot's pose, `team` the player's driver station side */
-  update(dt: number, robot: { pos: THREE.Vector3; yaw: number } | null, team: Team) {
-    if (this.mode === 'overview') { this.controls.update(); return; }
+  next() {
+    this.set(CAMERA_MODES[(CAMERA_MODES.indexOf(this.mode) + 1) % CAMERA_MODES.length]);
+    return this.mode;
+  }
+
+  update(dt: number, robot: Target | null, team: Team) {
+    if (this.aspect !== this.camera.aspect) this.fit();
+    if (this.mode === 'overview') { this.controls.update(dt); return; }
+    if (this.mode === 'top') return;
+    const { camera, point, forward, focus } = this;
     if (this.mode === 'driver') {
-      // Team 1 (red) robot starts on the -Y wall, so its drivers stand beyond it; Team 2 the opposite side
-      const s = team === 'red' ? -1 : 1;
-      const target = robot ? new THREE.Vector3(robot.pos.x * 0.6, robot.pos.y * 0.6, 0.1) : new THREE.Vector3(0, 0, 0.1);
-      this.camera.position.lerp(new THREE.Vector3(0, s * (FIELD.width / 2 + 1.1), 1.35), this.snap ? 1 : 1 - Math.exp(-dt * 4));
-      this.chaseLook.lerp(target, this.snap ? 1 : 1 - Math.exp(-dt * 3));
-      this.camera.lookAt(this.chaseLook);
-      this.snap = false;
-      return;
-    }
-    if (!robot) return;
-    const fwd = new THREE.Vector3(Math.cos(robot.yaw), Math.sin(robot.yaw), 0);
-    if (this.mode === 'fpv') {
-      // on top of the robot, just behind the arm pivot, looking down the intake
-      const eye = robot.pos.clone().addScaledVector(fwd, -0.06).add(new THREE.Vector3(0, 0, 0.19));
-      this.camera.position.copy(eye);
-      this.camera.lookAt(eye.clone().addScaledVector(fwd, 1).add(new THREE.Vector3(0, 0, -0.32)));
-      this.snap = false;
-      return;
-    }
-    const back = fwd.clone().negate();
-    const a = (Math.max(10, Math.min(80, this.angleDeg)) * Math.PI) / 180, dist = 0.75;
-    const want = robot.pos.clone().addScaledVector(back, dist * Math.cos(a)).add(new THREE.Vector3(0, 0, 0.08 + dist * Math.sin(a)));
-    const look = robot.pos.clone().addScaledVector(back, -0.35).add(new THREE.Vector3(0, 0, 0.08));
-    const k = this.snap ? 1 : 1 - Math.exp(-dt * 6);
-    this.chasePos.lerp(want, k);
-    this.chaseLook.lerp(look, k);
-    this.camera.position.copy(this.chasePos);
-    this.camera.lookAt(this.chaseLook);
+      // Drivers stand at a fixed eye height. Let their gaze follow the robot.
+      camera.position.set(0, (team === 'red' ? -1 : 1) * (FIELD.width / 2 + 1.1), 1.35);
+      point.set((robot?.pos.x ?? 0) * .57, (robot?.pos.y ?? 0) * .57, .1);
+      focus.lerp(point, this.snap ? 1 : 1 - Math.exp(-dt * 4));
+      camera.lookAt(focus);
+    } else if (robot) {
+      if (this.mode === 'fpv') {
+        // Individual virtual mounts clear the stowed arm and conveyor.
+        const height = robot.robot === 'flop' ? .19 : robot.robot === 'xg' ? .43 : .415;
+        const offset = robot.robot === 'flop' ? -.055 : .106;
+        forward.set(Math.cos(robot.yaw), Math.sin(robot.yaw), 0);
+        camera.position.copy(robot.pos).addScaledVector(forward, offset).addScaledVector(Z, height);
+        camera.lookAt(point.copy(camera.position).add(forward).addScaledVector(Z, -.51));
+      } else {
+        // Interpolate the heading on the circle. Blending Cartesian eye
+        // positions would pull the camera through the chassis on fast turns.
+        const snap = this.snap || focus.distanceToSquared(robot.pos) > .36;
+        const turn = robot.yaw - this.heading;
+        this.heading += Math.atan2(Math.sin(turn), Math.cos(turn)) * (snap ? 1 : 1 - Math.exp(-dt * 9));
+        focus.lerp(robot.pos, snap ? 1 : 1 - Math.exp(-dt * 14));
+        forward.set(Math.cos(this.heading), Math.sin(this.heading), 0);
+        const angle = deg(THREE.MathUtils.clamp(this.angleDeg, 10, 80));
+        const distance = robot.robot === 'flop' ? .81 : .96;
+        camera.position.copy(focus).addScaledVector(forward, -distance * Math.cos(angle))
+          .addScaledVector(Z, .103 + distance * Math.sin(angle));
+        camera.lookAt(point.copy(focus).addScaledVector(forward, .29).addScaledVector(Z, .103));
+      }
+    } else return;
     this.snap = false;
   }
 }

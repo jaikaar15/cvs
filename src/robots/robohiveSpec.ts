@@ -15,10 +15,9 @@
 //    onto L3 of a pyramid behind the robot.
 //
 // Physics model:
-//  - Conveyor: MuJoCo has no chains, and rigid paddles can't bend over a bag like the real flexible flaps, so the
-//    chain is grippy, compliant pinch rollers coupled to one motor (on 'roller:c1'): c1 on the lower sprocket axle and
-//    c2 on the upper one at the paddles' working radius, cm1..cm7 under the run (Flop's proven intake: the robot drives
-//    its near-flat scoop under the bag, the rollers grip its top and roll it up). The ramp is a welded smooth
+//  - Conveyor: two geared shafts and a six-bar chain. RobotController uses the
+//    measured sprocket rotation and flap sweep to apply contact forces, including
+//    a load torque and chassis reaction. Each flexible bag slides on a smooth
 //    polycarbonate body: a floor-level scoop (ROBOT_MJCF.scoop) reaching forward under the front guard, a curved foot
 //    (so bags lying across the robot, rigid along the ramp, turn onto it) and the measured 46 deg ramp. The stowed
 //    cradle carries a front lip that continues the ramp past its top edge up to its floor (the paddles carry bags over
@@ -81,7 +80,7 @@ const SC = 0.157; // ROBOT_MJCF.scoop.inset (in): a floor-level scoop's contact 
  * scoop reaching forward under the front guard (where the real ribbed scoop lip and the paddles sweeping around the
  * lower sprocket bring the bag in).
  */
-const FOOT = { joinS: 1.6, bends: [{ deg: 32, len: 1.1 }, { deg: 18, len: 1.05 }], scoopDeg: 12, slack: 0.2 };
+const FOOT = { joinS: 1.6, bends: [{ deg: 32, len: 1.1 }, { deg: 18, len: 1.05 }], scoopDeg: 12 };
 /** front to back: floor point of the scoop, then the bend points, ending on the ramp line */
 const FOOT_PTS: P2[] = (() => {
   const pts: P2[] = [onRamp(FOOT.joinS)];
@@ -90,15 +89,6 @@ const FOOT_PTS: P2[] = (() => {
   pts.push([a[0] + (a[1] + 0.8 / 25.4) / Math.tan(FOOT.scoopDeg * DEG), -0.8 / 25.4]); // scoop surface starts 0.8 mm below the floor
   return pts.reverse();
 })();
-/** height (in) of the foot's contact surface at x (front part, before the measured ramp) */
-const footZ = (x: number): number => {
-  for (let k = 0; k + 1 < FOOT_PTS.length; k++) {
-    const [a, b] = [FOOT_PTS[k], FOOT_PTS[k + 1]];
-    if (x <= a[0] && x >= b[0]) return a[1] + ((a[0] - x) / (a[0] - b[0])) * (b[1] - a[1]);
-  }
-  return NaN;
-};
-
 const SLIDE = M.slide;
 const SLIDE_UP = unit(xz(SLIDE.axis));            // up the slide (back and up)
 const SLIDE_N: P2 = [SLIDE_UP[1], -SLIDE_UP[0]]; // front-facing normal
@@ -177,33 +167,19 @@ export const CONVEYOR_GEAR = 24 / 36;
 const CONVEYOR_MOTOR: MotorDef = geared(CONVEYOR_GEAR);
 /** chain speed (in per rad of the sprocket shafts) = sprocket pitch radius */
 const SPR_R = M.conveyor.sprocketPitchRadius;
-/**
- * Conveyor stand-ins (PHYSICS TUNED): grippy compliant pinch rollers whose surface is PINCH short of a 1.1 in bag lying
- * on the scoop/ramp. c1 sits on the lower sprocket axle (radius = the paddles' working radius over the scoop), cm1/cm2
- * over the foot's bends (extra FOOT.slack: a straight bag rides higher over a curve), cm3..cm7 under the straight run,
- * c2 on the upper sprocket axle pinching the bag on the cradle's lip. `ratio` = angular speed relative to c1 (equal
- * surface speeds); 'soft' rollers give way like flexible flaps.
- */
-const PINCH = 0.1, BAG_T = 1.1, ROLLER_R = 0.6, GAP = BAG_T - PINCH;
-const C1_R = LOW[1] - GAP - footZ(LOW[0]);
-/** roller centre over the middle of foot segment k (0 = scoop). Over the bends a straight (rigid) bag rides up to
- *  FOOT.slack higher than the curved surface, so those rollers get that much more clearance. */
-const overFoot = (k: number): P2 => { const [a, b] = [FOOT_PTS[k], FOOT_PTS[k + 1]]; return add([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], upNormal(unit(sub(b, a))), GAP + FOOT.slack + ROLLER_R); };
 export const CONVEYOR = {
   width: 4.6,
   /** the stowed cradle's front lip runs on from the ramp's top edge, a little steeper, to `exitEdge` just above its
-   *  floor (the real paddles carry bags over the upper sprocket; here the c2 roller pushes them up the lip) */
+   *  floor so the paddles can push the bag over the upper lip. */
   exitEdge: [M.cradle.floorX[1] + 0.05, M.cradle.floorZStowed + 0.1] as P2,
   wheels: [
     { name: 'c1', pos: LOW, r: SPR_R, ratio: 1, soft: true },
-    // upper sprocket: its centre is ~2.5 in above the ramp line, so the paddles' working radius pinches the bag
-    { name: 'c2', pos: UP, r: 0, ratio: 0, soft: false },
+    { name: 'c2', pos: UP, r: SPR_R, ratio: 1, soft: false },
   ],
 };
-/** the extension plate past the measured top: direction and up normal */
-const EXT_D = unit(sub(CONVEYOR.exitEdge, RAMP_TOP)), EXT_N = upNormal(EXT_D);
-// upper sprocket: the paddles' working radius pinches the bag on the extension plate
-for (const w of CONVEYOR.wheels) if (w.name === 'c2') { w.r = SPR_R; w.ratio = 1; }
+const EXT_D = unit(sub(CONVEYOR.exitEdge, RAMP_TOP));
+// Both sprockets share the same shaft angle via the 1:1 chain. Reflect the
+// upper drive motor and the bag's opposing torque onto the lower joint.
 const ROLLERS: RollerDef[] = CONVEYOR.wheels.map((w) => ({
   name: w.name, on: 'chassis', pos: v3(w.pos), radius: i(w.r), length: i(CONVEYOR.width), mass: 0.03, soft: w.soft,
   ...(w.name === 'c1' ? { motor: CONVEYOR_MOTOR } : {}),
@@ -274,28 +250,36 @@ const CRADLE_BODY: MechBodyDef = {
 // ---------------------------------------------------------------------------------------------------------------------
 // Slingshot carriage
 // ---------------------------------------------------------------------------------------------------------------------
-/** Four bands represented by a preloaded spring along the slide. PHYSICS TUNED: with the clean release
- *  (spec.cleanLaunch) the bag leaves along the 70 deg slide; stiffness 66 N/m launches it ~3.6 m/s (apex ~32 in), which
- *  lands it on L3 when the robot's rear is about 15-18 in off the pyramid in the lane south of it - where it sits after
- *  picking up a bag in front with its back to the pyramid - within +-5 deg of square, whatever way the bag sits in the
- *  tray (12-16 in when square and against the wall). Closer shots run long, glance off the backstop and leave the field;
- *  94 N/m flew the bag out of the field from anywhere. */
+/** Four bands represented by one preloaded spring along the 70° slide. A full stroke makes about 1.04 J
+ *  available to lift and accelerate the tray and its load. Spring, damping and flex values are simulation
+ *  estimates. The bag leaves with the velocity and spin it acquired from contact with the moving tray. */
 export const SLINGSHOT = { stiffness: 66, preload: 0.06, damping: 0.02, mass: 0.09 };
 /** Winch (measured): two Smart Motors -> 36T idler -> double 48T spool (spool:motor 3:4), 0.45 in string radius. */
 const WINCH_MOTOR = geared(48 / 36, 2);
 const CARRIAGE: MechBodyDef = {
-  name: 'carriage', parent: 'chassis', pos: v3(CARRIAGE_ORIGIN), surface: 'plastic',
+  // A polished tray lets the bag slide into the fold under gravity on the 20° floor.
+  name: 'carriage', parent: 'chassis', pos: v3(CARRIAGE_ORIGIN), surface: 'slick',
   joint: {
     type: 'slide', axis: [-SLIDE_UP[0], 0, -SLIDE_UP[1]], range: [0, SLIDE.carriageTravelM],
     spring: { stiffness: SLINGSHOT.stiffness, ref: -SLINGSHOT.preload }, damping: SLINGSHOT.damping,
   },
-  actuator: { channel: 'aux', kind: 'winch', motor: WINCH_MOTOR, spool: i(M.bands.winchString.spoolRadius) },
+  actuator: {
+    channel: 'aux', kind: 'winch', motor: WINCH_MOTOR, spool: i(M.bands.winchString.spoolRadius),
+    // The floor rides on the rigid fingers. Only the thin folded backing sheet yields at the stop.
+    slideRelease: { wallBox: 1, flex: 0.0035, stopZone: 0.010, payoutDrag: 0.02 },
+  },
   boxes: (() => {
     const c = sub(TRAY_CORNER, CARRIAGE_ORIGIN), t = 0.04, w = TRAY.width / 2;
     const front = add(c, SLIDE_N, TRAY.floorDepth), top = add(c, SLIDE_UP, TRAY.wallHeight);
     return [
       plate(front, c, 0, w, t, t / 2),   // floor (on the fingers, perpendicular to the slide; top face on c..front)
       plate(top, c, 0, w, t, -t / 2),    // wall (in the slide plane; front face on c..top)
+      // Steps 131–134 and the tray photo on page 147. Approximate each red side bracket and its
+      // projecting pins with one contact envelope. The deck mass already includes this hardware.
+      ...both(s => ({
+        ...plate(c, add(c, SLIDE_UP, SLIDE.carriageLength - TRAY.floorOffset), s * 2.87, 0.25, 1.1, -0.55),
+        contactOnly: true,
+      })),
     ];
   })(),
   mass: SLINGSHOT.mass,
@@ -340,15 +324,21 @@ export const ROBOHIVE_PHYSICS: DriveSpec = {
   drive: ROBOHIVE_DRIVE,
   steeringScale: 0.62,
   autoLoadDwell: 0.36,
-  cleanLaunch: true,
   conveyor: {
-    roller: 'c1', pitchRadius: i(SPR_R),
+    roller: 'c1',
+    // Steps 173–190. Six evenly spaced bars on 96 links, each carrying
+    // four flexible flaps. Dimensions and phase match the animated chain.
+    paddles: {
+      lower: [i(LOW[0]), i(LOW[1])], direction: unit(sub(UP, LOW)), span: i(CONV.sprocketCentres),
+      pitchRadius: i(SPR_R), phase: i(CONV.paddles.s[0]), spacing: i(CONV.loopLength / CONV.paddles.count),
+      reach: i(CONV.paddles.flapReach), flapY: CONV.paddles.flapY.map(i), flapWidth: i(CONV.paddles.flapWidth),
+      flex: i(0.4), // estimated working deflection of each flexible flap
+    },
     path: [...FOOT_PTS, RAMP_TOP].map((p) => [i(p[0]), i(p[1])] as [number, number]),
     // stowed: up the cradle's lip, then the paddles rounding the upper sprocket carry the bag on back over the cradle
     lip: { points: [CONVEYOR.exitEdge, [CONVEYOR.exitEdge[0] - 0.15, CONVEYOR.exitEdge[1]]].map((p) => [i(p[0]), i(p[1])] as [number, number]), armBelow: 3 * DEG },
     trayReleaseOverrun: i(0.6),
     band: [i(-0.2), i(1.6)], halfWidth: i(RAMP_HALF_W), gain: 9, maxForce: 3,
-    sprockets: { centres: [LOW].map((p) => [i(p[0]), i(p[1])] as [number, number]), reach: i(CONV.paddles.flapReach + BAG_T / 2) },
   },
   couplings: [
     // drive gear trains: front and rear wheel of a side turn together

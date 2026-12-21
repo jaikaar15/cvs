@@ -285,6 +285,49 @@ describe('RoboHive conveyor (always on) and bag routing', () => {
     w.dispose();
   });
 
+  it('loads the shaft and chassis under a bag, releases on stop and ejects on reverse', () => {
+    const w = world(FLOOR_XML, pose, [floorBag(pose, 90)]);
+    const bag = w.id('BODY', 'bag:b');
+    const ch = w.rc.bodies.chassis;
+    const shaft = w.m.body_dofadr[w.rc.bodies.rollers.c1];
+    const xf = w.d.xfrc_applied;
+    try {
+      w.step(cmd(), 0.3);
+      w.step(cmd(0.3, 0.3), 1.2, () => w.local(bag)[2] > 4 && xf[6 * bag + 2] > 0.1);
+      expect(w.local(bag)[2]).toBeGreaterThan(4);
+      expect(xf[6 * bag + 2]).toBeGreaterThan(0.1);
+      expect(w.d.qfrc_applied[shaft]).toBeLessThan(0);
+      for (let k = 0; k < 3; k++) expect(xf[6 * ch + k]).toBeCloseTo(-xf[6 * bag + k], 8);
+
+      w.rc.autoIntake = false;
+      w.step(cmd(), TIMESTEP);
+      expect(w.d.qfrc_applied[shaft]).toBeCloseTo(0, 8);
+      for (let k = 0; k < 3; k++) expect(xf[6 * bag + k]).toBeCloseTo(0, 8);
+
+      w.step(cmd(0, 0, 0, -1), 1.5);
+      const [x, , z] = w.local(bag);
+      expect(x).toBeGreaterThan(ROBOHIVE.ramp.foot[0][0]);
+      expect(z).toBeLessThan(1);
+      expect(w.touches('b')).toEqual([]);
+    } finally { w.dispose(); }
+  });
+
+  it.each([
+    { offset: 0, running: false },
+    { offset: 4, running: true },
+  ])('cannot pull a floor bag up the ramp with offset=$offset in and running=$running', ({ offset, running }) => {
+    const bag = floorBag(pose, 90);
+    bag.y += offset * IN;
+    const w = world(FLOOR_XML, pose, [bag]);
+    try {
+      w.rc.autoIntake = running;
+      w.step(cmd(), 0.3);
+      const { at, touches } = collect(w, 3.2);
+      expect(at[2]).toBeLessThan(1.5);
+      expect(touches.some(name => name.startsWith('cradle:'))).toBe(false);
+    } finally { w.dispose(); }
+  });
+
   for (const yawDeg of [90, 0, 45]) {
     it(`drive straight into a floor bag (yaw ${yawDeg}), no buttons: the bag ends in the stowed cradle`, () => {
       const w = world(FLOOR_XML, pose, [floorBag(pose, yawDeg)]);
@@ -368,6 +411,45 @@ describe('RoboHive scoring', () => {
       w.step(cmd(), 1);
       expect(w.score(bags).perBag.b).toEqual({ goal: 'L4-a', points: 16 });
     } finally { w.dispose(); }
+  });
+
+  it('a bag gains speed through tray contact and a short draw gives a slower shot', () => {
+    function shoot(draw: number) {
+      const pose = { x: 0, y: 0, yawDeg: 0 };
+      const w = world(FLOOR_XML, pose, [floorBag(pose, 90)]);
+      try {
+        w.step(cmd(), 0.3);
+        w.step(cmd(0, 0, 0, 0, 1), 2, () => w.rc.joint('carriage') >= draw * ROBOHIVE.slide.travelM);
+        w.step(cmd(0, 0, 1), 1.5, () => w.rc.armAngle * DEG >= ROBOHIVE_ROUTE.trayArmDeg);
+        expect(collect(w, 3).touches).toContain('carriage:0');
+        const dof = w.m.body_dofadr[w.id('BODY', 'bag:b')];
+        const collision = w.m.geom_contype.slice();
+        let lastContact = 0, peak = 0;
+        w.rc.setCommand(cmd(0, 0, 0, 0, -1));
+        for (let k = 0; k < 0.12 / TIMESTEP; k++) {
+          if (k === 10) w.rc.setCommand(cmd());
+          // The controller may unspool the string and apply drag. Only the physics solver
+          // may move the bag, change its spin or bend the two articulated flaps.
+          const q = w.d.qpos.slice(), v = w.d.qvel.slice();
+          w.rc.applyStep();
+          expect(w.d.qpos).toEqual(q);
+          expect(w.d.qvel).toEqual(v);
+          expect(w.m.geom_contype).toEqual(collision);
+          mj.mj_step(w.m, w.d);
+          if (w.rc.bagOn('carriage')) {
+            peak = Math.max(peak, w.d.qvel[dof + 2]);
+            lastContact = k * TIMESTEP;
+          }
+        }
+        expect(lastContact).toBeGreaterThan(0.025);
+        expect(lastContact).toBeLessThan(0.09);
+        expect(w.d.qvel[dof]).toBeLessThan(-0.4); // backwards
+        expect(w.d.qvel[dof + 2]).toBeGreaterThan(1); // still rising
+        expect(w.d.qvel[dof + 2]).toBeLessThan(peak);
+        return peak;
+      } finally { w.dispose(); }
+    }
+    expect(shoot(1)).toBeGreaterThan(shoot(0.65) + 0.5);
   });
 
   it.each([50, 65])('slingshot scores L3 after a floor pickup with the arm at %i°', (fireAngle) => {

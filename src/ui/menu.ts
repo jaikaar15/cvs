@@ -1,276 +1,688 @@
-// Main menu: mode picker, robot per slot, loader setting, AI difficulty, Skills Stop Time opt-in, Controls panel
-// (keyboard maps for players 1 and 2 + live gamepad list) and a Skills record peek. Remembers the last setup.
+// Match setup, the interactive robot viewer and the assembly workshop share a single selection.
 import './ui.css';
-import { MODE_INFO, type AiDifficulty, type DriverKind, type LoaderMode, type MatchSetup, type ModeId, type RobotSlot } from '../modes/setup';
-import { DEFAULT_HOTKEYS, getSettings, onSettings } from '../settings';
+import './lobby.css';
+import {
+  ArrowRight,
+  BookOpen,
+  Bot,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  CircleHelp,
+  CodeXml,
+  Crosshair,
+  Gamepad2,
+  Globe,
+  History,
+  Infinity as Unlimited,
+  Keyboard,
+  Layers3,
+  Mouse,
+  Plus,
+  Minus,
+  RotateCcw,
+  Settings2,
+  SlidersHorizontal,
+  Target,
+  Timer,
+  UserRound,
+  Users,
+  Volume2,
+  VolumeX,
+  Wrench,
+  X,
+  type IconNode,
+} from 'lucide';
+import {
+  MODE_INFO,
+  type MatchSetup,
+  type ModeId,
+  type LoaderMode,
+  type AiDifficulty,
+  type PracticeDrill,
+} from '../modes/setup';
+import { getSettings, onSettings, updateSettings } from '../settings';
 import { GamepadDriver, mapGamepad } from '../input/gamepad';
 import { isVexGamepadId } from '../input/vexController';
 import { h, fill, isolateKeys } from './dom';
 import { gamepadRows, keyLabel, keyboardRows, type ControlRow } from './controls';
-import { isPractice, isSkills, modeHasAi, TEAM_NAME } from './format';
+import { isSkills, LEVELS, LEVEL_NAME } from './format';
+import { POINTS } from '../types';
 import { effectiveKeymap } from './settingsModel';
 import { openSettings } from './settingsPanel';
-import { playCue } from './sound';
-import { MODE_IDS, loadLastSetup, mergeRobots, saveLastSetup, setupForMode, type MenuRobot } from './setupStore';
-import { PRACTICE_DRILLS } from '../modes/practice';
-import { teamPanel } from './team';
+import { playCue, setMuted, isMuted } from './sound';
+import { loadLastSetup, mergeRobots, saveLastSetup, setupForMode, type MenuRobot, SETUP_KEY } from './setupStore';
+import { teamPanel, parseTeam, TEAM_KEY } from './team';
 import { resetSession, summary as skillsSummary } from './skillsRecord';
+import { readKey, safeStorage } from './storage';
+import { Showroom, type StudioContext } from '../render/showroom';
+import { icon, tool } from './icons';
+import { workshop } from './workshop';
+import { historyPanel } from './history';
 
 export type { MenuRobot } from './setupStore';
 export interface MainMenuOptions {
   robots: MenuRobot[];
+  studio: StudioContext;
   onStart(setup: MatchSetup, lan: boolean): void;
   onJoin(lan: boolean): void;
   onAutonomous?(): void;
 }
 
-const LOADER_INFO: Record<LoaderMode, { name: string; line: (skills: boolean) => string }> = {
-  realistic: { name: 'Realistic', line: () => 'A field loader places the next bag about 1.2 s after the Load Zone clears.' },
-  instant: { name: 'Instant', line: () => 'The next bag goes in the moment the Load Zone is clear.' },
-  manual: {
-    name: 'Manual',
-    line: (skills) => (skills ? 'You call each load: Load button or Space (red zone).' : 'You call each load: Load button, or Space = red zone, Enter = blue zone.'),
-  },
-};
-
-const AI_INFO: Record<AiDifficulty, { name: string; line: string }> = {
-  rookie: { name: 'Rookie', line: 'Moves slower and considers fewer bags.' },
-  regular: { name: 'Regular', line: 'A steady teammate.' },
-  world: { name: 'World-class', line: 'Fast, sharp and decisive.' },
-};
-
-const DRIVER_NAME: Record<DriverKind, string> = { player1: 'You · Player 1', player2: 'Player 2', ai: 'AI', remote: 'Online friend' };
-
 let root: HTMLElement | null = null;
 let padTimer: ReturnType<typeof setInterval> | null = null;
 let padListener: (() => void) | null = null;
 let unSettings: (() => void) | null = null;
-
-/** Display order: Practice first, then Teamwork, then Skills. */
-const MENU_MODES: ModeId[] = ['practice', ...MODE_IDS.filter((m) => m !== 'practice')];
-
-/** Open the main menu over the 3D view. Calling it again re-opens it with fresh options. */
+let teardown: (() => void) | undefined;
+const profiles: Record<string, [string, string]> = {
+  robohive: ['RoboHive', 'Chain conveyor  /  Slingshot  /  L4 lift'],
+  flop: ['Flop', 'Hero bot  /  Roller intake  /  Pivot arm'],
+  xg: ['XG Bot', 'Pneumatic claw  /  Flip arm  /  Catapult'],
+};
+const modes: [ModeId, string, string, IconNode][] = [
+  ['teamwork-solo', 'Solo', 'One driver with 16 match loads', UserRound],
+  ['teamwork-ai', 'AI partner', 'Share a score with Flop', Bot],
+  ['teamwork-local', '2 players', 'Two drivers on one device', Users],
+  ['teamwork-online', 'Online', 'Join a friend or host a match', Globe],
+  ['driving-skills', 'Driving Skills', 'One minute with eight loads', Timer],
+  ['auto-skills', 'Autonomous Coding Skills', 'Program a 60-second run', CodeXml],
+];
+const drills: ['free' | PracticeDrill, string, string, IconNode][] = [
+  ['free', 'Free drive', 'Open field with unlimited loads', Unlimited],
+  ['stm', 'STM → L3', 'Pick up, reverse and launch', Crosshair],
+  ['manual-l3', 'Manual catapult → L3', 'Line up and fire the slingshot', Target],
+  ['l4', 'Yellow bag → L4', 'Lift and throw onto the platform', Layers3],
+];
+const loaders: Record<LoaderMode, string> = {
+  realistic: 'The loader waits about 1.2 seconds after the zone clears.',
+  instant: 'A new bag appears as soon as the load zone clears.',
+  manual: 'Call each load with the assigned key or the on-screen button.',
+};
 function watchIntro() {
-  const movie = h('video', { src: import.meta.env.BASE_URL + 'level-up-intro.mp4', controls: true, playsinline: true, 'aria-label': 'Level Up game introduction' });
-  const dialog = h('dialog', { class: 'cvs-intro', 'aria-label': 'Level Up game introduction' },
-    movie, h('button', { class: 'cvs-btn', text: 'Back to menu', onclick: () => dialog.close() }));
+  const movie = h('video', {
+    src: import.meta.env.BASE_URL + 'level-up-intro.mp4',
+    controls: true,
+    playsinline: true,
+    'aria-label': 'Level Up game introduction',
+  });
+  const dialog = h(
+    'dialog',
+    { class: 'cvs-intro', 'aria-label': 'Level Up game introduction' },
+    movie,
+    h('button', { class: 'cvs-btn', text: 'Back to menu', onclick: () => dialog.close() })
+  );
   document.body.append(dialog);
-  dialog.addEventListener('close', () => { movie.pause(); dialog.remove(); }, { once: true });
+  dialog.addEventListener(
+    'close',
+    () => {
+      movie.pause();
+      dialog.remove();
+    },
+    { once: true }
+  );
   movie.addEventListener('ended', () => dialog.close());
   dialog.showModal();
-  void movie.play().catch(() => { /* Native controls remain available. */ });
+  void movie.play().catch(() => {
+    /* Native controls remain available. */
+  });
 }
 
-export function showMainMenu(opts: MainMenuOptions): void {
-  hideMainMenu();
-  const robots = mergeRobots(opts.robots);
-  let setup = loadLastSetup(robots);
-
-  const modeGrid = h('div', { class: 'cvs-modes', role: 'radiogroup', 'aria-label': 'Game mode' });
-  const options = h('div', { class: 'cvs-options' });
-  const record = h('div', { class: 'cvs-record-peek' });
-  const summaryLine = h('div', { class: 'cvs-menu-summary' });
-  const startBtn = h('button', { class: 'cvs-btn cvs-btn-primary cvs-start', type: 'button', text: 'Start match' });
-  const lan = h('input', { type: 'checkbox', checked: true });
-  const lanLabel = h('label', null, lan, ' Local network');
-  const joinBtn = h('button', { class: 'cvs-btn', type: 'button', text: 'Join', onclick: () => opts.onJoin(lan.checked) });
-  const padList = h('div', { class: 'cvs-pads' });
-
-  const remember = () => saveLastSetup(setup);
-  const robotName = (id: string) => robots.find((r) => r.id === id)?.name ?? id;
-  const playable = () => MODE_INFO[setup.mode].available && setup.robots.every((s) => robots.some((r) => r.id === s.robot && r.available));
-
-  function refreshFooter() {
-    const info = MODE_INFO[setup.mode];
-    const bits = [info.name, setup.robots.map((s) => robotName(s.robot)).join(' + '),
-      setup.mode === 'practice' && setup.drill ? `${PRACTICE_DRILLS[setup.drill].name} · Manual loader` : `${LOADER_INFO[setup.loader].name} loader`];
-    if (setup.aiDifficulty && modeHasAi(setup.mode)) bits.push(`AI ${AI_INFO[setup.aiDifficulty].name}`);
-    if (isSkills(setup.mode)) bits.push(setup.stopTimeOptIn ? 'Stop Time on' : 'Stop Time off');
-    summaryLine.textContent = bits.join(' · ');
-    startBtn.disabled = !playable();
-    lanLabel.hidden = setup.mode !== 'teamwork-online';
-    joinBtn.hidden = setup.mode !== 'teamwork-online';
-    startBtn.textContent = setup.mode === 'teamwork-online' ? 'Host' : isSkills(setup.mode) ? `Start ${info.name} run` : isPractice(setup.mode) ? 'Start practice' : 'Start match';
+function reference() {
+  const intro = h('button', { class: 'cvs-btn', text: 'Watch intro', hidden: true, onclick: watchIntro });
+  if (import.meta.env.MODE !== 'shared') {
+    void fetch(import.meta.env.BASE_URL + 'level-up-intro.mp4', { method: 'HEAD' })
+      .then((r) => {
+        intro.hidden = !r.ok || !r.headers.get('content-type')?.includes('video');
+      })
+      .catch(() => {});
   }
-
-  function selectMode(mode: ModeId) {
-    if (!MODE_INFO[mode].available) return;
-    setup = setupForMode(mode, setup, robots);
-    for (const card of modeGrid.querySelectorAll<HTMLButtonElement>('.cvs-mode')) {
-      const on = card.dataset.mode === mode;
-      card.classList.toggle('is-on', on);
-      card.setAttribute('aria-checked', String(on));
-    }
-    renderOptions();
-    renderRecord();
-    refreshFooter();
-    remember();
-  }
-
-  // ---- mode cards ----
-  for (const id of MENU_MODES) {
-    if (!MODE_INFO[id]) continue;
-    const info = MODE_INFO[id];
-    const slots = setupForMode(id).robots.length;
-    const title = info.name.replace(/^Teamwork\s*[–-]\s*/, '');
-    const card = h('button', {
-      class: `cvs-mode${info.available ? '' : ' is-soon'}`, type: 'button', role: 'radio', 'data-mode': id,
-      'aria-checked': 'false', disabled: !info.available, onclick: () => selectMode(id),
-    },
-      h('span', { class: 'cvs-mode-tag' },
-        isPractice(id)
-          ? h('span', { class: 'cvs-tag-practice', text: 'Practice' })
-          : h('span', { class: info.teamwork ? 'cvs-tag-team' : 'cvs-tag-skills', text: info.teamwork ? 'Teamwork' : 'Skills' }),
-        h('span', { class: 'cvs-dim', text: ` · ${slots} robot${slots > 1 ? 's' : ''}` })),
-      h('span', { class: 'cvs-mode-name', text: title }),
-      h('span', { class: 'cvs-mode-blurb', text: info.blurb }),
-      !info.available && h('span', { class: 'cvs-soon', text: 'Coming soon' }),
-    );
-    modeGrid.append(card);
-  }
-
-  // ---- setup options (rebuilt when the mode changes) ----
-  let groupSeq = 0;
-  function radioGroup<T extends string>(label: string, values: readonly T[], current: T, item: (v: T) => { name: string; line: string; disabled?: boolean; soon?: boolean }, onPick: (v: T) => void) {
-    const name = `cvs-r${++groupSeq}`;
-    return h('fieldset', { class: 'cvs-field' },
-      h('legend', { text: label }),
-      h('div', { class: 'cvs-choices' }, ...values.map((v) => {
-        const it = item(v);
-        return h('label', { class: `cvs-choice${it.disabled ? ' is-disabled' : ''}` },
-          h('input', { type: 'radio', name, value: v, checked: v === current, disabled: !!it.disabled, onchange: () => onPick(v) }),
-          h('span', { class: 'cvs-choice-body' },
-            h('span', { class: 'cvs-choice-name' }, it.name, it.soon && h('span', { class: 'cvs-soon', text: 'Coming soon' })),
-            it.line && h('span', { class: 'cvs-choice-line', text: it.line })));
-      })));
-  }
-
-  function slotTitle(slot: RobotSlot, i: number) {
-    if (isSkills(setup.mode)) return 'Your robot';
-    return `Team ${i + 1} · ${TEAM_NAME[slot.team]} station · ${DRIVER_NAME[slot.driver]}`;
-  }
-
-  function renderOptions() {
-    const skills = isSkills(setup.mode);
-    const parts: (HTMLElement | false)[] = [];
-    setup.robots.forEach((slot, i) => {
-      if (setup.mode === 'teamwork-ai' && slot.driver === 'ai') {
-        parts.push(h('fieldset', { class: 'cvs-field' }, h('legend', { text: slotTitle(slot, i) }),
-          h('p', { class: 'cvs-note', text: robotName(slot.robot) })));
-        return;
-      }
-      const group = radioGroup(slotTitle(slot, i), robots.map((r) => r.id), slot.robot,
-        (id) => { const r = robots.find((x) => x.id === id)!; return { name: r.name, line: '', disabled: !r.available, soon: !r.available }; },
-        (id) => { setup.robots[i] = { ...setup.robots[i], robot: id }; if (id !== 'robohive') delete setup.drill; renderOptions(); refreshFooter(); remember(); });
-      group.classList.add('cvs-robots');
-      parts.push(group);
-    });
-
-    if (isPractice(setup.mode) && setup.robots[0].robot === 'robohive') {
-      parts.push(radioGroup('Practice start', ['free', 'stm', 'manual-l3', 'l4'] as const, setup.drill ?? 'free',
-        v => v === 'free' ? { name: 'Free drive', line: 'Standard field start with unlimited loads.' }
-          : { name: PRACTICE_DRILLS[v].name, line: PRACTICE_DRILLS[v].description },
-        v => { setup.drill = v === 'free' ? undefined : v; renderOptions(); refreshFooter(); remember(); }));
-    }
-
-    const loader = radioGroup('Match loads', ['realistic', 'instant', 'manual'] as const, setup.loader,
-      (v) => ({ name: LOADER_INFO[v].name, line: LOADER_INFO[v].line(skills) }),
-      (v) => { setup.loader = v; refreshFooter(); remember(); });
-    loader.append(h('p', { class: 'cvs-note', text: isPractice(setup.mode)
-      ? 'Practice: unlimited loads through both Load Zones, no clock, not ranked. Loads still wait for a clear zone (SG7).'
-      : skills
-      ? 'Skills: 4 red + 4 blue loads, all through the red Load Zone (RSC3). A load goes in only when no bag touches the zone and no robot is in it (SG7).'
-      : 'A load goes in only when no bag touches that Load Zone and no robot is in it (SG7). Bags that leave the field stay out (SG4).' }));
-    if (setup.drill && isPractice(setup.mode)) {
-      parts.push(h('p', { class: 'cvs-note', text: 'Drills use manual loads. Retry restores the same starting position and bag.' }));
-    } else parts.push(loader);
-
-    if (modeHasAi(setup.mode)) {
-      parts.push(radioGroup('AI partner', ['rookie', 'regular', 'world'] as const, setup.aiDifficulty ?? 'regular',
-        (v) => ({ name: AI_INFO[v].name, line: AI_INFO[v].line }),
-        (v) => { setup.aiDifficulty = v; refreshFooter(); remember(); }));
-    }
-
-    if (skills) {
-      const box = h('input', { type: 'checkbox', checked: !!setup.stopTimeOptIn, onchange: () => { setup.stopTimeOptIn = box.checked; refreshFooter(); remember(); } });
-      parts.push(h('fieldset', { class: 'cvs-field' },
-        h('legend', { text: 'Stop Time (RSC8)' }),
-        h('label', { class: 'cvs-check' }, box,
-          h('span', null,
-            h('span', { class: 'cvs-choice-name', text: 'Record a Stop Time' }),
-            h('span', { class: 'cvs-choice-line', text: 'Adds a “Done – stop now” button. The time left when you stop is your Stop Time. It doesn’t change the score; it only breaks ties in the Skills rankings (T17). Opt in before the run.' })))));
-    }
-    fill(options, ...parts);
-  }
-
-  function renderRecord() {
-    if (!isSkills(setup.mode)) { record.hidden = true; return; }
-    record.hidden = false;
-    const s = skillsSummary();
-    const best = (n: number | undefined) => (n === undefined ? '–' : String(n));
-    fill(record,
-      h('div', { class: 'cvs-panel-title' }, 'Skills record', h('span', { class: 'cvs-dim', text: ' · this event' })),
-      h('div', { class: 'cvs-record-stats' },
-        stat('Driving', best(s.bestDriving?.score), `${s.attemptsLeft.driving} of 3 left`),
-        stat('Auto', best(s.bestAuto?.score), `${s.attemptsLeft.auto} of 3 left`),
-        stat('Combined', String(s.combined), 'ranks by this (T17)')),
-      h('button', { class: 'cvs-btn cvs-btn-ghost cvs-btn-sm', type: 'button', text: 'New event (reset attempts)', onclick: () => { resetSession(); renderRecord(); } }));
-  }
-
-  // ---- controls ----
-  const tableHolder = h('div', null, controlsTable());
-  const hk = (a: keyof typeof DEFAULT_HOTKEYS) => keyLabel(DEFAULT_HOTKEYS[a]);
-  const controls = h('section', { class: 'cvs-panel cvs-controls' },
-    h('div', { class: 'cvs-panel-head' },
-      h('div', { class: 'cvs-panel-title', text: 'Controls' }),
-      h('button', { class: 'cvs-btn cvs-btn-ghost cvs-btn-sm', type: 'button', text: 'Change keys…', onclick: () => { playCue('click'); openSettings(); } })),
-    tableHolder,
-    h('p', { class: 'cvs-note cvs-hotline' },
-      ...([['Shift', 'precision drive (hold)'], [hk('pause'), 'pause'], [hk('toggleCard'), 'controls card'], [hk('mute'), 'mute'], [hk('camera'), 'camera'],
-        [`${hk('preset1')}–${hk('preset4')}`, 'arm presets L1–L4'], [hk('stow'), 'stow']] as [string, string][])
-        .flatMap(([k, t], i) => [i ? ' · ' : '', h('kbd', { text: k }), ` ${t}`])),
-    h('p', { class: 'cvs-note', text: 'Gamepad 1 drives player 1 and gamepad 2 drives player 2. While you use a gamepad, it overrides that player’s keys.' }),
-    h('div', { class: 'cvs-panel-sub', text: 'Connected controllers' }),
-    padList,
+  return h(
+    'div',
+    null,
+    h('p', {
+      text: 'Score bags on your color pyramid or in a floor goal. Yellow bags can score on either pyramid and are the only bags that score on L4.',
+    }),
+    h(
+      'div',
+      { class: 'cv-points' },
+      ...LEVELS.map((k) =>
+        h(
+          'div',
+          null,
+          h('span', { class: 'cvs-lbl', text: LEVEL_NAME[k] }),
+          h('b', { text: POINTS[k] + ' pt' + (POINTS[k] === 1 ? '' : 's') })
+        )
+      )
+    ),
+    h('p', {
+      text: 'Only the highest eligible level counts. A bag still touching a robot cannot score. The referee judges the final position after the field settles.',
+    }),
+    h('h3', { text: 'RoboHive scoring routes' }),
+    h('p', {
+      text: 'For L3, press 3 before pickup. The raised cradle clears the conveyor exit and the winch draws the tray down. Drive slowly into the bag. Aim the rear at the pyramid, wait for Ready and tap X to fire. From the load zone, C starts the automatic reverse shot.',
+    }),
+    h('p', {
+      text: 'For L4, keep the arm stowed during pickup. Face the post, stop, press 4 to swing the loaded cradle forward, then 0 to lower it clear.',
+    }),
+    intro
   );
+}
 
-  startBtn.onclick = () => {
-    if (!playable()) return;
-    remember();
-    const chosen: MatchSetup = { ...setup, robots: setup.robots.map((r) => ({ ...r })) };
-    playCue('click');
-    hideMainMenu();
-    opts.onStart(chosen, lan.checked);
-  };
+export function showMainMenu(opts: MainMenuOptions) {
+  hideMainMenu();
+  const robots = mergeRobots(opts.robots)
+    .filter((r) => r.available)
+    .sort((a, b) => Number(b.id === 'robohive') - Number(a.id === 'robohive'));
+  let setup = loadLastSetup(robots);
+  if (!readKey(safeStorage(), SETUP_KEY)) {
+    setup = setupForMode('practice', null, robots);
+    setup.robots[0].robot = robots[0].id;
+  }
+  const canvas = h('canvas', { class: 'cv-model', 'aria-label': '3D robot preview. Drag to orbit and scroll to zoom.' });
+  const studio = new Showroom(opts.studio, canvas);
+  const title = h('h1');
+  const profile = h('div', { class: 'cv-profile' });
+  const badge = h('div', { class: 'cv-kicker' });
+  const loading = h('div', { class: 'cv-model-status', role: 'status' });
+  const roster = h('div', { class: 'cv-roster', role: 'radiogroup', 'aria-label': 'Your robot' });
+  const side = h('aside', { class: 'cv-sidebar' });
+  const body = h('div', { class: 'cv-config' });
+  const lan = h('input', { type: 'checkbox', checked: true });
+  const join = h('button', { class: 'cvs-btn', text: 'Join', onclick: () => opts.onJoin(lan.checked) });
+  const launch = h('button', {
+    class: 'cvs-start cv-launch',
+    type: 'button',
+    onclick: () => {
+      playCue('click');
+      saveLastSetup(setup);
+      hideMainMenu();
+      opts.onStart(structuredClone(setup), lan.checked);
+    },
+  });
+  const actions = h('div', { class: 'cv-startrow' }, join, launch);
+  const groupTabs = h('div', { class: 'cv-segment', role: 'radiogroup', 'aria-label': 'Match type' });
+  const setupPanel = h(
+    'section',
+    { class: 'cv-setup' },
+    h('div', { class: 'cv-panel-title' }, h('h2', { text: 'Match setup' }), icon(SlidersHorizontal, 21)),
+    groupTabs,
+    body,
+    actions
+  );
+  const padList = h('div', { class: 'cvs-pads' });
+  const table = h('div', null, controlsTable());
+  let build: ReturnType<typeof workshop> | undefined;
+  let displayed = '';
+  const selected = () => setup.robots[0].robot;
+  const heading = (name: string) => h('div', { class: 'cv-label', text: name });
+  function dialog(name: string, content: HTMLElement) {
+    const modal = h(
+      'dialog',
+      { class: 'cv-modal', 'aria-label': name },
+      h(
+        'header',
+        null,
+        h('h2', { text: name }),
+        tool('Close', X, () => modal.close())
+      ),
+      content
+    );
+    isolateKeys(modal);
+    modal.onclose = () => {
+      modal.remove();
+      syncTeam();
+    };
+    modal.onclick = (e) => {
+      if (e.target === modal) {
+        const r = modal.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) modal.close();
+      }
+    };
+    root!.append(modal);
+    modal.showModal();
+    return modal;
+  }
+  function showControls() {
+    const modal = dialog(
+      'Controls',
+      h(
+        'section',
+        { class: 'cvs-controls' },
+        table,
+        h('p', {
+          class: 'cvs-note',
+          text: 'Hold Shift for precision drive. Use 3 for the sling, 4 for the lift and 0 to stow. Press H for the driving card, M for sound, V for cameras and Esc to pause.',
+        }),
+        h('h3', { text: 'Connected controllers' }),
+        padList,
+        h('br'),
+        h('button', {
+          class: 'cvs-btn',
+          text: 'Change keys',
+          onclick: () => {
+            modal.close();
+            openSettings({ tab: 'controls' });
+          },
+        })
+      )
+    );
+  }
+  function selectMode(mode: ModeId) {
+    if (build) return;
+    setup = setupForMode(mode, setup, robots);
+    refresh();
+  }
+  function selectRobot(id: string) {
+    if (build || selected() === id) return;
+    setup.robots[0].robot = id;
+    delete setup.drill;
+    delete setup.drillSide;
+    delete setup.floorPickup;
+    refresh();
+  }
+  function move(delta: number) {
+    selectRobot(robots[(robots.findIndex((r) => r.id === selected()) + delta + robots.length) % robots.length].id);
+  }
+  function preview(id: string) {
+    const index = robots.findIndex((r) => r.id === id);
+    const [name, features] = profiles[id] ?? [id, ''];
+    title.textContent = name;
+    profile.textContent = build ? 'Assembly viewer  /  258 steps' : features;
+    badge.textContent = build
+      ? 'Workshop'
+      : 'Robot ' + String(index + 1).padStart(2, '0') + ' / ' + String(robots.length).padStart(2, '0');
+    if (id === displayed) return;
+    displayed = id;
+    loading.textContent = 'Building ' + name + '…';
+    studio
+      .show(id)
+      .then(() => {
+        if (displayed === id) loading.textContent = '';
+      })
+      .catch((error) => {
+        if (displayed !== id) return;
+        console.warn('Model preview failed', error);
+        displayed = '';
+        fill(loading, h('button', { class: 'cvs-btn', text: 'Reload preview', onclick: () => preview(id) }));
+      });
+  }
+  for (const robot of robots) {
+    const radio = h('input', {
+      type: 'radio',
+      name: 'player-one',
+      value: robot.id,
+      'aria-label': robot.name,
+      onchange: () => selectRobot(robot.id),
+    });
+    roster.append(
+      h(
+        'label',
+        { class: 'cv-robot' },
+        radio,
+        import.meta.env.MODE !== 'shared'
+          ? h('img', { src: import.meta.env.BASE_URL + 'previews/' + robot.id + '.webp', alt: '' })
+          : icon(Bot, 30),
+        h('b', { text: profiles[robot.id]?.[0] ?? robot.name }),
+        icon(Check, 16)
+      )
+    );
+  }
+  for (const [label, id] of [
+    ['Practice', 'practice'],
+    ['Teamwork', 'teamwork-solo'],
+    ['Skills', 'driving-skills'],
+  ] as const) {
+    groupTabs.append(
+      h(
+        'label',
+        null,
+        h('input', {
+          type: 'radio',
+          name: 'category',
+          value: id,
+          'data-mode': id,
+          'aria-label': label === 'Practice' ? 'Practice ∞' : label,
+          onchange: () => selectMode(id),
+        }),
+        h('span', { text: label })
+      )
+    );
+  }
+  function row(group: string, id: string, label: string, sub: string, node: IconNode, active: boolean, choose: () => void) {
+    return h(
+      'label',
+      { class: 'cv-row' },
+      h('input', { type: 'radio', name: group, value: id, checked: active, 'aria-label': label, onchange: choose }),
+      icon(node, 21),
+      h('div', null, h('b', { text: label }), h('small', { text: sub })),
+      h('i', null, icon(Check, 13))
+    );
+  }
+  function segment<T extends string>(label: string, entries: [T, string][], current: T, choose: (v: T) => void) {
+    return h(
+      'div',
+      null,
+      heading(label),
+      h(
+        'div',
+        { class: 'cv-segment cv-small', role: 'radiogroup', 'aria-label': label },
+        ...entries.map(([id, name]) =>
+          h(
+            'label',
+            null,
+            h('input', { type: 'radio', name: label, value: id, checked: id === current, onchange: () => choose(id) }),
+            h('span', { text: name })
+          )
+        )
+      )
+    );
+  }
+  function refresh() {
+    const { mode } = setup;
+    const practice = mode === 'practice',
+      skills = isSkills(mode),
+      online = mode === 'teamwork-online';
+    const category = practice ? mode : skills ? 'driving-skills' : 'teamwork-solo';
+    const focus = document.activeElement;
+    const focused = focus instanceof HTMLInputElement && body.contains(focus) ? [focus.name, focus.value] : null;
+    for (const item of groupTabs.querySelectorAll('input')) item.checked = item.value === category;
+    for (const item of roster.querySelectorAll('input')) item.checked = item.value === selected();
+    const rows = h('div', { class: 'cv-rows', role: 'radiogroup', 'aria-label': practice ? 'Practice start' : 'Game mode' });
+    fill(body, heading(practice ? 'Practice start' : skills ? 'Skills challenge' : 'Team setup'), rows);
+    if (practice) {
+      for (const [id, label, sub, node] of drills) {
+        if (id !== 'free' && selected() !== 'robohive') continue;
+        rows.append(
+          row('drill', id, label, sub, node, id === (setup.drill ?? 'free'), () => {
+            setup.drill = id === 'free' ? undefined : id;
+            if (id !== 'l4') delete setup.floorPickup;
+            if (id === 'free') delete setup.drillSide;
+            refresh();
+          })
+        );
+      }
+      if (selected() !== 'robohive')
+        body.append(
+          h('p', {
+            class: 'cvs-note',
+            text: 'Drive without a clock and retry as often as you like. Choose RoboHive for L3 and L4 drills.',
+          })
+        );
+    } else {
+      for (const [id, label, sub, node] of modes.filter(([id]) => isSkills(id) === skills)) {
+        rows.append(row('mode', id, label, sub, node, mode === id, () => selectMode(id)));
+      }
+    }
+    if (mode === 'teamwork-ai')
+      body.append(
+        segment<AiDifficulty>(
+          'Flop difficulty',
+          [
+            ['rookie', 'Rookie'],
+            ['regular', 'Regular'],
+            ['world', 'World-class'],
+          ],
+          setup.aiDifficulty ?? 'regular',
+          (v) => {
+            setup.aiDifficulty = v;
+            saveLastSetup(setup);
+          }
+        )
+      );
+    else if (setup.robots.length > 1)
+      body.append(
+        segment(
+          online ? 'Guest robot' : 'Player 2 robot',
+          robots.map((r) => [r.id, r.name]),
+          setup.robots[1].robot,
+          (v) => {
+            setup.robots[1].robot = v;
+            saveLastSetup(setup);
+          }
+        )
+      );
+    if (online) body.append(h('label', { class: 'cv-check' }, lan, 'Local network'));
+    if (setup.drill) {
+      const fields = h(
+        'div',
+        { class: 'cv-drill-settings' },
+        segment<'red' | 'blue'>(
+          'Field side',
+          [
+            ['red', 'Red'],
+            ['blue', 'Blue'],
+          ],
+          setup.drillSide ?? 'red',
+          (side) => {
+            setup.drillSide = side;
+            saveLastSetup(setup);
+          }
+        )
+      );
+      if (setup.drill === 'l4')
+        fields.append(
+          segment<'preload' | 'floor'>(
+            'Bag start',
+            [
+              ['preload', 'Preload'],
+              ['floor', 'Floor'],
+            ],
+            setup.floorPickup ? 'floor' : 'preload',
+            (v) => {
+              setup.floorPickup = v === 'floor';
+              saveLastSetup(setup);
+            }
+          )
+        );
+      body.append(fields, h('p', { class: 'cv-rule-note', text: 'Manual loads keep the field the same on each retry.' }));
+    } else {
+      const help = h('p', { class: 'cv-rule-note', text: loaders[setup.loader] });
+      body.append(
+        segment<LoaderMode>(
+          'Match loads',
+          [
+            ['realistic', 'Realistic'],
+            ['instant', 'Instant'],
+            ['manual', 'Manual'],
+          ],
+          setup.loader,
+          (v) => {
+            setup.loader = v;
+            help.textContent = loaders[v];
+            saveLastSetup(setup);
+          }
+        ),
+        help
+      );
+    }
+    if (skills) {
+      const opt = h('input', {
+        type: 'checkbox',
+        checked: setup.stopTimeOptIn,
+        onchange: () => {
+          setup.stopTimeOptIn = opt.checked;
+          saveLastSetup(setup);
+        },
+      });
+      const s = skillsSummary();
+      body.append(
+        h('label', { class: 'cv-check' }, opt, 'Record a Stop Time'),
+        h(
+          'div',
+          { class: 'cvs-record-peek' },
+          heading('Skills record · this event'),
+          h(
+            'div',
+            { class: 'cvs-record-stats' },
+            stat('Driving', String(s.bestDriving?.score ?? '–'), s.attemptsLeft.driving + ' of 3 left'),
+            stat('Auto', String(s.bestAuto?.score ?? '–'), s.attemptsLeft.auto + ' of 3 left'),
+            stat('Combined', String(s.combined), 'Best scores')
+          ),
+          h('button', {
+            class: 'cvs-btn cvs-btn-sm',
+            text: 'New event (reset attempts)',
+            onclick: () => {
+              resetSession();
+              refresh();
+            },
+          })
+        )
+      );
+    }
+    if (focused)
+      Array.from(body.querySelectorAll('input'))
+        .find((i) => i.name === focused[0] && i.value === focused[1])
+        ?.focus({ preventScroll: true });
+    const label = online
+      ? 'Host'
+      : skills
+        ? 'Start ' + MODE_INFO[mode].name + ' run'
+        : practice
+          ? 'Start practice'
+          : 'Start match';
+    join.hidden = !online;
+    launch.setAttribute('aria-label', label);
+    fill(launch, skills && mode === 'auto-skills' ? 'Open coding skills' : label, icon(ArrowRight, 22));
+    preview(selected());
+    saveLastSetup(setup);
+  }
 
-  root = h('div', { class: 'cvs-overlay cvs-menu', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'CVS main menu' },
-    h('div', { class: 'cvs-menu-panel' },
-      h('header', { class: 'cvs-menu-head' },
-        h('div', { class: 'cvs-brand' }, h('b', { text: 'CVS' }), h('span', { text: 'Crappy Vex Simulator' })),
-        h('div', { class: 'cvs-menu-headright' },
-          h('div', { class: 'cvs-dim cvs-menu-game', text: 'VEX IQ Level Up · Game Manual v2.1' }),
-          h('button', { class: 'cvs-btn cvs-btn-sm', type: 'button', text: 'Watch intro', onclick: watchIntro }),
-          h('button', { class: 'cvs-btn cvs-btn-sm cvs-settings-btn', type: 'button', onclick: () => { playCue('click'); openSettings(); } },
-            h('span', { class: 'cvs-gear', 'aria-hidden': 'true', text: '⚙' }), 'Settings'))),
-      teamPanel(robots, chosen => { saveLastSetup(chosen); hideMainMenu(); opts.onStart(chosen, false); }),
-      h('section', { class: 'cvs-section' }, h('div', { class: 'cvs-section-title', text: 'Mode' }), modeGrid),
-      h('div', { class: 'cvs-menu-cols' },
-        h('section', { class: 'cvs-panel cvs-setup' }, h('div', { class: 'cvs-panel-title', text: 'Setup' }), options, record),
-        controls),
-      h('footer', { class: 'cvs-menu-foot' }, summaryLine,
-        opts.onAutonomous && h('button', { class: 'cvs-btn', type: 'button', text: 'Strategy & autonomous', onclick: opts.onAutonomous }),
-        lanLabel, joinBtn, startBtn)));
+  function showPlay() {
+    build?.stop();
+    build = undefined;
+    root!.classList.remove('in-workshop');
+    play.setAttribute('aria-current', 'page');
+    guide.removeAttribute('aria-current');
+    studio.displayStep(258);
+    studio.reset();
+    fill(side, setupPanel);
+    refresh();
+  }
+  function openGuide() {
+    if (build) return;
+    root!.classList.add('in-workshop');
+    play.removeAttribute('aria-current');
+    guide.setAttribute('aria-current', 'page');
+    build = workshop(studio, showPlay);
+    fill(side, build.panel);
+    preview('robohive');
+  }
+  const play = h('button', { onclick: showPlay }, icon(Gamepad2), 'Play');
+  const guide = h('button', { onclick: openGuide }, icon(Wrench), 'Workshop');
+  const team = h('button', {
+    class: 'cv-team',
+    'aria-label': 'My team',
+    onclick: () => {
+      dialog(
+        'Practice team',
+        teamPanel(robots, (chosen) => {
+          saveLastSetup(chosen);
+          hideMainMenu();
+          opts.onStart(chosen, false);
+        })
+      );
+    },
+  });
+  function syncTeam() {
+    const saved = parseTeam(readKey(safeStorage(), TEAM_KEY));
+    fill(team, icon(Users, 17), h('span', { text: saved?.name ?? 'My team' }));
+  }
+  const sound = tool('Mute sound', Volume2, () => {
+    const wasOn = getSettings().sound && !isMuted();
+    setMuted(false);
+    updateSettings({ sound: !wasOn });
+  });
+  function syncSound() {
+    const on = getSettings().sound && !isMuted();
+    sound.setAttribute('aria-label', (sound.title = on ? 'Mute sound' : 'Enable sound'));
+    fill(sound, icon(on ? Volume2 : VolumeX, 19));
+  }
+  const settings = tool('Settings', Settings2, () => openSettings());
+  settings.classList.add('cvs-settings-btn');
+  const controls = h('button', { onclick: showControls }, icon(Keyboard), 'Controls');
+  const previous = tool('Previous robot', ChevronLeft, () => move(-1)),
+    next = tool('Next robot', ChevronRight, () => move(1));
+  const header = h(
+    'header',
+    { class: 'cv-header' },
+    h(
+      'div',
+      { class: 'cv-brand', title: 'Crappy Vex Simulator' },
+      h('b', { text: 'CVS' }),
+      h('span', null, 'VEX IQ', h('strong', { text: 'Level Up' }))
+    ),
+    h(
+      'nav',
+      { 'aria-label': 'Simulator' },
+      play,
+      guide,
+      opts.onAutonomous &&
+        h('button', { 'aria-label': 'Strategy & autonomous', onclick: opts.onAutonomous }, icon(CodeXml), 'Strategy Lab'),
+      h('button', { onclick: () => dialog('Match history', historyPanel()) }, icon(History), 'History')
+    ),
+    h('div', { class: 'cv-user' }, team, sound, settings)
+  );
+  const scene = h(
+    'section',
+    { class: 'cv-scene' },
+    h('div', { class: 'cv-grid' }),
+    canvas,
+    loading,
+    h('div', { class: 'cv-identity' }, badge, title, profile),
+    h('div', { class: 'cv-cycle' }, previous, next),
+    h(
+      'div',
+      { class: 'cv-zoom' },
+      tool('Zoom in', Plus, () => studio.zoom(0.81)),
+      tool('Zoom out', Minus, () => studio.zoom(1.23)),
+      tool('Reset view', RotateCcw, studio.reset)
+    ),
+    h('div', { class: 'cv-hint' }, icon(Mouse, 15), 'Drag to rotate', h('i'), 'Scroll to zoom')
+  );
+  root = h(
+    'div',
+    { class: 'cvs-menu cv-lobby', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'CVS main menu' },
+    header,
+    h('main', { class: 'cv-layout' }, h('div', { class: 'cv-left' }, scene, roster), side),
+    h(
+      'footer',
+      { class: 'cv-footer' },
+      h(
+        'div',
+        null,
+        controls,
+        h('button', { onclick: () => dialog('How to play', reference()) }, icon(CircleHelp), 'How to play')
+      ),
+      h('span', null, icon(BookOpen, 15), 'Game Manual v2.1', h('i'), '2026–27 season')
+    )
+  );
+  root.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && build && !root?.querySelector('dialog[open]')) showPlay();
+  });
   isolateKeys(root);
   document.body.append(root);
-
-  selectMode(setup.mode);
+  syncTeam();
+  syncSound();
+  showPlay();
   startPadWatch(padList);
-  // key / gamepad remaps made in Settings show up here straight away
-  unSettings = onSettings(() => fill(tableHolder, controlsTable()));
-  startBtn.focus({ preventScroll: true });
+  unSettings = onSettings(() => {
+    fill(table, controlsTable());
+    syncSound();
+  });
+  teardown = () => {
+    build?.stop();
+    studio.destroy();
+  };
+  // Let Enter launch on the first visit without painting a focus ring on pointer entry.
+  root.tabIndex = -1;
+  root.addEventListener('keydown', (e) => {
+    if (e.target === root && e.key === 'Enter' && !build) launch.click();
+  });
+  root.focus({ preventScroll: true });
 }
-
 export function hideMainMenu(): void {
+  teardown?.();
+  teardown = undefined;
   unSettings?.();
   unSettings = null;
   if (padTimer) clearInterval(padTimer);
@@ -287,10 +699,18 @@ export function hideMainMenu(): void {
   }
 }
 
-export function isMainMenuOpen(): boolean { return !!root; }
+export function isMainMenuOpen(): boolean {
+  return !!root;
+}
 
 function stat(label: string, value: string, sub: string) {
-  return h('div', { class: 'cvs-stat' }, h('span', { class: 'cvs-stat-label', text: label }), h('b', { text: value }), h('span', { class: 'cvs-stat-sub', text: sub }));
+  return h(
+    'div',
+    { class: 'cvs-stat' },
+    h('span', { class: 'cvs-stat-label', text: label }),
+    h('b', { text: value }),
+    h('span', { class: 'cvs-stat-sub', text: sub })
+  );
 }
 
 function keycaps(groups: string[][]): HTMLElement {
@@ -306,17 +726,58 @@ function keycaps(groups: string[][]): HTMLElement {
 
 function controlsTable(): HTMLElement {
   const s = getSettings();
-  const p1 = keyboardRows(effectiveKeymap(0, s.keys), 'red zone'), p2 = keyboardRows(effectiveKeymap(1, s.keys), 'blue zone'), pad = gamepadRows(s.padButtons);
+  const p1 = keyboardRows(effectiveKeymap(0, s.keys), 'red zone'),
+    p2 = keyboardRows(effectiveKeymap(1, s.keys), 'blue zone'),
+    pad = gamepadRows(s.padButtons);
   const byAction = (rows: ControlRow[]) => new Map(rows.map((r) => [r.action, r]));
-  const m2 = byAction(p2), mp = byAction(pad);
-  const cell = (r?: ControlRow, zone?: 'red' | 'blue') => h('td', null,
-    r ? keycaps(r.keys) : h('span', { class: 'cvs-dim', text: '–' }),
-    r && zone && r.action === 'Match load' && h('span', { class: `cvs-zone-tag is-${zone}`, text: zone }));
-  return h('div', { class: 'cvs-table-wrap' }, h('table', { class: 'cvs-keytable' },
-    h('thead', null, h('tr', null, h('th', null), h('th', { text: 'Player 1' }), h('th', { text: 'Player 2' }), h('th', { text: 'Gamepad' }))),
-    h('tbody', null, ...p1.map((r) => h('tr', null,
-      h('th', { scope: 'row' }, r.action, r.hint && h('span', { class: 'cvs-hint', text: r.action === 'Match load' ? 'manual loader' : r.hint })),
-      cell(r, 'red'), cell(m2.get(r.action), 'blue'), cell(mp.get(r.action)))))));
+  const m2 = byAction(p2),
+    mp = byAction(pad);
+  const cell = (r?: ControlRow, zone?: 'red' | 'blue') =>
+    h(
+      'td',
+      null,
+      r ? keycaps(r.keys) : h('span', { class: 'cvs-dim', text: '–' }),
+      r && zone && r.action === 'Match load' && h('span', { class: `cvs-zone-tag is-${zone}`, text: zone })
+    );
+  return h(
+    'div',
+    { class: 'cvs-table-wrap' },
+    h(
+      'table',
+      { class: 'cvs-keytable' },
+      h(
+        'thead',
+        null,
+        h(
+          'tr',
+          null,
+          h('th', null),
+          h('th', { text: 'Player 1' }),
+          h('th', { text: 'Player 2' }),
+          h('th', { text: 'Gamepad' })
+        )
+      ),
+      h(
+        'tbody',
+        null,
+        ...p1.map((r) =>
+          h(
+            'tr',
+            null,
+            h(
+              'th',
+              { scope: 'row' },
+              r.action,
+              r.hint && h('span', { class: 'cvs-hint', text: r.action === 'Match load' ? 'manual loader' : r.hint })
+            ),
+            cell(r, 'red'),
+            cell(m2.get(r.action), 'blue'),
+            cell(mp.get(r.action))
+          )
+        )
+      )
+    )
+  );
 }
 
 function startPadWatch(list: HTMLElement) {
@@ -330,18 +791,30 @@ function startPadWatch(list: HTMLElement) {
       sig = nextSig;
       dots.length = 0;
       if (!pads.length) {
-        fill(list, h('div', { class: 'cvs-pad-empty', text: 'No controllers detected. Plug one in and press any button on it.' }));
+        fill(
+          list,
+          h('div', { class: 'cvs-pad-empty', text: 'No controllers detected. Plug one in and press any button on it.' })
+        );
       } else {
-        fill(list, ...pads.map((p, i) => {
-          const dot = h('span', { class: 'cvs-pad-dot', title: 'Lights up while you press something' });
-          dots.push(dot);
-          const vex = isVexGamepadId(p.id);
-          return h('div', { class: 'cvs-pad' },
-            h('span', { class: 'cvs-pad-player', text: i < 2 ? `P${i + 1}` : `#${i + 1}` }),
-            dot,
-            h('span', { class: 'cvs-pad-name', title: p.id, text: prettyPadName(p.id) }),
-            h('span', { class: `cvs-pad-tag${p.mapping === 'standard' || vex ? '' : ' is-warn'}`, text: vex ? 'VEX IQ' : p.mapping === 'standard' ? 'standard' : 'non-standard mapping' }));
-        }));
+        fill(
+          list,
+          ...pads.map((p, i) => {
+            const dot = h('span', { class: 'cvs-pad-dot', title: 'Lights up while you press something' });
+            dots.push(dot);
+            const vex = isVexGamepadId(p.id);
+            return h(
+              'div',
+              { class: 'cvs-pad' },
+              h('span', { class: 'cvs-pad-player', text: i < 2 ? `P${i + 1}` : `#${i + 1}` }),
+              dot,
+              h('span', { class: 'cvs-pad-name', title: p.id, text: prettyPadName(p.id) }),
+              h('span', {
+                class: `cvs-pad-tag${p.mapping === 'standard' || vex ? '' : ' is-warn'}`,
+                text: vex ? 'VEX IQ' : p.mapping === 'standard' ? 'standard' : 'non-standard mapping',
+              })
+            );
+          })
+        );
       }
     }
     pads.forEach((p, i) => {
@@ -359,6 +832,9 @@ function startPadWatch(list: HTMLElement) {
 
 function prettyPadName(id: string): string {
   // Chrome: "Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)"
-  const s = id.replace(/\s*\((?:STANDARD GAMEPAD\s*)?Vendor:.*\)\s*$/i, '').replace(/^[0-9a-f]{4}-[0-9a-f]{4}-/i, '').trim();
+  const s = id
+    .replace(/\s*\((?:STANDARD GAMEPAD\s*)?Vendor:.*\)\s*$/i, '')
+    .replace(/^[0-9a-f]{4}-[0-9a-f]{4}-/i, '')
+    .trim();
   return s || id;
 }

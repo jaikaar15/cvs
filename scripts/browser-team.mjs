@@ -13,18 +13,19 @@ const pos=()=>page.evaluate(()=>window.cvs.runner.robots.map(r=>Array.from(windo
 async function drive(key,seconds=1){const t=await page.evaluate(()=>window.cvs.runner.elapsed);await page.keyboard.down('Shift');await page.keyboard.down(key);await page.waitForFunction(({t,seconds})=>window.cvs.runner.elapsed>=t+seconds,{t,seconds});await page.keyboard.up(key);await page.keyboard.up('Shift');}
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 try{
- await page.goto(process.env.CVS_URL??'http://127.0.0.1:5184');await activate('Create team');
+ await page.goto(process.env.CVS_URL??'http://127.0.0.1:5184');await activate('My team');await activate('Create team');
  await page.getByLabel('Team name',{exact:true}).fill('Quasar practice');
  await page.getByLabel('Team robot',{exact:true}).selectOption('flop');await activate('Save team');
- await page.reload();assert(await page.getByRole('region',{name:'Your practice team'}).getByText('Quasar practice',{exact:true}).isVisible());
+ await page.reload();await activate('My team');assert(await page.getByRole('region',{name:'Your practice team'}).getByText('Quasar practice',{exact:true}).isVisible());
  await activate('Practice with team');await running();
  assert.equal(await page.evaluate(()=>window.cvs.runner.setup.practiceTeam),'Quasar practice');
  const origin=(await pos())[0];await drive('w');assert(dist(origin,(await pos())[0])>.05);
  await activate('Retry');await running();assert(dist(origin,(await pos())[0])<.01);
  await page.screenshot({path:`${out}/team-practice.png`});
- await activate('Menu');await activate('Edit team');await page.getByLabel('Team robot',{exact:true}).selectOption('robohive');
+ await activate('Menu');await activate('My team');await activate('Edit team');await page.getByLabel('Team robot',{exact:true}).selectOption('robohive');
  await page.getByLabel('Team practice start',{exact:true}).selectOption('manual-l3');await activate('Save team');await page.reload();
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('cvs.practiceTeam.v1')).drill),'manual-l3');
+ await page.getByRole('radio',{name:'Teamwork',exact:true}).check();
  await page.getByRole('radio',{name:/2 players/}).click();
  const robotChoices=page.getByRole('radio',{name:'Flop (hero bot)',exact:true});
  for(let i=0;i<await robotChoices.count();i++)await robotChoices.nth(i).check();

@@ -6,86 +6,22 @@
 // Rig: the renderer places `chassis` from the physics chassis pose, then calls poseJoints(q) every frame. Every moving
 // group is a child of `chassis` and is posed here from the joint values with RoboHive's own kinematics:
 //   wheel:lf/lr/rf/rr  hinge about Y (rad)
-//   roller:c1          lower conveyor sprocket (rad, + = intake); drives the tread strands and the 6 paddle bars
+//   roller:c1          lower conveyor sprocket (rad, + = intake); drives the chain and the 6 paddle bars
 //   roller:c2          upper sprocket (rad)
 //   arm                crank shaft / 60T (rad, 0 = stowed, + raises): three parallelograms, cradle stays level
 //   cradle             extra cradle tilt about its pivot on the far coupler (rad, + lifts the back lip)
 //   carriage           slingshot carriage (m along the slide, 0 = relaxed at the top, + = wound down)
 import * as THREE from 'three';
 import { IN } from '../types';
-import { partCopy, preloadParts } from '../render/partLibrary';
+import { mat, procedural } from './iqHardware';
+import { partCopy, preloadParts, rotQuat } from '../render/partLibrary';
 import { mergeBodies } from '../render/meshOptimize';
 import type { RobotVisual } from './flopVisual';
+import { previewControls, type RobohivePreview } from './robohivePreview';
 import { ROBOHIVE_BANDS, ROBOHIVE_MEASURED as M, ROBOHIVE_PARTS, type RobohiveBody, type RobohivePart } from './robohiveParts';
 
 const D2R = Math.PI / 180;
-const mats = new Map<string, THREE.MeshStandardMaterial>();
-const mat = (hex: string, roughness = 0.6) => {
-  const k = `${hex}/${roughness}`;
-  let m = mats.get(k);
-  if (!m) { m = new THREE.MeshStandardMaterial({ color: hex, roughness, metalness: 0.02 }); mats.set(k, m); }
-  return m;
-};
-const polyMat = new THREE.MeshStandardMaterial({
-  color: '#e4eef7', roughness: 0.12, metalness: 0, transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide,
-});
-
 const v3 = (p: readonly number[]) => new THREE.Vector3(p[0] * IN, p[1] * IN, p[2] * IN);
-function quatOf(rot: readonly number[]): THREE.Quaternion {
-  const qx = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), rot[0] * D2R);
-  const qy = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rot[1] * D2R);
-  const qz = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), rot[2] * D2R);
-  return qz.multiply(qy).multiply(qx);
-}
-
-function box(sx: number, sy: number, sz: number, material: THREE.Material): THREE.Mesh {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(sx * IN, sy * IN, sz * IN), material);
-  m.castShadow = material !== polyMat; m.receiveShadow = true;
-  return m;
-}
-
-/** 200 mm travel omni wheel (no VEX CAD): grey hub, two staggered rows of black rollers. Axle = Y. */
-function omniWheel(radius: number, width: number): THREE.Group {
-  const g = new THREE.Group();
-  const hub = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.74, radius * 0.74, width * 0.8, 28), mat('#8f9399', 0.5));
-  hub.castShadow = true;
-  g.add(hub);
-  g.add(new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.32, radius * 0.32, width * 0.95, 16), mat('#5f9be0', 0.5)));
-  const rollerR = radius * 0.2, rollerLen = radius * 0.55;
-  const roll = new THREE.CapsuleGeometry(rollerR, rollerLen - 2 * rollerR, 4, 10);
-  for (const [row, off] of [[-1, 0], [1, Math.PI / 8]] as const) {
-    for (let k = 0; k < 8; k++) {
-      const a = off + (k * Math.PI) / 4;
-      const m = new THREE.Mesh(roll, mat('#1d1e20', 0.8));
-      const rr = radius - rollerR;
-      m.position.set(Math.cos(a) * rr, row * width * 0.24, Math.sin(a) * rr);
-      m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(-Math.sin(a), 0, Math.cos(a)));
-      m.castShadow = true;
-      g.add(m);
-    }
-  }
-  return g;
-}
-
-function procedural(p: RobohivePart): THREE.Object3D {
-  const g = new THREE.Group();
-  switch (p.part) {
-    case 'proc:omni200': return omniWheel(M.wheelRadius * IN, M.wheelWidth * IN);
-    case 'proc:brain2': { // IQ (2nd gen) Brain: long X, screen on +Z
-      g.add(box(4.6, 2.9, 1.25, mat('#3f4247')));
-      const top = box(4.4, 2.7, 0.12, mat('#5a5e64')); top.position.z = 0.66 * IN; g.add(top);
-      const screen = box(1.6, 1.3, 0.05, mat('#4f86c6', 0.3)); screen.position.set(-0.2 * IN, 0, 0.74 * IN); g.add(screen);
-      for (let k = 0; k < 6; k++) for (const s of [-1, 1]) {
-        const port = box(0.42, 0.06, 0.55, mat('#2a2c30')); port.position.set((-1.6 + k * 0.62) * IN, s * 1.46 * IN, -0.1 * IN); g.add(port);
-      }
-      return g;
-    }
-    case 'proc:poly': { const [x, y, z] = p.size ?? [1, 1, 0.04]; return box(x, y, z, polyMat); }
-    case 'proc:slim': { const [x, y, z] = p.size ?? [1, 0.3, 0.16]; return box(x, y, z, mat(p.colour ?? '#f1f2f3', 0.45)); }
-    default: throw new Error(`unknown procedural part ${p.part}`);
-  }
-}
-
 // ---------------------------------------------------------------------------------------------------------------------
 // Kinematics (inches, chassis frame)
 // ---------------------------------------------------------------------------------------------------------------------
@@ -99,9 +35,13 @@ const L = A.links;
 
 /** M = translate(pivot + delta) * rotY(angle) * translate(-pivot), in metres */
 function pivotMatrix(out: THREE.Matrix4, pivotIn: THREE.Vector3, deltaIn: THREE.Vector3, angle: number) {
-  const r = new THREE.Matrix4().makeRotationY(angle);
-  out.makeTranslation((pivotIn.x + deltaIn.x) * IN, (pivotIn.y + deltaIn.y) * IN, (pivotIn.z + deltaIn.z) * IN)
-    .multiply(r).multiply(new THREE.Matrix4().makeTranslation(-pivotIn.x * IN, -pivotIn.y * IN, -pivotIn.z * IN));
+  out.makeRotationY(angle);
+  const e = out.elements;
+  out.setPosition(
+    (deltaIn.x + pivotIn.x * (1 - e[0]) - e[8] * pivotIn.z) * IN,
+    deltaIn.y * IN,
+    (deltaIn.z + pivotIn.z * (1 - e[10]) - e[2] * pivotIn.x) * IN,
+  );
   return out;
 }
 
@@ -111,11 +51,11 @@ const LOW = new THREE.Vector3(...CV.lowerSprocket), UP = new THREE.Vector3(...CV
 const AX = new THREE.Vector3(...CV.direction), NR = new THREE.Vector3(...CV.normalUp).multiplyScalar(-1);
 const R = CV.sprocketPitchRadius, SPAN = CV.sprocketCentres, LOOP = CV.loopLength;
 const Y = new THREE.Vector3(0, 1, 0);
-const _o = new THREE.Vector3(), _t = new THREE.Vector3(), _z = new THREE.Vector3();
+const _point = new THREE.Vector3(), _o = new THREE.Vector3(), _t = new THREE.Vector3(), _z = new THREE.Vector3();
 /** pose (metres, chassis frame) of the loop frame at arc position s: x = travel direction, y = Y, z = outward */
 function loopFrame(s: number, out: THREE.Matrix4) {
   let d = ((s % LOOP) + LOOP) % LOOP;
-  const p = new THREE.Vector3();
+  const p = _point;
   if (d < SPAN) { _t.copy(AX); _o.copy(NR); p.copy(LOW).addScaledVector(AX, d).addScaledVector(NR, R); }
   else if ((d -= SPAN) < Math.PI * R) {
     const f = d / R; _o.copy(NR).multiplyScalar(Math.cos(f)).addScaledVector(AX, Math.sin(f));
@@ -130,12 +70,20 @@ function loopFrame(s: number, out: THREE.Matrix4) {
   return out;
 }
 
+const DRIVE_GEARS = M.driveGears.map(g => ({ ...g, axis: new THREE.Vector3(...g.pivot) }));
+const PINION = new THREE.Vector3(...M.motors.arm);
+const CONVEYOR_DRIVE = new THREE.Vector3(...M.motors.conveyor);
 const SLIDE_AXIS = new THREE.Vector3(...M.slide.axis);
 const SPOOL_AXIS = new THREE.Vector3(...M.bands.winchString.spool);
 const WINCH_IDLER_AXIS = new THREE.Vector3(...M.motors.winchIdlerAxis);
 const WINCH_DRIVE_AXIS = new THREE.Vector3(...M.motors.winchDriveAxis);
 
-export async function buildRobohiveVisual(): Promise<RobotVisual> {
+export function buildRobohiveVisual(): Promise<RobotVisual> { return assemble(false); }
+export function buildRobohivePreview(): Promise<RobohivePreview> { return assemble(true); }
+
+function assemble(preview: true): Promise<RobohivePreview>;
+function assemble(preview: false): Promise<RobotVisual>;
+async function assemble(preview: boolean): Promise<RobotVisual | RobohivePreview> {
   await preloadParts(ROBOHIVE_PARTS.filter((p) => !p.part.startsWith('proc:')).map((p) => p.part));
   const root = new THREE.Group(); root.name = 'robot:robohive';
   const chassis = new THREE.Group(); chassis.name = 'robohive:chassis';
@@ -156,10 +104,11 @@ export async function buildRobohiveVisual(): Promise<RobotVisual> {
   const paddles: { g: THREE.Group; s: number }[] = [];
 
   await Promise.all(ROBOHIVE_PARTS.map(async (p) => {
-    const pos = v3(p.pos), q = quatOf(p.rot);
+    const pos = v3(p.pos), q = rotQuat(...p.rot);
     let obj: THREE.Object3D;
     if (p.part.startsWith('proc:')) { obj = procedural(p); obj.position.copy(pos); obj.quaternion.copy(q); obj.name = `part:${p.part}`; }
     else obj = await partCopy(p.part, [pos.x, pos.y, pos.z], q, p.colour);
+    if (p.scale) obj.scale.set(...p.scale);
     obj.userData.step = p.step;
     const body: RobohiveBody = p.body;
     if (body === 'chassis') { chassis.add(obj); return; }
@@ -173,6 +122,7 @@ export async function buildRobohiveVisual(): Promise<RobotVisual> {
         if (!chainMeshes[k]) {
           const inst = new THREE.InstancedMesh(m.geometry, m.material, ROBOHIVE_PARTS.filter((q) => q.body === 'chain').length);
           inst.castShadow = true; inst.receiveShadow = true; inst.frustumCulled = false; inst.name = 'robohive:chain';
+          inst.userData.step = p.step;
           inst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
           chassis.add(inst); chainMeshes[k] = inst;
         }
@@ -195,6 +145,7 @@ export async function buildRobohiveVisual(): Promise<RobotVisual> {
   const bands = ROBOHIVE_BANDS.map((b) => {
     const mesh = new THREE.Mesh(bandGeo, mat(b.colour, 0.7));
     mesh.castShadow = true; mesh.matrixAutoUpdate = false; mesh.name = `band:${b.name}`;
+    mesh.userData.step = ({ brake: 78, brace: 107, arm: 239, slide: 145, ramp: 190, latch: 206, string: 145 })[b.kind];
     chassis.add(mesh);
     return { b, mesh, a: v3(b.a.pos), c: v3(b.b.pos) };
   });
@@ -213,14 +164,19 @@ export async function buildRobohiveVisual(): Promise<RobotVisual> {
       const c = (M.wheels as Record<string, readonly number[]>)[n];
       g.matrix.makeRotationY(j(`wheel:${n}`)).setPosition(c[0] * IN, c[1] * IN, c[2] * IN);
     }
-    rollers.c1.matrix.makeRotationY(-j('roller:c1')).setPosition(LOW.x * IN, LOW.y * IN, LOW.z * IN);
-    rollers.c2.matrix.makeRotationY(-j('roller:c2')).setPosition(UP.x * IN, UP.y * IN, UP.z * IN);
+    rollers.c1.matrix.makeRotationY(j('roller:c1')).setPosition(LOW.x * IN, LOW.y * IN, LOW.z * IN);
+    rollers.c2.matrix.makeRotationY(j('roller:c2')).setPosition(UP.x * IN, UP.y * IN, UP.z * IN);
+    for (const gear of DRIVE_GEARS) {
+      pivotMatrix(group(gear.body).matrix, gear.axis, zero, gear.ratio * j(gear.wheel));
+    }
+    pivotMatrix(group('conveyor:drive').matrix, CONVEYOR_DRIVE, zero, -24 / 36 * j('roller:c2'));
+    pivotMatrix(group('arm:pinion').matrix, PINION, zero, -5 * j('arm'));
     // arm: every link turns by `arm`; couplers translate
     const arm = j('arm'), th = th0 + arm;
     const du = uOf(th).sub(uOf(th0));
     pivotMatrix(group('arm:crank').matrix, S, zero, arm);
     pivotMatrix(group('arm:red1').matrix, TP, zero, arm);
-    const dD = du.clone().multiplyScalar(L.crank.length);
+    const dD = du.clone().multiplyScalar(A.cad.crank);
     pivotMatrix(group('arm:d').matrix, D10_0, dD, 0);
     pivotMatrix(group('arm:blue').matrix, D10_0, dD, arm);
     const dL = du.clone().multiplyScalar(L.red1.toL);
@@ -259,8 +215,10 @@ export async function buildRobohiveVisual(): Promise<RobotVisual> {
     for (const g of groups.values()) g.matrixWorldNeedsUpdate = true;
   }
   poseJoints({});
+  const visual = { root, chassis, arm: group('arm:red1'), wheels, rollers, poseJoints };
+  if (preview) return { ...visual, ...previewControls(chassis, [...groups.values()], chainMeshes, bands.map(b => b.mesh)) };
   // chain links (instanced) and bands (each posed on its own) stay separate
   await mergeBodies([chassis, ...groups.values()], new Set(chainMeshes));
 
-  return { root, chassis, arm: group('arm:red1'), wheels, rollers, poseJoints };
+  return visual;
 }

@@ -28,8 +28,9 @@
 // Usage: const rc = new RobotController(sim.mj, sim.model, sim.data, spec); sim.beforeStep = () => rc.applyStep();
 // then rc.setCommand(commandFromInput(input)) each frame. Build a new controller whenever the model is reloaded.
 import type { DriverInput } from '../types';
-import type { CommandChannel, MotorDef, RobotCommand, RobotPhysicsSpec } from '../robots/types';
+import type { CommandChannel, MechActuatorDef, MotorDef, RobotCommand, RobotPhysicsSpec } from '../robots/types';
 import { driveMix } from '../input';
+import { paddleOverlap, type PaddleTrain } from './paddleContact';
 
 const RPM = (2 * Math.PI) / 60;
 const DEG = Math.PI / 180;
@@ -69,18 +70,14 @@ export interface DriveControl {
 }
 
 /**
- * Opt-in paddle conveyor (a spec field `conveyor`): MuJoCo has no chains, and friction rollers standing in for
- * paddles let a bag slip (RoboHive's bags crawled up at ~half chain speed and stalled at the bends). Real paddles
- * PUSH the bag: any bag whose centre lies in the paddles' channel (within `band` above the path the bags ride on, and
- * |y| <= halfWidth) is driven along that path at the chain speed (roller joint speed x pitchRadius) by a force on the
- * bag (velocity loop `gain` N/(m/s) plus the bag's weight along the path, capped at `maxForce` N). The reaction goes
- * onto the chassis and, as torque, onto the conveyor motor's roller joint, so a loaded chain slows down like the real
- * one. `lip` extends the path while the arm is below `lip.armBelow` rad (RoboHive's stowed cradle lip).
- * All lengths in metres, robot frame (x, z).
+ * A paddle chain follows the drive joint's actual angle. The envelope of
+ * each flexible paddle determines when the bag can be pushed. The guide
+ * plates, bag articulation, friction and release are MuJoCo contacts.
+ * All lengths in metres in the chassis frame.
  */
 export interface ConveyorDrive {
   roller: string;
-  pitchRadius: number;
+  paddles: PaddleTrain;
   path: [number, number][];
   lip?: { points: [number, number][]; armBelow: number };
   /** How far the paddles push past the ramp edge before a bag drops into the tray. */
@@ -89,9 +86,6 @@ export interface ConveyorDrive {
   halfWidth: number;
   gain: number;
   maxForce: number;
-  /** sprocket axes (x, z) and the paddles' reach: a bag centre within `reach` of an axis is swept along by the paddles
-   *  rounding that sprocket at their speed there (sprocket speed x its distance from the axis), not the chain's */
-  sprockets?: { centres: [number, number][]; reach: number };
 }
 /** A spec that opts into DriveControl / ConveyorDrive. */
 export type DriveSpec = RobotPhysicsSpec & { drive?: DriveControl; conveyor?: ConveyorDrive };
@@ -124,7 +118,8 @@ interface Channel { act: number; dof: number; qadr: number; motor: MotorDef; lim
 interface Hold { hold: number | null; holdI: number; lo: number; hi: number; soft: [number, number] }
 interface Winch { name: string; jnt: number; dof: number; qadr: number; motor: MotorDef; spool: number; lo0: number; hi: number; stop: number; channel: CommandChannel; body: number; hinge: boolean;
   /** how close to the wound stop counts as wound (a loaded hinge sits a little into its soft limit) */
-  tol: number; emptyDamping: number }
+  tol: number; emptyDamping: number;
+  slideRelease?: MechActuatorDef['slideRelease'] & { payingOut: boolean; drag: number } }
 /** A pneumatic cylinder on a valve (MechActuatorDef kind 'pneumatic'). */
 interface Pneumatic { name: string; act: number; channel: CommandChannel; torque: number; sign: number; state: 1 | -1 }
 /** A bag: the free-jointed centre segment (`root`), the dofs of its whole tree, and the bodies/geoms of its segments. */
@@ -156,7 +151,6 @@ export class RobotController {
   get readySlingshot() { return this.trayReady && this.loadedSlingshot; }
 
   private sampleTray(w: Winch) {
-    if (!this.spec.cleanLaunch) return;
     this.traySample += this.dt;
     if (this.traySample < .01 - 1e-9) return;
     const sample = this.traySample; this.traySample = 0;
@@ -213,8 +207,7 @@ export class RobotController {
     return touching;
   }
 
-  /** spec.cleanLaunch: the stroke in progress (bags seen on the carriage, last velocity before the stop; for a hinge
-   *  its angular velocity and anchor, so each bag gets the velocity of its own spot on the arm) */
+  /** XG's hinged catapult tracks the bags riding the arm, the anchor and the last angular velocity. */
   private launch?: { bags: Set<BagTree>; v: [number, number, number]; since?: number;
     spin?: { w: [number, number, number]; at: [number, number, number] } };
   private bagTrees: BagTree[] = [];
@@ -228,7 +221,7 @@ export class RobotController {
   shots = 0;
   private dt: number;
   private jointAdr = new Map<string, number>();
-  private conv?: { cfg: ConveyorDrive; dof: number; segs: ConveyorSeg[]; bags: { body: number; dof: number; mass: number }[]; applied: Map<number, number> };
+  private conv?: { cfg: ConveyorDrive; qadr: number; dof: number; segs: ConveyorSeg[]; bags: { body: number; dof: number; mass: number }[]; applied: Map<number, number> };
 
   constructor(private mj: any, private model: any, private data: any, readonly spec: RobotPhysicsSpec) {
     const p = `robot:${spec.id}`;
@@ -272,7 +265,9 @@ export class RobotController {
         const lo0 = b.joint.range ? b.joint.range[0] * toUnits : -1, hi = b.joint.range ? b.joint.range[1] * toUnits : 1;
         const stop = a.startWound ? hi : lo0;
         range[2 * j] = stop; // a reloaded model may carry a moved stop
-        this.winches.push({ name: b.name, jnt: j, dof: model.jnt_dofadr[j], qadr: model.jnt_qposadr[j], motor: a.motor, spool, lo0, hi, stop, channel: a.channel, body: id('BODY', name), hinge, tol: hinge ? 0.02 : 0.002, emptyDamping: b.joint.emptyDamping ?? 0 });
+        this.winches.push({ name: b.name, jnt: j, dof: model.jnt_dofadr[j], qadr: model.jnt_qposadr[j], motor: a.motor, spool, lo0, hi, stop, channel: a.channel, body: id('BODY', name), hinge, tol: hinge ? 0.02 : 0.002,
+          emptyDamping: b.joint.emptyDamping ?? 0,
+          slideRelease: a.slideRelease && { ...a.slideRelease, payingOut: false, drag: 0 } });
         continue;
       }
       if (a.kind === 'pneumatic') {
@@ -292,7 +287,7 @@ export class RobotController {
       if (nm.startsWith(`${p}:`)) this.jointAdr.set(nm.slice(p.length + 1), model.jnt_qposadr[j]);
     }
     this.dt = model.opt?.timestep ?? 0.002;
-    if (spec.cleanLaunch) {
+    if (this.winches.length || spec.gripAssist) {
       const byRoot = new Map<number, BagTree>();
       for (let b = 0; b < model.nbody; b++) {
         const nm: string = mj.mj_id2name(model, mj.mjtObj.mjOBJ_BODY.value, b) ?? '';
@@ -325,7 +320,8 @@ export class RobotController {
         if (j < 0 || model.jnt_type[j] !== 0) continue; // free joint on the bag's centre segment
         bags.push({ body: b, dof: model.jnt_dofadr[j], mass: model.body_subtreemass[b] });
       }
-      this.conv = { cfg: cv, dof: model.jnt_dofadr[id('JOINT', `${p}:roller:${cv.roller}`)], segs, bags, applied: new Map() };
+      const joint = id('JOINT', `${p}:roller:${cv.roller}`);
+      this.conv = { cfg: cv, qadr: model.jnt_qposadr[joint], dof: model.jnt_dofadr[joint], segs, bags, applied: new Map() };
     }
   }
 
@@ -494,8 +490,9 @@ export class RobotController {
         if (manual >= WINCH.deadband || (q >= w.hi - w.tol && w.stop >= w.hi - 1e-3)) this.rearm = false; // the driver took over, or wound back
         const auto = this.autoIntake && (this.autoLoad || this.rearm) && this.releaseDwell === 0 && Math.abs(manual) < WINCH.deadband;
         const v = auto ? 1 : manual;
-        if (this.spec.cleanLaunch) this.launchStep(w, q);
+        if (this.spec.cleanLaunch && w.hinge) this.launchStep(w, q);
         if (v >= WINCH.deadband) {
+          if (w.slideRelease) w.slideRelease.payingOut = false;
           // reel in at the motor's speed for the present string tension (the band spring's pull)
           const slack = this.slackSprings.find((sp) => sp.jnt === w.jnt);
           const tension = slack ? slack.k * Math.max(0, q - slack.ref)
@@ -509,20 +506,31 @@ export class RobotController {
           if (w.stop > w.lo0 + 1e-3) {
             this.shots++;
             this.trayTouchAt = -1;
+            if (w.slideRelease) w.slideRelease.payingOut = true;
             if (dwell > 0) this.rearm = true; // re-arm by itself after the shot (autoLoadDwell)
-            if (this.spec.cleanLaunch) this.launch = { bags: new Set(), v: [0, 0, 0] };
+            if (this.spec.cleanLaunch && w.hinge) this.launch = { bags: new Set(), v: [0, 0, 0] };
           }
           w.stop = w.lo0; // string released: the bands fire the mechanism
         }
         range[2 * w.jnt] = w.stop;
+        const slide = w.slideRelease;
+        if (slide) {
+          // The thin folded tray back can flex as the carriage comes to a stop. Increase the
+          // allowance over the first half of the stop zone. The rigid floor remains load-bearing.
+          const wall = this.model.body_geomadr[w.body] + slide.wallBox;
+          const flex = clamp(2 * (1 - (q - w.lo0) / slide.stopZone), 0, 1);
+          this.model.geom_margin[wall] = slide.payingOut ? -slide.flex * flex : 0;
+          // Applied forces persist between steps. Replace just this spool's contribution.
+          const forces = this.data.qfrc_applied;
+          forces[w.dof] -= slide.drag;
+          slide.drag = slide.payingOut ? -slide.payoutDrag * this.data.qvel[w.dof] : 0;
+          forces[w.dof] += slide.drag;
+        }
       }
     }
   }
 
-  /** spec.cleanLaunch, during a released stroke: note the bags riding the carriage and its velocity. Once it reaches
-   *  the top stop, each of those bags leaves with that velocity (less the gravity since the stop) as soon as it is clear
-   *  of the carriage, rigidly (no spin, segments in line). Setting it while the bag still touches the tray let the
-   *  soft contact undo it in the same step. */
+  /** XG's hinged catapult retains its seat-based estimate of release velocity. */
   private launchStep(w: Winch, q: number) {
     const L = this.launch;
     if (!L) return;
@@ -532,11 +540,10 @@ export class RobotController {
     if (L.since === undefined) {
       for (const b of touching) L.bags.add(b);
       if (q > w.lo0 + 0.002 && qd < -0.05) {
-        // the carriage's world velocity: slide axis (world) x joint speed + the chassis' own velocity; a hinge keeps
-        // its angular velocity and anchor instead (each bag's speed depends on how far out it rides)
+        // Each bag's speed depends on how far out it rides on the swinging arm.
         const ax = d.xaxis, cd = m.jnt_dofadr[m.body_jntadr[this.bodies.chassis]];
-        L.v = [0, 1, 2].map((r) => (w.hinge ? 0 : ax[3 * w.jnt + r] * qd) + d.qvel[cd + r]) as [number, number, number];
-        if (w.hinge) L.spin = { w: [0, 1, 2].map((r) => ax[3 * w.jnt + r] * qd) as [number, number, number],
+        L.v = [d.qvel[cd], d.qvel[cd + 1], d.qvel[cd + 2]];
+        L.spin = { w: [0, 1, 2].map((r) => ax[3 * w.jnt + r] * qd) as [number, number, number],
           at: [0, 1, 2].map((r) => d.xanchor[3 * w.jnt + r]) as [number, number, number] };
         return;
       }
@@ -680,7 +687,7 @@ export class RobotController {
 
   /** ConveyorDrive: push bags in the paddles' channel along the path at chain speed (see ConveyorDrive). */
   private conveyorStep() {
-    const { cfg, dof, segs, bags, applied } = this.conv!;
+    const { cfg, qadr, dof, segs, bags, applied } = this.conv!;
     const d = this.data, xf: Float64Array = d.xfrc_applied, qf: Float64Array = d.qfrc_applied;
     for (const [k, v] of applied) xf[k] -= v; // undo last step's pushes (keeps anyone else's applied forces)
     applied.clear();
@@ -688,7 +695,13 @@ export class RobotController {
     const ch = this.bodies.chassis, xp = d.xpos, xm = d.xmat;
     const cx = xp[3 * ch], cy = xp[3 * ch + 1], cz = xp[3 * ch + 2];
     const R = (r: number, c: number) => xm[9 * ch + 3 * r + c];
-    const chainV = d.qvel[dof] * cfg.pitchRadius;
+    const v = d.qvel, p = cfg.paddles;
+    const shaft = d.qpos[qadr], omega = v[dof], chainV = omega * p.pitchRadius;
+    if (Math.abs(chainV) < .001 || !this.intakeCommand) {
+      qf[dof] += this.convLoad ?? 0;
+      this.convLoad = 0;
+      return;
+    }
     const lipOn = cfg.lip ? this.armAngle < cfg.lip.armBelow : false;
     const cdof = this.model.body_dofadr[ch];
     let reaction = 0;
@@ -710,24 +723,34 @@ export class RobotController {
         if (h >= cfg.band[0] && h <= cfg.band[1]) { seg = sg; break; }
       }
       if (!seg) continue;
-      let target = lipOn && chainV > 0 ? 0.98 * chainV : chainV;
-      if (cfg.sprockets) {
-        for (const [sx, sz] of cfg.sprockets.centres) {
-          const rho = Math.hypot(lx - sx, lz - sz);
-          if (rho <= cfg.sprockets.reach && Math.abs(d.qvel[dof] * rho) > Math.abs(target)) target = d.qvel[dof] * rho;
-        }
+      const traction = paddleOverlap(p, shaft, lx, ly, lz, lipOn);
+      if (!traction) continue;
+      // The rounded lower flaps sweep a longer arc than the chain. The
+      // reaction on the motor must use the same moment arm as the feed.
+      const rho = Math.hypot(lx - p.lower[0], lz - p.lower[1]);
+      let radius = lx >= p.lower[0] || rho < p.reach + p.flex
+        ? clamp(rho, p.pitchRadius, p.reach) : p.pitchRadius;
+      if (lipOn) {
+        const upper = Math.hypot(lx - p.lower[0] - p.direction[0] * p.span, lz - p.lower[1] - p.direction[1] * p.span);
+        // The upper flaps bend against the stowed cradle's lip. Only a
+        // fraction of their extra tip speed is transmitted to the bag.
+        if (upper < p.reach + p.flex) radius += 0.18 * (clamp(upper, p.pitchRadius, p.reach) - p.pitchRadius);
       }
-      // path direction in the world, bag velocity relative to the chassis
+      const target = omega * radius;
+      // Velocity relative to the chassis at the bag, including rotation.
+      // MuJoCo's free-joint angular velocity is in the body frame.
+      const vx = v[bag.dof] - v[cdof], vy = v[bag.dof + 1] - v[cdof + 1], vz = v[bag.dof + 2] - v[cdof + 2];
+      const rxVel = R(0, 0) * vx + R(1, 0) * vy + R(2, 0) * vz - (v[cdof + 4] * lz - v[cdof + 5] * ly);
+      const ryVel = R(0, 1) * vx + R(1, 1) * vy + R(2, 1) * vz - (v[cdof + 5] * lx - v[cdof + 3] * lz);
+      const rzVel = R(0, 2) * vx + R(1, 2) * vy + R(2, 2) * vz - (v[cdof + 3] * ly - v[cdof + 4] * lx);
+      const vRel = rxVel * seg.dx + rzVel * seg.dz;
       const wx = R(0, 0) * seg.dx + R(0, 2) * seg.dz, wy = R(1, 0) * seg.dx + R(1, 2) * seg.dz, wz = R(2, 0) * seg.dx + R(2, 2) * seg.dz;
-      const v = d.qvel, vRel = (v[bag.dof] - v[cdof]) * wx + (v[bag.dof + 1] - v[cdof + 1]) * wy + (v[bag.dof + 2] - v[cdof + 2]) * wz;
-      // paddles only push (a bag running ahead of its paddle just slides until the paddle catches up)
-      const f = clamp(cfg.gain * (target - vRel) + bag.mass * 9.81 * wz, target >= 0 ? 0 : -cfg.maxForce, cfg.maxForce);
-      // The stowed intake guides an off-centre bag inward while the paddles carry it up the ramp.
-      // Limit the lateral force to the available paddle traction; reversing releases the bag.
-      const lateralSpeed = (v[bag.dof] - v[cdof]) * R(0, 1)
-        + (v[bag.dof + 1] - v[cdof + 1]) * R(1, 1) + (v[bag.dof + 2] - v[cdof + 2]) * R(2, 1);
-      const guide = lipOn && chainV > 0.02 && Math.abs(ly) > 0.009
-        ? clamp(-bag.mass * (85 * ly + 12 * lateralSpeed), -0.3 * Math.abs(f), 0.3 * Math.abs(f))
+      // A flap only pushes. A faster bag coasts free, also in reverse.
+      const demand = cfg.gain * (target - vRel) + bag.mass * 9.81 * wz;
+      const f = traction * (target > 0 ? clamp(demand, 0, cfg.maxForce) : clamp(demand, -cfg.maxForce, 0));
+      // Side guides have finite grip and release as soon as the motor reverses.
+      const guide = chainV > 0.02 && Math.abs(ly) > 0.009
+        ? clamp(-bag.mass * (85 * ly + 12 * ryVel), -0.3 * Math.abs(f), 0.3 * Math.abs(f))
         : 0;
       const pushX = f * wx + guide * R(0, 1), pushY = f * wy + guide * R(1, 1), pushZ = f * wz + guide * R(2, 1);
       add(6 * b, pushX); add(6 * b + 1, pushY); add(6 * b + 2, pushZ);
@@ -736,7 +759,7 @@ export class RobotController {
       const fx = -pushX, fy = -pushY, fz = -pushZ;
       add(6 * ch, fx); add(6 * ch + 1, fy); add(6 * ch + 2, fz);
       add(6 * ch + 3, ry * fz - rz * fy); add(6 * ch + 4, rz * fx - rx * fz); add(6 * ch + 5, rx * fy - ry * fx);
-      reaction += f * cfg.pitchRadius;
+      reaction += f * radius;
     }
     // the chain's load on the conveyor motor (replaces last step's)
     qf[dof] += (this.convLoad ?? 0) - reaction;

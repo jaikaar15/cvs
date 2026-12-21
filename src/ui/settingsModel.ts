@@ -26,6 +26,7 @@ export const CAMERA_INFO: Record<CameraModeSetting, { name: string; line: string
   chase: { name: 'Chase', line: 'Follows behind your robot.' },
   driver: { name: 'Driver station', line: 'Where a real driver stands, behind the field wall.' },
   fpv: { name: 'Robot view', line: 'First-person, from the robot itself.' },
+  top: { name: 'Tactical', line: 'Straight down over the whole field.' },
 };
 
 export const STICK_INFO: Record<StickResponse, { name: string; line: string }> = {

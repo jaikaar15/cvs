@@ -2,13 +2,14 @@
 // the Stop Time (RSC8) and the local Skills record (T15 attempts, T17 ranking). Skills results are recorded here
 // automatically; recording the same MatchResult twice is a no-op, so callers may also call addAttempt() themselves.
 import './ui.css';
+import { recordFinish } from './history';
 import { MODE_INFO, type MatchResult, type Team } from '../modes/setup';
 import { h, fill, isolateKeys } from './dom';
 import { TEAM_NAME, groupWarnings, isSkills, levelRows, loadTotals } from './format';
 import { PLANNED_ROBOTS } from './setupStore';
 import { addAttempt, resetSession, summary, type SkillsAttempt, type SkillsSummary } from './skillsRecord';
 
-export interface ResultsOptions { onRetry?(): void; onMenu(): void }
+export interface ResultsOptions { onReplay?(): void; onRetry?(): void; onMenu(): void }
 
 let root: HTMLElement | null = null;
 
@@ -21,6 +22,10 @@ export function showResults(result: MatchResult, opts: ResultsOptions): void {
   const skills = isSkills(result.setup.mode);
   const rows = levelRows(result.score);
   const total = result.score?.total ?? 0;
+  const note = recordFinish(result);
+  const comparison = !note ? '' : !note.saved ? 'History unavailable on this device' : note.best === undefined
+    ? 'First recorded run with this lineup' : total > note.best ? 'New local best  ·  +'+(total-note.best)+' pts'
+    : 'Best with this lineup  ·  '+note.best+' pts';
   const warnings = groupWarnings(result.warnings ?? []);
 
   const retry = h('button', { class: 'cvs-btn cvs-btn-primary', type: 'button', text: skills ? 'Run again' : 'Retry', onclick: () => { hideResults(); opts.onRetry?.(); } });
@@ -95,10 +100,11 @@ export function showResults(result: MatchResult, opts: ResultsOptions): void {
           h('div', { class: 'cvs-res-title', text: info.name })),
         h('div', { class: 'cvs-dim', text: result.setup.robots.map((r) => robotName(r.robot)).join(' + ') })),
       hero,
+      comparison && h('div',{class:'cv-comparison',text:comparison}),
       h('div', { class: 'cvs-res-cols' }, breakdown, warnPanel),
       recordPanel,
       perBag,
-      h('footer', { class: 'cvs-res-foot' }, menu, !!opts.onRetry && retry)));
+      h('footer', { class: 'cvs-res-foot' }, menu, opts.onReplay && h('button',{class:'cvs-btn',text:'Watch replay',onclick:opts.onReplay}), !!opts.onRetry && retry)));
   isolateKeys(root);
   root.addEventListener('keydown', (e) => { if (e.key === 'Escape') menu.click(); });
   document.body.append(root);
