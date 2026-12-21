@@ -68,7 +68,7 @@ export function setupForMode(mode: ModeId, prefs?: Partial<MatchSetup> | null, r
   const drill = practiceDrill({ ...out, drill: p.drill });
   if (drill) {
     out.drill = drill;
-    if (p.drillSide === 'blue') out.drillSide = 'blue';
+    if (p.drillSide === 'blue' || p.drillSide === 'red') out.drillSide = p.drillSide;
     if (drill === 'l4' && p.floorPickup === true) out.floorPickup = true;
   }
   if (mode === 'practice' && typeof p.practiceTeam === 'string' && p.practiceTeam.trim()) out.practiceTeam = p.practiceTeam.trim().slice(0, 50);

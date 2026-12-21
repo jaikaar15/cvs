@@ -35,7 +35,7 @@ export const ROBOTS: RobotEntry[] = [
     id: 'xg', name: 'XG Bot', available: true, physics: XG_PHYSICS, buildVisual: buildXgVisual, preload: XG_PRELOAD,
     controls: {
       intake: 'Grab → flip → load / open claw', arm: 'Flip arm up / down', aux: 'Wind / tap to fire · auto rewind',
-      stm: 'Load macro (same as close)', fDown: 'Gate · L4 lob / L3 shot', presets: '1–3 claw down · 4 fold up',
+      stm: 'Load macro (same as close)', fDown: 'Override auto gate · L3 / L4', presets: '1–2 claw down · 3 L3 + down · 4 L4 + fold',
     },
   },
   {

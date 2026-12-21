@@ -142,7 +142,7 @@ export const XG_L4_THROW_IN = 9.0;
  *  scores L3 from 31-38 in out from the L3 centre, i.e. the landing spot within ~3.5 in of it. */
 export const XG_L3_THROW_IN = 34.5;
 export const XG_BANDS = { stiffness: 3.8, refDeg: -36 };
-const END_PLATE_IN = 9;
+const SHEET_END_IN = 8, END_PLATE_IN = 9;
 const CATA: MechBodyDef = {
   name: 'cata', parent: 'chassis', pos: [i(XG.cata.pivot[0]), 0, i(XG.cata.pivot[2])], pitch: -XG.cata.cockedDeg,
   joint: {
@@ -156,7 +156,7 @@ const CATA: MechBodyDef = {
   actuator: { channel: 'aux', kind: 'winch', motor: WINCH_MOTOR, spool: ROPE.spool / ROPE.lever, startWound: true },
   boxes: [
     ...both((s) => span([-1.0, s * XG.cata.armY - 0.12, -0.5], [9.0, s * XG.cata.armY + 0.12, 0.5])),   // 2x20 side beams
-    span([2.0, -1.5, -0.15], [8.0, 1.5, -0.09]),                                                          // clear sheet floor
+    span([2.0, -1.5, -0.15], [SHEET_END_IN, 1.5, -0.09]),                                                          // clear sheet floor
     span([END_PLATE_IN, -2.0, -0.5], [END_PLATE_IN + .24, 2.0, 1.5]),                                     // end plate
   ],
   mass: 0.09, surface: 'plastic',
@@ -215,7 +215,10 @@ export const XG_PHYSICS: DriveSpec = {
   },
   rollers: [],
   mechanisms: [jaw('L'), jaw('R'), CATA, GATE],
-  winchGate: { winch: 'cata', gate: 'gate', extendedDeg: XG_CATA.l3, retractedDeg: XG_CATA.level },
+  // At the full swing stop allow 1/8 in for the folded edge of the bag
+  // against the end plate. Calibrated on the L3 lane with both load paths.
+  winchGate: { winch: 'cata', gate: 'gate', extendedDeg: XG_CATA.l3, retractedDeg: XG_CATA.level,
+    sheetEnd: i(SHEET_END_IN), extendedSeatInset: i(.125) },
   drive: XG_DRIVE,
   // 360 rpm wheels on their own motors spin it ~550 deg/s at full stick; drivers get Flop's ~250 deg/s
   steeringScale: 0.3,

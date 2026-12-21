@@ -41,6 +41,7 @@ import {
   type AiDifficulty,
   type PracticeDrill,
 } from '../modes/setup';
+import { PRACTICE_DRILLS, supportsDrill } from '../modes/practice';
 import { getSettings, onSettings } from '../settings';
 import { GamepadDriver, mapGamepad } from '../input/gamepad';
 import { isVexGamepadId } from '../input/vexController';
@@ -92,6 +93,7 @@ const drills: ['free' | PracticeDrill, string, string, IconNode][] = [
   ['stm', 'STM → L3', 'Pick up, reverse and launch', Crosshair],
   ['manual-l3', 'Manual catapult → L3', 'Line up and fire the slingshot', Target],
   ['l4', 'Yellow bag → L4', 'Lift and throw onto the platform', Layers3],
+  ['xg-l3', PRACTICE_DRILLS['xg-l3'].name, 'Fire a preloaded yellow bag at the pyramid', Target],
 ];
 const loaders: Record<LoaderMode, string> = {
   realistic: 'The loader waits about 1.2 seconds after the zone clears.',
@@ -210,7 +212,7 @@ export function showMainMenu(opts: MainMenuOptions) {
     actions
   );
   const padList = h('div', { class: 'cvs-pads' });
-  const table = h('div', null, controlsTable());
+  const table = h('div');
   let build: ReturnType<typeof workshop> | undefined;
   let displayed = '';
   const selected = () => setup.robots[0].robot;
@@ -243,6 +245,7 @@ export function showMainMenu(opts: MainMenuOptions) {
     return modal;
   }
   function showControls() {
+    fill(table, controlsTable(selected()));
     const modal = dialog(
       'Controls',
       h(
@@ -251,7 +254,9 @@ export function showMainMenu(opts: MainMenuOptions) {
         table,
         h('p', {
           class: 'cvs-note',
-          text: 'Hold Shift for precision drive. Use 3 for the sling, 4 for the lift and 0 to stow. Press H for the driving card, M for sound, V for cameras and Esc to pause.',
+          text: selected() === 'xg'
+            ? 'Hold Shift for precision drive. Press 1 to lower the claw or 4 to fold it. Aim the rear at the pyramid and stop for a green L3 ring. The gate switches automatically unless you override it for the shot.'
+            : 'Hold Shift for precision drive. Use 3 for the sling, 4 for the lift and 0 to stow. Press H for the driving card, M for sound, V for cameras and Esc to pause.',
         }),
         h('h3', { text: 'Connected controllers' }),
         padList,
@@ -391,7 +396,7 @@ export function showMainMenu(opts: MainMenuOptions) {
     fill(body, heading(practice ? 'Practice start' : skills ? 'Skills challenge' : 'Team setup'), rows);
     if (practice) {
       for (const [id, label, sub, node] of drills) {
-        if (id !== 'free' && selected() !== 'robohive') continue;
+        if (id !== 'free' && !supportsDrill(selected(), id)) continue;
         rows.append(
           row('drill', id, label, sub, node, id === (setup.drill ?? 'free'), () => {
             setup.drill = id === 'free' ? undefined : id;
@@ -401,11 +406,11 @@ export function showMainMenu(opts: MainMenuOptions) {
           })
         );
       }
-      if (selected() !== 'robohive')
+      if (selected() !== 'robohive' && selected() !== 'xg')
         body.append(
           h('p', {
             class: 'cvs-note',
-            text: 'Drive without a clock and retry as often as you like. Choose RoboHive for L3 and L4 drills.',
+            text: 'Drive without a clock and retry as often as you like. Choose XG for L3 or RoboHive for L3 and L4 drills.',
           })
         );
     } else {
@@ -474,7 +479,11 @@ export function showMainMenu(opts: MainMenuOptions) {
             }
           )
         );
-      body.append(fields, h('p', { class: 'cv-rule-note', text: 'Manual loads keep the field the same on each retry.' }));
+      const fire = effectiveKeymap(0, getSettings().keys).buttons.eDown?.map(keyLabel).join(' / ') || 'E-Down';
+      const note = setup.drill === 'xg-l3'
+        ? `The rear starts aimed at L3. Hold still and tap ${fire} when the ring turns green.`
+        : 'Manual loads keep the field the same on each retry.';
+      body.append(fields, h('p', { class: 'cv-rule-note', text: note }));
     } else {
       const help = h('p', { class: 'cv-rule-note', text: loaders[setup.loader] });
       body.append(
@@ -665,7 +674,7 @@ export function showMainMenu(opts: MainMenuOptions) {
   startPadWatch(padList);
   let previousSettings = getSettings();
   unSettings = onSettings((next) => {
-    if (previousSettings.keys !== next.keys || previousSettings.padButtons !== next.padButtons) fill(table, controlsTable());
+    if (previousSettings.keys !== next.keys || previousSettings.padButtons !== next.padButtons) fill(table, controlsTable(selected()));
     if (previousSettings.sound !== next.sound) syncSound();
     previousSettings = next;
   });
@@ -724,11 +733,20 @@ function keycaps(groups: string[][]): HTMLElement {
   return out;
 }
 
-function controlsTable(): HTMLElement {
+function controlsTable(robot: string): HTMLElement {
   const s = getSettings();
   const p1 = keyboardRows(effectiveKeymap(0, s.keys), 'red zone'),
     p2 = keyboardRows(effectiveKeymap(1, s.keys), 'blue zone'),
     pad = gamepadRows(s.padButtons);
+  if (robot === 'xg') {
+    const hints: Record<string, string> = {
+      'L-Up / L-Down': 'Grab and load / open claw',
+      'R-Up / R-Down': 'Lift / lower claw',
+      'E-Up / E-Down': 'Wind / fire catapult',
+      'F-Up / F-Down': 'Load / override L3 or L4 gate',
+    };
+    for (const row of p1) row.hint = hints[row.action] ?? row.hint;
+  }
   const byAction = (rows: ControlRow[]) => new Map(rows.map((r) => [r.action, r]));
   const m2 = byAction(p2),
     mp = byAction(pad);

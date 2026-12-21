@@ -3,6 +3,7 @@
 import { describe, expect, it, afterEach } from 'vitest';
 import { MatchRunner } from '../src/modes/runner';
 import { defaultSetup } from '../src/modes/setup';
+import { drillTarget } from '../src/modes/practice';
 import { IN, type DriverInput } from '../src/types';
 import { XG_ARM_SWEEP, XG_PRELOAD } from '../src/robots/xgSpec';
 
@@ -43,6 +44,72 @@ async function xgMatch() {
 }
 
 describe('XG Bot in a match', () => {
+  it.each([['red', 30], ['blue', 60], ['blue', 144]] as const)(
+    'a single X tap scores the XG practice preload on %s L3 at %i FPS', async (side, fps) => {
+      const r = new MatchRunner(), setup = defaultSetup('practice');
+      setup.robots[0].robot = 'xg'; // solo uses the red station for either pyramid
+      setup.drill = 'xg-l3';
+      setup.drillSide = side;
+      await r.start(setup);
+      try {
+        const tick = (input = idle) => r.frame(1 / fps, [input]);
+        for (let i = 0; i < fps; i++) tick();
+        expect(r.phase).toBe('countdown');
+        expect(r.xgAim(0)).toMatchObject({ level: 'L3', good: false });
+        while (r.phase === 'countdown') tick();
+        for (let i = 0; i < fps / 2; i++) tick();
+        const target = drillTarget(setup)!;
+        expect(target).toEqual({ bag: 'preload-red', goal: side + '-L3' });
+        expect(r.live().mechanisms?.[0].xg).toMatchObject({ level: 'L3', manual: false, color: 'yellow' });
+        expect(r.xgAim(0)).toMatchObject({ level: 'L3', good: true });
+        tick({ ...idle, eDown: true });
+        for (let i = 0; i < fps * 2; i++) tick();
+        expect(r.robots[0].ctrl.shots).toBe(1);
+        expect(r.live().score.perBag[target.bag]).toEqual({ goal: target.goal, points: 12 });
+      } finally { r.sim.dispose(); }
+    }, 60000);
+
+  it.each([['red', .22], ['blue', -.22]] as const)(
+    'brakes for a single L3 shot at %s while the precision drive key stays held', async (side, drive) => {
+      const m = await xgMatch();
+      try {
+        const sign = side === 'red' ? 1 : -1;
+        const startRange = 34.5 - Math.sign(drive) * 4;
+        m.place(-43.25 * sign, (31.75 - startRange) * sign, -90 * sign);
+        m.run(idle, 3.2, 1 / 60, () => m.r.phase === 'running');
+        m.run(idle, .5);
+        const moving = { ...idle, leftY: drive };
+        expect(m.run(moving, 1.2, 1 / 60, () => (31.75 - sign * m.r.robotPose().y / IN - 34.5) * drive >= 0)).toBe(true);
+        expect(m.r.xgAim(0)).toMatchObject({ level: 'L3', good: false, moving: true });
+        m.run({ ...moving, eDown: true }, 1 / 60);
+        m.run(moving, .4);
+        expect(m.r.robotPose().speed).toBeGreaterThan(.15);
+        m.run(idle, 1.6);
+        expect(m.ctrl.shots).toBe(1);
+        expect(m.r.live().score.perBag['preload-red']).toEqual({ goal: side + '-L3', points: 12 });
+      } finally { m.dispose(); }
+    }, 60000);
+
+  it('makes the moving marker amber and lets a driver explicitly select L3 with preset 3', async () => {
+    const m = await xgMatch();
+    try {
+      m.place(43.6, -31.75 + 34.5, 90);
+      m.run(idle, 3.6);
+      expect(m.r.xgAim(0)).toMatchObject({ level: 'L3', good: true });
+      m.tap('fDown');
+      expect(m.r.live().mechanisms?.[0].xg).toMatchObject({ level: 'L4', manual: true });
+      m.r.setArmPreset(0, 'L3');
+      m.run(idle, 1);
+      expect(m.r.live().mechanisms?.[0].xg).toMatchObject({ level: 'L3', manual: true });
+      m.run({ ...idle, leftY: .22 }, .15);
+      expect(m.r.xgAim(0)).toMatchObject({ level: 'L3', good: false, moving: true });
+      m.tap('eDown');
+      m.run(idle, 2);
+      expect(m.ctrl.shots).toBe(1);
+      expect(m.r.live().score.perBag['preload-red']).toEqual({ goal: 'blue-L3', points: 12 });
+    } finally { m.dispose(); }
+  }, 60000);
+
   it('starts folded with the preload in the cocked catapult', async () => {
     const m = await xgMatch();
     try {

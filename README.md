@@ -91,7 +91,13 @@ Max also captures a field-centre reflection probe of the arena and overhead ligh
 
 With XG, hold **F** to lower the claw. Drive the open pads around a floor bag and tap **Q**. The claw closes, flips the bag into the basket, then returns to pickup height. Both pads open before releasing the bag. On flat tiles the front wheels stay planted with the claw down. Lift it with **R** to clear a raised barrier.
 
-Tap **X** once to shoot. A tap during loading waits for the bag. A folded claw automatically swings clear, and a tap during rewind waits for the winch. Holding the button fires once and lets the motor rewind. **B** switches between the L4 lob and L3 shot. These are the default keyboard bindings.
+Tap **X** once to shoot. A tap during loading waits for the bag. A folded claw automatically swings clear, and a tap during rewind waits for the winch. Holding the button fires once and lets the motor rewind. These are the default keyboard bindings.
+
+Try **Practice → XG Bot → XG catapult → L3**. Pick red or blue, wait for **GO** and tap **X**. Both starts have a yellow bag and a clear shot. The camera opens on the shooting lane if you use Field overview. **Home** returns to the whole field.
+
+For L3 in a match, aim the rear of XG at the pyramid with the chassis centre about 34.5 inches from the middle of L3. Slow down, stop and look for the green ring. At pickup speed a tap briefly brakes the wheels through the swing. At full speed, stop first to avoid coasting past the mark.
+
+Yellow can score on either pyramid. Aim red or blue bags at the matching pyramid. XG selects the gate from the loaded bag and your aim. **B** toggles the gate for one shot. **3** explicitly selects L3 and lowers the claw. **4** selects the short L4 lob and folds the claw.
 
 Open **Settings → General → Sound** to adjust overall, robot and field levels. **Test launch** previews the robot mix and **Test score** previews the field mix. The menu speaker and **M** during play share one saved mute setting. Motors follow joint travel, and the two launchers have distinct release sounds. Instant replay stays quiet when you scrub or play back a shot.
 

@@ -1,7 +1,7 @@
 import { replayPanel } from './ui/replay';
 import { ReplayBuffer } from './modes/replay';
 import { shotTrail } from './render/shotTrail';
-import { drillTarget } from './modes/practice';
+import { drillTarget, practiceDrill } from './modes/practice';
 import { h } from './ui/dom';
 import { maxArenaFinish } from './render/maxFinish';
 import { MetalField, hasMetalField } from './render/metalField';
@@ -326,7 +326,8 @@ async function startMatch(setup: MatchSetup, session?: OnlineMatch) {
     stats.setVisible(true);
     const mine = robotEntry(setup.robots.find((s) => s.driver === 'player1')?.robot ?? setup.robots[0].robot);
     card.show(mine.name, mine.controls, session ? 'host' : undefined);
-    rig.set(setup.mode === 'teamwork-local' ? 'overview' : getSettings().camera);
+    const xgLane = practiceDrill(setup) === 'xg-l3' ? setup.drillSide ?? 'red' : undefined;
+    rig.set(setup.mode === 'teamwork-local' ? 'overview' : getSettings().camera, xgLane);
     (window as any).cvs.flop = (v as any).robots?.[0]?.visual;
   } catch (error) {
     pending?.dispose();

@@ -15,7 +15,7 @@ export type ModeId =
 export type Team = 'red' | 'blue';         // Team 1 uses the red driver station, Team 2 the blue one (GG1)
 export type DriverKind = 'player1' | 'player2' | 'ai' | 'remote';
 export type LoaderMode = 'realistic' | 'instant' | 'manual';
-export type PracticeDrill = 'stm' | 'manual-l3' | 'l4';
+export type PracticeDrill = 'stm' | 'manual-l3' | 'l4' | 'xg-l3';
 export const AI_PARTNER_ROBOT = 'flop';
 export type AiDifficulty = 'rookie' | 'regular' | 'world';
 
@@ -33,7 +33,7 @@ export interface MatchSetup {
   aiDifficulty?: AiDifficulty;
   /** Skills only: team opted in to recording a Stop Time before the match (RSC8) */
   stopTimeOptIn?: boolean;
-  /** Unranked RoboHive practice starts; omitted for free driving and all matches. */
+  /** Robot-specific practice starts, omitted for free driving and all matches. */
   drill?: PracticeDrill;
   /** Mirrored training lane and optional full conveyor pickup. Never applied to timed matches. */
   drillSide?: Team;
@@ -68,6 +68,13 @@ export function defaultSetup(mode: ModeId): MatchSetup {
 
 /** Live state the runner publishes every frame for the HUD. */
 export interface RobotLiveState {
+  /** Selected XG gate and the rear shot alignment, also sent to the guest driver. */
+  xg?: {
+    level: 'L3' | 'L4';
+    manual: boolean;
+    color?: 'red' | 'blue' | 'yellow';
+    aim?: { good: boolean; moving: boolean; rangeErrorIn: number; turnDeg: number };
+  };
   /** Physical releases. Older LAN hosts omit this counter. */
   shots?: number;
   armAngleRad?: number;

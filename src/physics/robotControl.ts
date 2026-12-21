@@ -179,9 +179,17 @@ export class RobotController {
   }
   /** a bag rests on the tray; a resting bag's contacts can blink out for a step or two, so this holds 0.2 s */
   private trayTouchAt = -1;
+  private lastTrayRoot?: number;
+  /** Keep the same bag identity across the brief contact gaps covered by the tray sensor. */
+  get loadedBagRoot() { return this.loadedSlingshot ? this.lastTrayRoot : undefined; }
   private trayHasBag(body: number): boolean {
     const t = this.data.time;
-    if (this.bagsOnBody(body).size > 0) { this.trayTouchAt = t; return true; }
+    const bag = this.bagsOnBody(body).values().next().value;
+    if (bag) {
+      this.lastTrayRoot = bag.root;
+      this.trayTouchAt = t;
+      return true;
+    }
     return this.trayTouchAt >= 0 && t - this.trayTouchAt >= 0 && t - this.trayTouchAt < 0.2;
   }
 
@@ -242,6 +250,7 @@ export class RobotController {
     this.releaseGrip();
     this.gripClosedFor = 0;
     this.contactTime = this.trayTouchAt = -1;
+    this.lastTrayRoot = undefined;
     this.trayStableFor = this.traySample = 0;
     this.trayBag = this.launch = undefined;
     this.trayReady = false;
@@ -586,9 +595,20 @@ export class RobotController {
       L.since = 0; // at the stop (or the stroke stalled)
     } else L.since += this.dt;
     const g = this.model.opt?.gravity?.[2] ?? -9.81;
+    const gate = this.spec.winchGate;
+    // On a full swing the bag leaves at the mechanical stop. A flexible
+    // corner can still touch the tray as it recoils, well after that impulse.
+    const atStop = L.since === 0 && gate?.winch === w.name && Math.abs(w.lo0 - gate.extendedDeg * DEG) < 1e-6
+      && q <= w.lo0 + .002;
     for (const bag of L.bags) {
       if (this.carried(bag)) { L.bags.delete(bag); continue; }
-      if (touching.has(bag) && L.since < 0.05) continue;
+      // A folded bag hanging past the sheet still has to clear the lip.
+      // For that case use the actual separation time and angle.
+      const R = d.xmat, o = 9 * w.body;
+      const rel = [0, 1, 2].map(k => d.xpos[3 * bag.root + k] - d.xpos[3 * w.body + k]);
+      const local = [0, 1, 2].map(c => R[o + c] * rel[0] + R[o + 3 + c] * rel[1] + R[o + 6 + c] * rel[2]);
+      const fullSwing = atStop && (gate.sheetEnd === undefined || local[0] <= gate.sheetEnd);
+      if (!fullSwing && touching.has(bag) && L.since < 0.05) continue;
       for (const k of bag.dofs) d.qvel[k] = 0;
       const v = [...L.v];
       if (L.spin) { // v = w x r for the bag's spot on the swinging arm
@@ -598,15 +618,24 @@ export class RobotController {
           // Measured from the tray, not from where the bag's rigid plates bounced to, and in the robot's own level
           // frame: a real bag leaves flat on the tray, and the jolt of firing rocking the chassis a degree or two
           // shouldn't move a steep lob's landing by inches.
-          const R = d.xmat, o = 9 * w.body, bo = [0, 1, 2].map((k) => d.xpos[3 * w.body + k] - L.spin!.at[k]);
-          const local = [0, 1, 2].map((c) => R[o + c] * (r[0] - bo[0]) + R[o + 3 + c] * (r[1] - bo[1]) + R[o + 6 + c] * (r[2] - bo[2]));
+          const bo = [0, 1, 2].map((k) => d.xpos[3 * w.body + k] - L.spin!.at[k]);
           // A flap can rebound over the end plate after the stop. It cannot
           // lengthen the lever that accelerated the bag before that impact.
-          if (this.spec.maxLaunchRadius !== undefined) local[0] = Math.min(local[0], this.spec.maxLaunchRadius);
+          const inset = fullSwing ? gate.extendedSeatInset ?? 0 : 0;
+          if (this.spec.maxLaunchRadius !== undefined) local[0] = Math.min(local[0], this.spec.maxLaunchRadius - inset);
           local[2] = seat;
           r = [0, 1, 2].map((k) => bo[k] + R[o + 3 * k] * local[0] + R[o + 3 * k + 1] * local[1] + R[o + 3 * k + 2] * local[2]);
           const c = 9 * this.bodies.chassis, toChassis = (u: number[]) => [0, 1, 2].map((col) => R[c + col] * u[0] + R[c + 3 + col] * u[1] + R[c + 6 + col] * u[2]);
-          const rc = toChassis(r), wc = toChassis(sw), vc = cross3(wc, rc);
+          const rc = toChassis(r), wc = toChassis(sw);
+          if (fullSwing) {
+            // The retracted gate is level. Use the angle between the two
+            // stops rather than the sampled angle partway through a rebound.
+            const pitch = (gate.retractedDeg - gate.extendedDeg) * DEG;
+            const cos = Math.cos(pitch), sin = Math.sin(pitch);
+            rc[0] = cos * local[0] - sin * seat;
+            rc[2] = sin * local[0] + cos * seat;
+          }
+          const vc = cross3(wc, rc);
           const yaw = Math.atan2(R[c + 3], R[c]), cy = Math.cos(yaw), sy = Math.sin(yaw);
           v[0] = L.v[0] + cy * vc[0] - sy * vc[1]; v[1] = L.v[1] + sy * vc[0] + cy * vc[1]; v[2] = vc[2];
         } else {

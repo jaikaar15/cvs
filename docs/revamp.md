@@ -75,12 +75,20 @@ This list tracks the changes on the local revamp branch. An unchecked box means 
 - [x] Bound the launch lever by the end plate and the length of the bag.
 - [x] Check acceleration, forward and reverse travel, turn rate and a moving descent.
 - [x] Exercise Q pickup through X launch at the edge of the floor goal and check the L3 score.
+- [x] Choose the automatic gate from the loaded bag and its eligible goals on both pyramids.
+- [x] Hold a manual gate choice for one shot and show the selected level in the HUD.
+- [x] Distinguish a supported release from a folded bag still clearing the tray lip.
+- [x] Do the deeper claw dip before the long L3 swing.
+- [x] Brake during a lined-up precision shot and resume held drive input after release.
+- [x] Show range and turn corrections and keep the ring amber while moving.
+- [x] Offer mirrored XG practice starts with the robot and goal in view, plus a saved team side.
+- [x] Check XG scoring at 30, 60 and 144 FPS and with forward and reverse drive held.
 - [x] Share a single contact scan across each robot’s mechanism queries per physics tick.
 - [x] Suspend contact solving for queued bags on the driver tables and restore it at placement.
 
 The claw holds the bag with a spring while its pads compress. The three bag segments keep colliding with the tray and field during the flip. When the driver opens the valve, the pads need time to move. Restoring contact while one pad is still inside the fabric can wedge a flap against the basket. The landing check now follows the physical drop. A clean drop allows the return after 0.16 seconds. A bounce or missed catch gets up to 0.35 seconds.
 
-The launch model uses the arm’s angular velocity and the position of the bag along the tray. The end plate sits nine inches from the pivot. The centre of a four-inch bag seated against it can ride at most seven inches from the pivot. A flap rebounding over the plate after the arm stops can no longer add speed to the shot.
+The launch model uses the arm’s angular velocity and the position of the bag along the tray. The end plate sits nine inches from the pivot. The centre of a four-inch bag seated against it can ride at most seven inches from the pivot. The full L3 swing allows another eighth of an inch of clearance, giving a maximum effective radius of 6.875 inches. If the centre is over the sheet when the arm stops, the release uses the angle between the two gate stops. If the bag has folded past the end of the sheet, the release waits for separation and uses the measured angle. Chassis velocity still contributes to the throw. The flight, landing and score all use the ordinary field physics and referee.
 
 ## Driving and match review
 
@@ -175,6 +183,7 @@ Run `npm run test:sound` with the same browser environment to check the Web Audi
 | Regression suite | All 385 checks in 39 files passed, followed by the three isolated performance checks. After the release adjustments, all 42 existing XG checks and two new floor-goal pickup checks passed in focused runs. |
 | XG drive | Lowering the claw had cut straight-line speed to 0.53 m/s. On level tiles it now averages 1.13 m/s in the first second after reaching pickup height. Manual lowering took 0.48 seconds and the preset took 0.58 seconds with a loaded basket. |
 | XG drop | Verified the rendered pickup in Chrome. In MuJoCo, straight and rotated pickups beside the raised floor trim each scored 12 on red L3. |
+| XG L3 | In Chrome a single tap scored 12 on red and 12 on blue in separate practice runs. Simulated matches also scored 12 with precision forward and reverse held. The shot still inherits speed, so brake before firing from a sprint. |
 | XG controls | A quick press between two frames produced one release and one sound. Tests covered a folded claw, early fire during loading, holding the trigger, a tap during rewind and L4 shots at both posts. |
 | Sound | The browser output meter detected motor and launch audio, silence on pause and mute, and clean replay exit and retry. |
 | Retry timing | On this Mac in Chrome, Retry to a new countdown took 401 ms for RoboHive on Nice and 221 ms for XG on Low. Model reconstruction alone took 5–10 ms for a cached RoboHive. |

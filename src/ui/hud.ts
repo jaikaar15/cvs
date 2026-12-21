@@ -8,7 +8,7 @@ import './ui.css';
 import './match.css';
 import { Pause, Camera, Keyboard, History } from 'lucide';
 import { icon, tool } from './icons';
-import { MODE_INFO, type MatchLiveState, type MatchSetup, type Team } from '../modes/setup';
+import { MODE_INFO, type MatchLiveState, type MatchSetup, type RobotLiveState, type Team } from '../modes/setup';
 import { PRACTICE_DRILLS, practiceDrill, drillTarget } from '../modes/practice';
 import type { RuleWarning } from '../game/rules';
 import { h, isolateKeys, noFocus, setText } from './dom';
@@ -162,10 +162,10 @@ export function createHud(tools?: MatchTools): Hud {
     practicePanel.hidden = !practice;
     drill = practiceDrill(setup);
     target = drillTarget(setup);
+    const keyboard = effectiveKeymap(0, keymap);
+    fireKeys = keyboard.buttons.eDown?.map(keyLabel).join(' / ') || 'Fire';
     if (practice) {
-      const keyboard = effectiveKeymap(0, keymap);
       stmKeys = keyboard.buttons.fUp?.map(keyLabel).join(' / ') || 'STM';
-      fireKeys = keyboard.buttons.eDown?.map(keyLabel).join(' / ') || 'Fire';
       gateKeys = keyboard.buttons.fDown?.map(keyLabel).join(' / ') || 'F-Down';
       loadKeys = keyboard.buttons.lUp?.map(keyLabel).join(' / ') || 'L-Up';
       pickup = 'Hold Shift + '+keyLabel(keyboard.leftY[1])+' for a gentle pickup.';
@@ -219,6 +219,24 @@ export function createHud(tools?: MatchTools): Hud {
   function flash(text: string) { animate(flashEl, text); }
   function showCount(text: string) { animate(countEl, text); }
 
+  function shotGuide(gate: NonNullable<RobotLiveState['xg']>) {
+    const aim = gate.aim;
+    if (!aim) {
+      if (gate.level === 'L4' && gate.color && gate.color !== 'yellow') {
+        return 'Press '+hotkey('preset3')+' for L3. This '+gate.color+' bag cannot score on L4.';
+      }
+      if (gate.level === 'L4') return 'Aim the rear at an L4 post. Press '+hotkey('preset3')+' for L3.';
+      const target = gate.color === 'yellow' ? 'either pyramid' : 'the '+gate.color+' pyramid';
+      return 'Aim the rear at '+target+' from about 35 in away.';
+    }
+    if (aim.moving) return 'Release drive and steering, then check your aim.';
+    if (aim.good) return 'On target. Hold still and tap '+fireKeys+' to shoot.';
+    const turn = Math.round(Math.abs(aim.turnDeg));
+    const range = Math.round(Math.abs(aim.rangeErrorIn));
+    if (turn >= 4 || !range) return 'Turn '+(aim.turnDeg > 0 ? 'left' : 'right')+' about '+turn+'° to line up the rear.';
+    return (aim.rangeErrorIn > 0 ? 'Back up' : 'Drive forward')+' about '+range+' in, then stop.';
+  }
+
   function updatePractice(s: MatchLiveState) {
     if (retryBtn.disabled !== (s.phase === 'idle')) retryBtn.disabled = s.phase === 'idle';
     if (replay.disabled !== (s.elapsed < .3)) replay.disabled = s.elapsed < .3;
@@ -230,8 +248,11 @@ export function createHud(tools?: MatchTools): Hud {
     const hint = () => {
       if (success) return 'Scored! Retry to repeat the drill.';
       if (s.setup.robots[0].robot === 'xg') {
+        if (s.phase === 'countdown') return drill === 'xg-l3' ? 'Wait for GO, then tap '+fireKeys+' once.' : 'Controls unlock at GO.';
         if (state?.slingshot === 'queued') return 'Shot queued. The catapult fires once the claw clears and the winch is wound.';
-        if (armed) return 'Aim the rear and tap '+fireKeys+' to fire. '+gateKeys+' switches between the L4 lob and L3 shot.';
+        if (armed && state?.xg) return shotGuide(state.xg);
+        if (armed) return 'Aim the rear and tap '+fireKeys+' to fire.';
+        if (drill === 'xg-l3' && info?.shots) return 'Watch the landing. Retry resets the shot.';
         if (state?.slingshot === 'released' || state?.slingshot === 'winding') return 'Rewinding automatically. Lower the claw with '+hotkey('preset1')+' for the next bag.';
         return 'Press '+hotkey('preset1')+' to lower the claw. Center a bag between the jaws and tap '+loadKeys+' to load.';
       }
@@ -296,8 +317,15 @@ export function createHud(tools?: MatchTools): Hud {
     feedback.update(s, slot, cv.text, !!target && s.score.perBag[target.bag]?.goal === target.goal);
     if (root.dataset.phase !== s.phase) root.dataset.phase = s.phase;
     if (practice) updatePractice(s);
-    const message = s.stm?.[slot] ?? '';
-    setText(stmTitle, setup.robots[slot]?.robot === 'xg' ? 'XG' : 'STM');
+    const mechanism = s.mechanisms?.[slot], gate = mechanism?.xg;
+    const loaded = gate && mechanism.slingshot === 'ready';
+    const gateLabel = gate ? 'XG · '+gate.level+(gate.manual ? ' · Manual' : ' · Auto') : 'XG';
+    let message = s.stm?.[slot] ?? '';
+    if (loaded && gate) {
+      if (s.phase === 'countdown') message = 'Ready at GO';
+      else message = practice ? fireKeys+' to fire · '+gateKeys+' to change gate' : shotGuide(gate);
+    }
+    setText(stmTitle, setup.robots[slot]?.robot === 'xg' ? gateLabel : 'STM');
     if (stmPanel.hidden === !!message) stmPanel.hidden = !message;
     setText(stmText, message);
 

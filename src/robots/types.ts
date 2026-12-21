@@ -202,7 +202,11 @@ export interface RobotPhysicsSpec {
   differentialPto?: boolean;
   /** A pneumatic gate that decides where a fired winch mechanism stops (XG's L4 blocker): while `gate` is extended
    *  the winch releases to `extendedDeg`, retracted to `retractedDeg` (joint degrees of the winch's hinge). */
-  winchGate?: { winch: string; gate: string; extendedDeg: number; retractedDeg: number };
+  winchGate?: { winch: string; gate: string; extendedDeg: number; retractedDeg: number;
+    /** Extent of the support sheet from the tray origin along local X (m). */
+    sheetEnd?: number;
+    /** Clearance (m) at the end plate when the bag releases at the full swing stop. */
+    extendedSeatInset?: number };
   /** A claw holding a floppy bean bag (XG): the real bag squishes into the jaws, but the sim's bag is three rigid
    *  plates the pads can only pinch at an edge. While every jaw's cylinder is extended and the jaws all touch the same
    *  bag, that bag is held at the pose it had relative to `holder` when gripped (a stiff spring-damper on its centre,

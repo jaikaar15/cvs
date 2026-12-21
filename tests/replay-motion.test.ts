@@ -89,6 +89,32 @@ describe('camera motion', () => {
   const a = { pos: new Vector3(0, 0, 0.05), yaw: Math.PI - 0.05 };
   const b = { pos: new Vector3(0.25, -0.2, 0.1), yaw: -Math.PI + 0.05 };
 
+  it.each(['red', 'blue'] as const)('keeps the XG basket, flight and %s L3 in the drill view', side => {
+    const camera = new PerspectiveCamera(45, 1.6);
+    camera.up.set(0, 0, 1);
+    const target = new Vector3();
+    const controls = { target, update: () => camera.lookAt(target) } as unknown as OrbitControls;
+    const rig = new CameraRig(camera, controls);
+    rig.set('overview', side);
+    const sign = side === 'red' ? 1 : -1;
+    for (const aspect of [1.6, 1.2, .75]) {
+      camera.aspect = aspect;
+      rig.update(1 / 60, null, side);
+      camera.updateMatrixWorld();
+      for (const [y, height] of [[-2.75, 10], [14, 25], [31.75, 8.5]]) {
+        const screen = new Vector3(-43.6 * sign, y * sign, height).multiplyScalar(.0254).project(camera);
+        expect(Math.abs(screen.x)).toBeLessThan(.7);
+        expect(Math.abs(screen.y)).toBeLessThan(.8);
+      }
+    }
+    rig.set('overview');
+    const normal = follow('overview');
+    normal.camera.aspect = camera.aspect;
+    normal.rig.set('overview');
+    expect(camera.position.distanceTo(normal.camera.position)).toBeLessThan(1e-9);
+    expect(camera.fov).toBeCloseTo(normal.camera.fov);
+  });
+
   it.each(['driver', 'fpv', 'chase'] as const)(
     'keeps a paused %s shot still and discards stale tracking on seek',
     (mode) => {

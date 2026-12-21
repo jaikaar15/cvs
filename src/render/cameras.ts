@@ -78,6 +78,7 @@ export class CameraRig {
   private heading = 0;
   private snap = true;
   private aspect = -1;
+  private xgLane?: Team;
   /** Degrees above horizontal for the chase camera (Settings > Camera angle). */
   angleDeg = 35;
 
@@ -87,7 +88,7 @@ export class CameraRig {
     controls.screenSpacePanning = false;
   }
 
-  set(mode: CameraMode) {
+  set(mode: CameraMode, xgLane?: Team) {
     // Discard outstanding pan/orbit inertia before resetting to the home pose.
     if (this.mode === 'overview' && this.controls.enableDamping) {
       this.controls.enableDamping = false;
@@ -95,6 +96,7 @@ export class CameraRig {
       this.controls.enableDamping = true;
     }
     this.mode = mode;
+    this.xgLane = xgLane;
     this.snap = true;
     this.controls.enabled = mode === 'overview';
     this.fit();
@@ -102,6 +104,17 @@ export class CameraRig {
 
   private fit() {
     this.aspect = this.camera.aspect;
+    // Frame the whole shot in the dedicated drill. The field overview puts
+    // the red goal under the coach. Orbit and Home still work normally.
+    if (this.mode === 'overview' && this.xgLane) {
+      const side = this.xgLane === 'red' ? 1 : -1;
+      this.controls.target.set(-43.6 * IN * side, 12 * IN * side, .22);
+      this.camera.position.set(-1.38 * side, -.79 * side, 1.14).add(this.controls.target);
+      this.camera.fov = Math.min(95, Math.max(38, THREE.MathUtils.radToDeg(2 * Math.atan(.47 / this.aspect))));
+      this.camera.updateProjectionMatrix();
+      this.controls.update();
+      return;
+    }
     if (this.mode === 'overview' || this.mode === 'top') {
       frameField(this.camera, this.controls, this.mode === 'top');
       return;
